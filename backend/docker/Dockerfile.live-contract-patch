@@ -1,0 +1,11 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+WORKDIR /var/www/html
+COPY route/app.php route/app.php
+COPY app/controller/LiveController.php app/controller/LiveController.php
+COPY app/service/LiveInteractionService.php app/service/LiveInteractionService.php
+COPY app/service/RealtimeEventService.php app/service/RealtimeEventService.php
+COPY app/service/TencentRtcService.php app/service/TencentRtcService.php
+COPY app/service/I18nService.php app/service/I18nService.php
+COPY tests/verify_live_runtime_contract.php tests/verify_live_runtime_contract.php
+RUN php -l route/app.php && php -l app/controller/LiveController.php && php -l app/service/LiveInteractionService.php && php -l app/service/RealtimeEventService.php && php -l app/service/TencentRtcService.php && php -l app/service/I18nService.php && php tests/verify_live_runtime_contract.php

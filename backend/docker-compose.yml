@@ -1,0 +1,112 @@
+services:
+  php:
+    build: .
+    container_name: openim-php
+    ports:
+      - "8090:8080"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+      auth-schema:
+        condition: service_completed_successfully
+    environment:
+      - DATABASE_HOSTNAME=mysql
+      - DATABASE_DATABASE=${MYSQL_DATABASE:-openim}
+      - DATABASE_USERNAME=${MYSQL_USERNAME:-root}
+      - DATABASE_PASSWORD=${MYSQL_PASSWORD:-CHANGE_ME_OPENIM_SECRET}
+      - DATABASE_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-CHANGE_ME_OPENIM_SECRET}
+      - OPENIM_API_URL=${OPENIM_API_URL:-http://host.docker.internal:10002}
+      - OPENIM_SECRET=${OPENIM_SECRET:-CHANGE_ME_OPENIM_SECRET}
+      - OPENIM_CONNECT_TIMEOUT=${OPENIM_CONNECT_TIMEOUT:-2}
+      - OPENIM_TIMEOUT=${OPENIM_TIMEOUT:-6}
+      - EMAIL_PROVIDER=${EMAIL_PROVIDER:-tencent}
+      - EMAIL_FROM=${EMAIL_FROM:-no-reply@mail.linkx.buzz}
+      - TENCENT_EMAIL_REGION=${TENCENT_EMAIL_REGION:-ap-singapore}
+      - TENCENT_EMAIL_SECRET_ID=${TENCENT_EMAIL_SECRET_ID:-}
+      - TENCENT_EMAIL_SECRET_KEY=${TENCENT_EMAIL_SECRET_KEY:-}
+      - TENCENT_EMAIL_TEMPLATE_ID=${TENCENT_EMAIL_TEMPLATE_ID:-71560}
+      - TENCENT_EMAIL_CODE_VARIABLE=${TENCENT_EMAIL_CODE_VARIABLE:-code}
+      - EMAIL_WEBHOOK_URL=${EMAIL_WEBHOOK_URL:-}
+    networks:
+      - openim-php
+      - openim-server
+
+  mysql:
+    image: mysql:8.0
+    container_name: openim-php-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD:-CHANGE_ME_OPENIM_SECRET}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-openim}
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+      - ./database/openim.sql:/docker-entrypoint-initdb.d/001-openim.sql:ro
+      - ./database/migrations/20260806_group_mute_controls.sql:/docker-entrypoint-initdb.d/002-group-mute-controls.sql:ro
+      - ./database/migrations/20260814_remove_wallet_red_packet_admin_surfaces.sql:/docker-entrypoint-initdb.d/003-retired-product-surfaces.sql:ro
+      - ./database/migrations/20260814_remove_external_business_metadata.sql:/docker-entrypoint-initdb.d/004-retired-external-business.sql:ro
+      - ./database/migrations/20260814_discover_news_feed.sql:/docker-entrypoint-initdb.d/005-discover-news.sql:ro
+      - ./database/migrations/20260824_user_auth_sessions.sql:/docker-entrypoint-initdb.d/006-user-auth-sessions.sql:ro
+      - ./database/migrations/20260825_email_registration.sql:/docker-entrypoint-initdb.d/007-email-registration.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_PASSWORD:-CHANGE_ME_OPENIM_SECRET}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - openim-php
+
+  auth-schema:
+    image: mysql:8.0
+    restart: "no"
+    environment:
+      - MYSQL_PWD=${MYSQL_PASSWORD:-CHANGE_ME_OPENIM_SECRET}
+    command: ["sh", "-c", "mysql -hmysql -uroot openim < /migrations/20260824_user_auth_sessions.sql && mysql -hmysql -uroot openim < /migrations/20260825_email_registration.sql"]
+    volumes:
+      - ./database/migrations/20260824_user_auth_sessions.sql:/migrations/20260824_user_auth_sessions.sql:ro
+      - ./database/migrations/20260825_email_registration.sql:/migrations/20260825_email_registration.sql:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - openim-php
+
+  discover-news-scheduler:
+    build: .
+    restart: unless-stopped
+    command: ["sh", "docker/discover-news-scheduler.sh"]
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - APP_DEBUG=false
+      - DATABASE_TYPE=mysql
+      - DATABASE_HOSTNAME=mysql
+      - DATABASE_DATABASE=${MYSQL_DATABASE:-openim}
+      - DATABASE_USERNAME=${MYSQL_USERNAME:-root}
+      - DATABASE_PASSWORD=${MYSQL_PASSWORD:-CHANGE_ME_OPENIM_SECRET}
+      - DATABASE_HOSTPORT=3306
+      - DATABASE_CHARSET=utf8mb4
+      - DATABASE_PREFIX=
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-CHANGE_ME_OPENIM_SECRET}
+      - REDIS_SELECT=0
+      - DISCOVER_NEWS_POLL_SECONDS=86400
+    networks:
+      - openim-php
+      - openim-server
+
+networks:
+  openim-php:
+    driver: bridge
+  openim-server:
+    external: true
+    name: open-im-server_openim

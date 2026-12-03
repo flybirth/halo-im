@@ -1,0 +1,7 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+WORKDIR /var/www/html
+# payload is constructed from the exact validated deployment manifest.
+# One COPY avoids committing a new layer for every tiny application file.
+COPY payload/ /var/www/html/
+RUN php -l app/controller/LiveController.php && php -l app/service/LiveInteractionService.php && php -l app/service/LiveExpiryService.php && php -l app/service/LiveExpiryPolicy.php && php -l app/command/ExpireLives.php && php -l config/console.php && php -l app/service/TencentLiveService.php && php -l config/tencent_live.php && sh -n docker/live-expiry-scheduler.sh && php -l tests/verify_live_cloud_status.php && php -l tests/verify_live_expiry_integration.php && sh -n docker/live-expiry-scheduler.sh && php tests/verify_live_runtime_contract.php && php tests/test_live_expiry_policy.php && php tests/verify_tencent_live_stream_state.php && php tests/verify_live_expiry_redis_prefix.php && php tests/verify_live_host_terminal_race.php && php tests/verify_live_expiry_command_reporting.php

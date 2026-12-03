@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS `message_favorites` (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` bigint UNSIGNED NOT NULL COMMENT 'favorite owner user id',
+  `source_message_id` varchar(128) NOT NULL COMMENT 'source message id/clientMsgID',
+  `source_conversation_id` varchar(128) NOT NULL COMMENT 'source conversation id',
+  `source_conversation_type` tinyint NOT NULL DEFAULT 1 COMMENT 'conversation type: 1 single, 3 group',
+  `source_conversation_name` varchar(255) NOT NULL DEFAULT '' COMMENT 'source conversation name',
+  `sender_id` varchar(64) NOT NULL DEFAULT '' COMMENT 'sender OpenIM user id',
+  `sender_name` varchar(100) NOT NULL DEFAULT '' COMMENT 'sender name',
+  `sender_face_url` varchar(512) NOT NULL DEFAULT '' COMMENT 'sender avatar url',
+  `content_type` int NOT NULL COMMENT 'OpenIM content type',
+  `content_summary` varchar(500) NOT NULL DEFAULT '' COMMENT 'favorite content summary',
+  `message_snapshot` mediumtext NOT NULL COMMENT 'message snapshot json',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` datetime NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_message` (`user_id`, `source_message_id`),
+  KEY `idx_user_created` (`user_id`, `created_at`),
+  KEY `idx_user_content` (`user_id`, `content_type`),
+  KEY `idx_conversation` (`source_conversation_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='message favorites';

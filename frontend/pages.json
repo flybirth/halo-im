@@ -1,0 +1,356 @@
+{
+  "pages": [
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/login/register",
+      "style": {
+        "navigationBarTitleText": "注册",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/login/forgotPassword",
+      "style": {
+        "navigationBarTitleText": "找回密码",
+        "navigationStyle": "custom"
+      }
+    },
+    
+    {
+      "path": "pages/conversation/list/index",
+      "style": {
+        "navigationBarTitleText": "消息",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/conversation/chat/index",
+      "style": {
+        "navigationBarTitleText": "聊天",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/conversation/imagePreview/index",
+      "style": {
+        "navigationBarTitleText": "图片",
+        "navigationStyle": "custom",
+        "backgroundColor": "#000000",
+        "disableScroll": true,
+        "app-plus": {
+          "bounce": "none",
+          "disableSwipeBack": false
+        }
+      }
+    },
+    {
+      "path": "pages/conversation/videoPreview/index",
+      "style": {
+        "navigationBarTitleText": "视频",
+        "navigationStyle": "custom",
+        "backgroundColor": "#000000",
+        "disableScroll": true,
+        "app-plus": {
+          "bounce": "none",
+          "disableSwipeBack": false
+        }
+      }
+    },
+    {
+      "path": "pages/call/index",
+      "style": {
+        "navigationBarTitleText": "通话",
+        "navigationStyle": "custom",
+        "backgroundColor": "transparent",
+        "disableScroll": true,
+        "app-plus": {
+          "animationType": "none",
+          "animationDuration": 0,
+          "bounce": "none"
+        }
+      }
+    },
+    {
+      "path": "pages/call/records",
+      "style": {
+        "navigationBarTitleText": "通话记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/conversation/singleSettings/index",
+      "style": {
+        "navigationBarTitleText": "聊天设置",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/conversation/groupSettings/index",
+      "style": {
+        "navigationBarTitleText": "群设置",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/meeting/entry",
+      "style": {
+        "navigationBarTitleText": "会议",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/meeting/room",
+      "style": {
+        "navigationBarTitleText": "会议",
+        "navigationStyle": "custom",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/conversation/search/index",
+      "style": {
+        "navigationBarTitleText": "查找聊天记录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/conversation/groupQr/index",
+      "style": {
+        "navigationBarTitleText": "群邀请",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/conversation/groupMembers/index",
+      "style": {
+        "navigationBarTitleText": "群成员",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/conversation/groupManage/index",
+      "style": {
+        "navigationBarTitleText": "群管理",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/contact/index/index",
+      "style": {
+        "navigationBarTitleText": "通讯录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/discover/index/index",
+      "style": {
+        "navigationBarTitleText": "发现",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/discover/article/index",
+      "style": {
+        "navigationBarTitleText": "资讯详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/discover/browser/index",
+      "style": {
+        "navigationBarTitleText": "LINKX 浏览器",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/contact/friendList/index",
+      "style": {
+        "navigationBarTitleText": "好友列表",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/contact/addContact/index",
+      "style": {
+        "navigationBarTitleText": "添加好友",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/contact/applicationList/index",
+      "style": {
+        "navigationBarTitleText": "新的好友",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/contact/groupList/index",
+      "style": {
+        "navigationBarTitleText": "我的群组",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/index/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/wallet/index",
+      "style": {
+        "navigationBarTitleText": "我的积分",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/editInfo/index",
+      "style": {
+        "navigationBarTitleText": "编辑资料",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/settings/index",
+      "style": {
+        "navigationBarTitleText": "设置",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/privacy/index",
+      "style": {
+        "navigationBarTitleText": "隐私",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/invite/index",
+      "style": {
+        "navigationBarTitleText": "邀请好友",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/favorites/index",
+      "style": {
+        "navigationBarTitleText": "我的收藏",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/profile/help/index",
+      "style": {
+        "navigationBarTitleText": "帮助与反馈",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/live/index",
+      "style": {
+        "navigationBarTitleText": "直播中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/live/watch",
+      "style": {
+        "navigationBarTitleText": "LINKX直播",
+        "navigationStyle": "custom",
+        "pageOrientation": "auto"
+      }
+    },
+    {
+      "path": "pages/common/userCard/index",
+      "style": {
+        "navigationBarTitleText": "用户资料",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/common/groupCard/index",
+      "style": {
+        "navigationBarTitleText": "群资料",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/common/createGroup/index",
+      "style": {
+        "navigationBarTitleText": "创建群组",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/common/searchUser/index",
+      "style": {
+        "navigationBarTitleText": "搜索",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/desktop/index",
+      "style": {
+        "navigationBarTitleText": "linkx",
+        "navigationStyle": "custom",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/common/contactChoose/index",
+      "style": {
+        "navigationBarTitleText": "选择联系人",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "LINKX",
+    "navigationBarBackgroundColor": "#F8FCFF",
+    "backgroundColor": "#EDF5FF"
+  },
+  "tabBar": {
+    "color": "#77849B",
+    "selectedColor": "#1558FF",
+    "borderStyle": "black",
+    "backgroundColor": "#F9FCFF",
+    "height": "64px",
+    "fontSize": "11px",
+    "iconWidth": "24px",
+    "spacing": "4px",
+    "list": [
+      {
+        "pagePath": "pages/conversation/list/index",
+        "text": "消息",
+        "iconPath": "static/icons/reference-tab-message.png",
+        "selectedIconPath": "static/icons/reference-tab-message-active.png"
+      },
+      {
+        "pagePath": "pages/contact/index/index",
+        "text": "通讯录",
+        "iconPath": "static/icons/reference-tab-contacts.png",
+        "selectedIconPath": "static/icons/reference-tab-contacts-active.png"
+      },
+      {
+        "pagePath": "pages/discover/index/index",
+        "text": "发现",
+        "iconPath": "static/icons/reference-tab-discover.png",
+        "selectedIconPath": "static/icons/reference-tab-discover-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index/index",
+        "text": "我的",
+        "iconPath": "static/icons/reference-tab-profile.png",
+        "selectedIconPath": "static/icons/reference-tab-profile-active.png"
+      }
+    ]
+  }
+}

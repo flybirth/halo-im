@@ -1,0 +1,5 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+WORKDIR /var/www/html
+COPY OpenImService.php app/service/OpenImService.php
+RUN php -l app/service/OpenImService.php

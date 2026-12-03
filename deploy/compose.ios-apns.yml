@@ -1,0 +1,17 @@
+services:
+  openim-server:
+    environment:
+      IMENV_OPENIM_PUSH_ENABLE: apns
+      IMENV_OPENIM_PUSH_APNS_TEAMID: ${APNS_TEAM_ID:?APNS_TEAM_ID is required}
+      IMENV_OPENIM_PUSH_APNS_KEYID: ${APNS_KEY_ID:?APNS_KEY_ID is required}
+      IMENV_OPENIM_PUSH_APNS_BUNDLEID: ${APNS_BUNDLE_ID:?APNS_BUNDLE_ID is required}
+      IMENV_OPENIM_PUSH_APNS_PRODUCTION: ${APNS_PRODUCTION:-true}
+      IMENV_OPENIM_PUSH_APNS_MESSAGESOUND: default
+      IMENV_OPENIM_PUSH_APNS_CALLSOUND: default
+    volumes:
+      - type: bind
+        source: ${APNS_AUTH_KEY_FILE:?APNS_AUTH_KEY_FILE is required}
+        target: /run/secrets/apns_auth_key
+        read_only: true
+        bind:
+          create_host_path: false

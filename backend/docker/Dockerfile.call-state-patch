@@ -1,0 +1,9 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+WORKDIR /var/www/html
+COPY app/controller/CallController.php app/controller/CallController.php
+COPY app/service/CallStateService.php app/service/CallStateService.php
+COPY app/command/ExpireCalls.php app/command/ExpireCalls.php
+COPY config/console.php config/console.php
+COPY docker/call-expiry-scheduler.sh docker/call-expiry-scheduler.sh
+RUN php -l app/controller/CallController.php && php -l app/service/CallStateService.php && php -l app/command/ExpireCalls.php && php -r 'require "vendor/autoload.php"; if (!class_exists("app\\service\\CallStateService") || !class_exists("app\\command\\ExpireCalls")) exit(1);'

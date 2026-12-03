@@ -1,0 +1,4 @@
+services:
+  php-backend:
+    environment:
+      ANDROID_PUSH_WS_URL: wss://test.linkx.buzz/android-push/ws
