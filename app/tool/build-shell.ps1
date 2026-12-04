@@ -17,8 +17,10 @@ function Copy-ShellFile([string]$RelativePath) {
 
 $androidFiles = git -C $appRoot ls-files --cached --others --exclude-standard -- android
 if ($LASTEXITCODE -ne 0 -or -not $androidFiles) { throw 'Could not list the shared Android sources.' }
+$androidFiles = @($androidFiles | Where-Object { Test-Path -LiteralPath (Join-Path $appRoot $_) })
 $dartFiles = @(
     'lib/remote_shell.dart',
+    'lib/shell_launch_view.dart',
     'lib/core/api_error.dart',
     'lib/core/app_environment.dart',
     'lib/core/bundled_runtime_origins.dart',
@@ -50,7 +52,9 @@ $sdk = $manifest | Where-Object { $_ -match '^  sdk: ' }
     '    sdk: flutter',
     $shared,
     'flutter:',
-    '  uses-material-design: true'
+    '  uses-material-design: true',
+    '  assets:',
+    '    - android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'
 ) | Set-Content -Encoding ascii -LiteralPath (Join-Path $shellProject 'pubspec.yaml')
 
 if ($env:OS -eq 'Windows_NT') {

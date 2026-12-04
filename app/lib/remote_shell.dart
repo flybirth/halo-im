@@ -15,6 +15,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 import 'core/bundled_runtime_origins.dart';
 import 'core/runtime_origins.dart';
 import 'core/session_vault.dart';
+import 'shell_launch_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,9 +54,9 @@ class _RemoteShellState extends State<RemoteShell> {
   );
   WebViewController? _web;
   Timer? _pageDeadline;
-  bool _loading = true;
-  bool _failed = false;
+  ShellLaunchStage? _stage = ShellLaunchStage.routing;
   int _attempt = 0;
+  int _document = 0;
   String _pushNonce = '';
   Future<void> _pushQueue = Future.value();
 
@@ -87,8 +88,7 @@ class _RemoteShellState extends State<RemoteShell> {
     if (skipCurrent) _origins.dropCurrent();
     setState(() {
       _web = null;
-      _loading = true;
-      _failed = false;
+      _stage = ShellLaunchStage.routing;
     });
     try {
       final origin = await _origins.initialize();
@@ -115,6 +115,7 @@ class _RemoteShellState extends State<RemoteShell> {
         );
       }
       await web.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await web.setBackgroundColor(shellLaunchBackground);
       await web.addJavaScriptChannel(
         'HaloPush',
         onMessageReceived: (message) {
@@ -136,6 +137,11 @@ class _RemoteShellState extends State<RemoteShell> {
           },
           onPageStarted: (_) {
             if (_isCurrent(attempt)) {
+              _document++;
+              _watchPage(attempt);
+              if (_stage != ShellLaunchStage.loading) {
+                setState(() => _stage = ShellLaunchStage.loading);
+              }
               _pushNonce = '';
               _resetPageMedia();
               unawaited(
@@ -145,9 +151,8 @@ class _RemoteShellState extends State<RemoteShell> {
           },
           onPageFinished: (_) {
             if (!_isCurrent(attempt)) return;
-            _pageDeadline?.cancel();
-            if (_loading) setState(() => _loading = false);
             unawaited(_connectPush(web, entry, attempt));
+            unawaited(_waitForFrame(web, attempt, _document));
           },
           onWebResourceError: (error) {
             if (error.isForMainFrame == true) _showFailure(attempt);
@@ -158,14 +163,56 @@ class _RemoteShellState extends State<RemoteShell> {
         ),
       );
       if (!_isCurrent(attempt)) return;
-      setState(() => _web = web);
-      _pageDeadline = Timer(
-        const Duration(seconds: 30),
-        () => _showFailure(attempt),
-      );
+      setState(() {
+        _web = web;
+        _stage = ShellLaunchStage.loading;
+      });
+      _watchPage(attempt);
       await web.loadRequest(entry);
     } catch (_) {
       _showFailure(attempt);
+    }
+  }
+
+  void _watchPage(int attempt) {
+    _pageDeadline?.cancel();
+    _pageDeadline = Timer(
+      const Duration(seconds: 30),
+      () => _showFailure(attempt),
+    );
+  }
+
+  Future<void> _waitForFrame(
+    WebViewController web,
+    int attempt,
+    int document,
+  ) async {
+    bool isCurrent() =>
+        _isCurrent(attempt) &&
+        document == _document &&
+        _stage == ShellLaunchStage.loading;
+    while (isCurrent()) {
+      try {
+        // A finished HTML navigation can precede Flutter's first canvas frame.
+        // The scene also detects a first frame emitted before the callback.
+        final painted = await web.runJavaScriptReturningResult('''
+          (() => {
+            const pane = document.querySelector('flutter-view flt-glass-pane');
+            return !!pane?.shadowRoot?.querySelector('flt-scene-host > flt-scene');
+          })()
+        ''');
+        if (painted == true || painted == 'true' || painted == 1) {
+          if (!isCurrent()) return;
+          _pageDeadline?.cancel();
+          setState(() => _stage = null);
+          return;
+        }
+      } catch (_) {
+        // The WebView can replace its JavaScript context during navigation.
+      }
+      if (isCurrent()) {
+        await Future<void>.delayed(const Duration(milliseconds: 160));
+      }
     }
   }
 
@@ -449,8 +496,7 @@ class _RemoteShellState extends State<RemoteShell> {
     _pageDeadline?.cancel();
     setState(() {
       _web = null;
-      _loading = false;
-      _failed = true;
+      _stage = ShellLaunchStage.failed;
     });
   }
 
@@ -466,35 +512,53 @@ class _RemoteShellState extends State<RemoteShell> {
   @override
   Widget build(BuildContext context) {
     final web = _web;
+    final stage = _stage;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_goBack());
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Stack(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+          systemStatusBarContrastEnforced: false,
+          systemNavigationBarColor: stage == null
+              ? Colors.white
+              : shellLaunchBackground,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          backgroundColor: stage == null ? Colors.white : shellLaunchBackground,
+          body: Stack(
             fit: StackFit.expand,
             children: [
-              if (web != null) WebViewWidget(controller: web),
-              if (_loading)
-                const ColoredBox(
-                  color: Colors.white,
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              if (_failed)
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('暂时无法打开 Halo'),
-                      TextButton(
-                        onPressed: () => unawaited(_load(skipCurrent: true)),
-                        child: const Text('重试'),
-                      ),
-                    ],
+              if (web != null)
+                SafeArea(
+                  child: IgnorePointer(
+                    ignoring: stage != null,
+                    child: WebViewWidget(controller: web),
                   ),
                 ),
+              IgnorePointer(
+                ignoring: stage == null,
+                child: AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  layoutBuilder: (current, previous) => Stack(
+                    fit: StackFit.expand,
+                    children: [...previous, ?current],
+                  ),
+                  child: stage == null
+                      ? const SizedBox.shrink()
+                      : ShellLaunchView(
+                          stage: stage,
+                          onRetry: () => unawaited(_load(skipCurrent: true)),
+                        ),
+                ),
+              ),
             ],
           ),
         ),
