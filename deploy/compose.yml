@@ -167,6 +167,12 @@ services:
     environment: &php-env
       APP_DEBUG: "false"
       ANDROID_PUSH_WS_URL: ${ANDROID_PUSH_WS_URL:-}
+      APNS_VOIP_ENABLED: ${APNS_VOIP_ENABLED:-false}
+      APNS_VOIP_TEAM_ID: ${APNS_VOIP_TEAM_ID:-9S9BC278HN}
+      APNS_VOIP_KEY_ID: ${APNS_VOIP_KEY_ID:-HXZ3WRH436}
+      APNS_VOIP_BUNDLE_ID: ${APNS_VOIP_BUNDLE_ID:-top.haloim.app}
+      APNS_VOIP_AUTH_KEY_PATH: ${APNS_VOIP_AUTH_KEY_PATH:-/run/secrets/apns_auth_key}
+      APNS_VOIP_PRODUCTION: ${APNS_VOIP_PRODUCTION:-true}
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:5782}
       DATABASE_TYPE: mysql
       DATABASE_HOSTNAME: mysql-php
