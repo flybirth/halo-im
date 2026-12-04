@@ -31,6 +31,32 @@ class MediaReplicaRules
         return true;
     }
 
+    public static function uploadRegion(bool $preferSingapore): string
+    {
+        return $preferSingapore ? 'sg' : 'gz';
+    }
+
+    public static function normalizeRegion(string $region): string
+    {
+        $region = strtolower(trim($region));
+        if ($region === 'hk') {
+            return 'gz';
+        }
+        if ($region === 'sg' || $region === 'gz') {
+            return $region;
+        }
+        throw new \InvalidArgumentException('invalid upload id');
+    }
+
+    public static function hostFromUrlPrefix(string $urlPrefix): string
+    {
+        $host = parse_url($urlPrefix, PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            throw new \InvalidArgumentException('url prefix is invalid');
+        }
+        return $host;
+    }
+
     /** @return array{minPartSize:int,maxPartSize:int,maxNumSize:int} */
     public static function partLimit(): array
     {
@@ -314,6 +340,13 @@ class MediaReplicaRules
         $payload['c'] = (string)$fields['key'];
         $payload['d'] = (int)$fields['size'];
         $payload['e'] = strtolower((string)$fields['hash']);
+        $region = strtolower((string)($fields['region'] ?? ''));
+        if ($region === 'hk') {
+            $region = 'gz';
+        }
+        if ($region === 'sg' || $region === 'gz') {
+            $payload['f'] = $region;
+        }
         $json = json_encode($payload, JSON_UNESCAPED_SLASHES);
         if (!is_string($json)) {
             throw new \RuntimeException('upload id encoding failed');
@@ -321,7 +354,7 @@ class MediaReplicaRules
         return base64_encode($json);
     }
 
-    /** @return array{type:int,id:string,key:string,size:int,hash:string} */
+    /** @return array{type:int,id:string,key:string,size:int,hash:string,region:string} */
     public static function decodeUploadId(string $uploadId): array
     {
         $json = base64_decode($uploadId, true);
@@ -332,12 +365,14 @@ class MediaReplicaRules
         if (!is_array($payload)) {
             throw new \InvalidArgumentException('invalid upload id');
         }
+        $region = self::normalizeRegion((string)($payload['f'] ?? 'sg'));
         $upload = [
             'type' => (int)($payload['a'] ?? 0),
             'id' => (string)($payload['b'] ?? ''),
             'key' => (string)($payload['c'] ?? ''),
             'size' => (int)($payload['d'] ?? 0),
             'hash' => strtolower((string)($payload['e'] ?? '')),
+            'region' => $region,
         ];
         self::assertHash($upload['hash']);
         if ($upload['size'] <= 0 || ($upload['type'] !== 1 && $upload['type'] !== 2)) {

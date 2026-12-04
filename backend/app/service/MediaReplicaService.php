@@ -19,13 +19,14 @@ class MediaReplicaException extends \RuntimeException
 }
 
 /**
- * Overseas chat uploads write the Singapore bucket first.
- * Domestic uploads stay on OpenIM and the Guangzhou bucket.
- * Cross-region replication copies a new object the other way.
+ * Chat uploads write the nearest China-account bucket first: Guangzhou for
+ * China hosts, Singapore overseas. Cross-region replication copies both ways.
  */
 class MediaReplicaService
 {
-    private const SINGAPORE_BUCKET = 'haloim-media-sg-1467009550';
+    private const GUANGZHOU_BUCKET = 'haloim-media-gz';
+    private const GUANGZHOU_REGION = 'ap-guangzhou';
+    private const SINGAPORE_BUCKET = 'haloim-media-sg';
     private const SINGAPORE_REGION = 'ap-singapore';
 
     public static function userIdFromToken(string $token): string
@@ -86,10 +87,19 @@ class MediaReplicaService
         $cause = self::plain((string)($req['cause'] ?? ''), 64);
         $now = time();
         $key = MediaReplicaRules::hashKey($hash);
-        $signer = self::singapore();
+        $region = MediaReplicaRules::uploadRegion(
+            MediaReplicaRules::prefersSingapore(MediaReplicaRules::hostFromUrlPrefix($urlPrefix))
+        );
+        $signer = self::signerForRegion($region);
+        $peer = self::signerForRegion(self::peerRegion($region));
         if ($signer->exists($key)) {
             self::remember($name, $key, $hash, $size, $contentType, $userId, $cause, $now);
-            self::replicateToChina($key);
+            self::replicateToPeer($key, $region);
+            return ['url' => self::publicUrl($urlPrefix, $name)];
+        }
+        if (self::copyExists($peer, $key)) {
+            self::remember($name, $key, $hash, $size, $contentType, $userId, $cause, $now);
+            self::replicateToPeer($key, self::peerRegion($region));
             return ['url' => self::publicUrl($urlPrefix, $name)];
         }
         if ($size <= $partSize) {
@@ -99,6 +109,7 @@ class MediaReplicaService
                 'key' => $temp,
                 'size' => $size,
                 'hash' => $hash,
+                'region' => $region,
             ]);
             $sign = ['parts' => [[
                 'partNumber' => 1,
@@ -112,6 +123,7 @@ class MediaReplicaService
                 'key' => $key,
                 'size' => $size,
                 'hash' => $hash,
+                'region' => $region,
             ]);
             $count = $maxParts < 0 ? $partNumber : $maxParts;
             $numbers = [];
@@ -152,7 +164,7 @@ class MediaReplicaService
             }
             $numbers[] = $partNumber;
         }
-        return self::singapore()->partAuthorization($upload['key'], $upload['id'], $numbers, time());
+        return self::signerForUpload($upload)->partAuthorization($upload['key'], $upload['id'], $numbers, time());
     }
 
     /** @param array<string, mixed> $req */
@@ -183,7 +195,7 @@ class MediaReplicaService
         $contentType = self::plain((string)($req['contentType'] ?? ''), 128);
         $cause = self::plain((string)($req['cause'] ?? ''), 64);
         $hashKey = MediaReplicaRules::hashKey($upload['hash']);
-        $signer = self::singapore();
+        $signer = self::signerForUpload($upload);
         if ($upload['type'] === 1) {
             if (!$signer->exists($hashKey)) {
                 self::finishMultipart($signer, $upload['key'], $upload['id'], $md5s);
@@ -201,7 +213,7 @@ class MediaReplicaService
             self::deleteQuietly($signer, $upload['key']);
         }
         self::remember($name, $hashKey, $upload['hash'], $upload['size'], $contentType, $userId, $cause, time());
-        self::replicateToChina($hashKey);
+        self::replicateToPeer($hashKey, (string)$upload['region']);
         return ['url' => self::publicUrl($urlPrefix, $name)];
     }
 
@@ -290,15 +302,32 @@ class MediaReplicaService
 
     private static function guangzhou(): MediaCosSigner
     {
-        $bucket = trim((string)env('AWS_S3_MEDIA_BUCKET', 'haloim-media-hk-1467009550'));
-        $region = trim((string)env('AWS_S3_MEDIA_REGION', 'ap-hongkong'));
+        $bucket = trim((string)env('COS_GZ_BUCKET', env('AWS_S3_MEDIA_BUCKET', self::GUANGZHOU_BUCKET)));
+        $region = trim((string)env('COS_GZ_REGION', env('AWS_S3_MEDIA_REGION', self::GUANGZHOU_REGION)));
         return self::signer($bucket, $region);
+    }
+
+    /** @param array{region?:string} $upload */
+    private static function signerForUpload(array $upload): MediaCosSigner
+    {
+        return self::signerForRegion(MediaReplicaRules::normalizeRegion((string)($upload['region'] ?? 'sg')));
+    }
+
+    private static function signerForRegion(string $region): MediaCosSigner
+    {
+        $region = MediaReplicaRules::normalizeRegion($region);
+        return $region === 'gz' ? self::guangzhou() : self::singapore();
+    }
+
+    private static function peerRegion(string $region): string
+    {
+        return MediaReplicaRules::normalizeRegion($region) === 'gz' ? 'sg' : 'gz';
     }
 
     private static function signer(string $bucket, string $region): MediaCosSigner
     {
-        $id = trim((string)env('AWS_ACCESS_KEY_ID', ''));
-        $secret = trim((string)env('AWS_SECRET_ACCESS_KEY', ''));
+        $id = trim((string)env('COS_CN_SECRET_ID', env('AWS_ACCESS_KEY_ID', '')));
+        $secret = trim((string)env('COS_CN_SECRET_KEY', env('AWS_SECRET_ACCESS_KEY', '')));
         if ($id === '' || $secret === '' || $bucket === '' || $region === '') {
             throw new \RuntimeException('media credentials are missing');
         }
@@ -430,20 +459,21 @@ class MediaReplicaService
         self::ensureOk($status, $body, 'copy');
     }
 
-    /** Singapore is the write origin. A China copy is best-effort and must not fail the upload. */
-    private static function replicateToChina(string $key): void
+    /** Copy to the other region. Best-effort and must not fail the upload. */
+    private static function replicateToPeer(string $key, string $sourceRegion): void
     {
         try {
-            $china = self::guangzhou();
-            if ($china->exists($key)) {
+            $source = self::signerForRegion($sourceRegion);
+            $peer = self::signerForRegion(self::peerRegion($sourceRegion));
+            if ($peer->exists($key)) {
                 return;
             }
-            [$status, , $body] = $china->call('PUT', $key, [], '', [
-                'x-cos-copy-source' => self::singapore()->host() . '/' . ltrim($key, '/'),
+            [$status, , $body] = $peer->call('PUT', $key, [], '', [
+                'x-cos-copy-source' => $source->host() . '/' . ltrim($key, '/'),
             ], 20, time());
             self::ensureOk($status, $body, 'replica');
         } catch (\Throwable $e) {
-            Log::warning('media replica to china failed');
+            Log::warning('media replica to peer failed');
         }
     }
 

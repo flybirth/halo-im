@@ -43,10 +43,15 @@ $same(false, MediaReplicaRules::prefersSingapore('imcdn11.iesdtpd.cn'), 'an imcd
 $same(false, MediaReplicaRules::prefersSingapore('PC.IESDTPD.CN:443'), 'a domestic host with a port stays on Guangzhou');
 $same(true, MediaReplicaRules::prefersSingapore('linkx.buzz'), 'the overseas site prefers Singapore');
 $same(true, MediaReplicaRules::prefersSingapore('notiesdtpd.cn'), 'a lookalike suffix is not the domestic line');
-$same(false, MediaReplicaRules::prefersSingapore('haloim.krghsg.cn'), 'Halo China CDN stays on the HK bucket');
-$same(false, MediaReplicaRules::prefersSingapore('haloim.xansbk.cn'), 'the second Halo China line stays on the HK bucket');
+$same(false, MediaReplicaRules::prefersSingapore('haloim.krghsg.cn'), 'Halo China CDN stays on the Guangzhou bucket');
+$same(false, MediaReplicaRules::prefersSingapore('haloim.xansbk.cn'), 'the second Halo China line stays on the Guangzhou bucket');
 $same(true, MediaReplicaRules::prefersSingapore('haloim.top'), 'Halo international prefers Singapore');
 $same(true, MediaReplicaRules::prefersSingapore('app.haloim.top'), 'Halo app host prefers Singapore');
+$same('gz', MediaReplicaRules::uploadRegion(false), 'China hosts upload to Guangzhou');
+$same('sg', MediaReplicaRules::uploadRegion(true), 'overseas hosts upload to Singapore');
+$same('gz', MediaReplicaRules::normalizeRegion('hk'), 'an old Hong Kong upload id maps to Guangzhou');
+$same('haloim.krghsg.cn', MediaReplicaRules::hostFromUrlPrefix('https://haloim.krghsg.cn/object/'), 'the upload prefix keeps the request host');
+$same('app.haloim.top', MediaReplicaRules::hostFromUrlPrefix('https://app.haloim.top/object/'), 'the overseas prefix keeps the app host');
 
 $limit = MediaReplicaRules::partLimit();
 $same(1048576, $limit['minPartSize'], 'the minimum part is 1 MB');
@@ -73,11 +78,24 @@ $id = MediaReplicaRules::encodeUploadId([
     'key' => 'openim/temp/2026/11/15/00/00/00/0123456789abcdef0123456789abcdef_12_0123456789abcdef0123456789abcdef.presigned',
     'size' => 12,
     'hash' => '0123456789abcdef0123456789abcdef',
+    'region' => 'gz',
 ]);
 $decoded = MediaReplicaRules::decodeUploadId($id);
 $same(2, $decoded['type'], 'a small upload is marked presigned');
 $same(12, $decoded['size'], 'the upload id keeps the size');
+$same('gz', $decoded['region'], 'a China upload keeps the Guangzhou region');
 $same(true, str_starts_with($decoded['key'], 'openim/temp/'), 'a presigned upload stays in the temp prefix');
+$legacy = MediaReplicaRules::encodeUploadId([
+    'type' => 2,
+    'key' => 'openim/temp/2026/11/15/00/00/00/0123456789abcdef0123456789abcdef_12_0123456789abcdef0123456789abcdef.presigned',
+    'size' => 12,
+    'hash' => '0123456789abcdef0123456789abcdef',
+]);
+$same('sg', MediaReplicaRules::decodeUploadId($legacy)['region'], 'an old upload id defaults to Singapore');
+$hkLegacy = MediaReplicaRules::decodeUploadId(base64_encode(
+    '{"a":2,"c":"openim/temp/2026/11/15/00/00/00/0123456789abcdef0123456789abcdef_12_0123456789abcdef0123456789abcdef.presigned","d":12,"e":"0123456789abcdef0123456789abcdef","f":"hk"}'
+));
+$same('gz', $hkLegacy['region'], 'an old Hong Kong upload id is read as Guangzhou');
 
 $rejected = false;
 try {
@@ -86,6 +104,13 @@ try {
     $rejected = true;
 }
 $same(true, $rejected, 'an upload id for another folder is rejected');
+$badRegion = false;
+try {
+    MediaReplicaRules::decodeUploadId(base64_encode('{"a":2,"c":"openim/temp/2026/11/15/00/00/00/0123456789abcdef0123456789abcdef_12_0123456789abcdef0123456789abcdef.presigned","d":12,"e":"0123456789abcdef0123456789abcdef","f":"xx"}'));
+} catch (InvalidArgumentException $e) {
+    $badRegion = true;
+}
+$same(true, $badRegion, 'an unknown upload region is rejected');
 
 $hash = '94a64a0f86b8f351459d319a4a948953';
 $bare = MediaReplicaRules::bareVoiceName('openim/data/hash/' . $hash);
