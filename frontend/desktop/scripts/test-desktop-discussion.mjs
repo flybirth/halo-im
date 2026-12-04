@@ -19,7 +19,7 @@ await test('long discussions retain at most 500 unread IDs and no removed histor
 })
 await test('ACK requires same sender, positive server ID, exact content and successful envelope',()=>{
  const row={id:1,user_id:'self',content:'hello'};assert.equal(discussionAcknowledgement({code:0,data:row},'self','hello'),row);assert.equal(discussionAcknowledgement({data:{message:row}},'self','hello'),row)
- for(const value of [null,{}, {data:null},{code:500,data:row},{data:{...row,id:0}},{data:{...row,user_id:'other'}},{data:{...row,content:'wrong'}}])assert.throws(()=>discussionAcknowledgement(value,'self','hello'),/结果未确认/)
+ for(const value of [null,{}, {data:null},{code:500,data:row},{data:{...row,id:0}},{data:{...row,user_id:'other'}},{data:{...row,content:'wrong'}}])assert.throws(()=>discussionAcknowledgement(value,'self','hello'),/发送失败/)
 })
 await test('discussion writes once, only append confirmed ACK and single-flight repeated submission',async()=>{
  const gate=deferred();let requests=0;const rows=[],send=createDesktopDiscussionSender({owner:'self',current:()=>true,request:()=>{requests++;return gate.promise},append:row=>rows.push(row)}),pending=send(' hello ')
@@ -40,7 +40,7 @@ function component(overrides={}){
  return{props,state}
 }
 await test('real component failed send retains draft and never renders fake success',async()=>{
- const h=component({send:async()=>{throw Error('raw private diagnostics')}});h.state.draft.value='保留草稿';await h.state.submit();assert.equal(h.state.draft.value,'保留草稿');assert.match(h.state.error.value,/不会自动重发/);assert.equal(h.state.sending.value,false)
+ const h=component({send:async()=>{throw Error('raw private diagnostics')}});h.state.draft.value='保留草稿';await h.state.submit();assert.equal(h.state.draft.value,'保留草稿');assert.match(h.state.error.value,/发送失败/);assert.equal(h.state.sending.value,false)
 })
 await test('real component confirmed send clears only the exact submitted draft',async()=>{
  const gate=deferred(),h=component({send:()=>gate.promise});h.state.draft.value='first';const pending=h.state.submit();h.state.draft.value='new draft';gate.resolve({id:1});await pending;assert.equal(h.state.draft.value,'new draft');await h.state.submit();assert.equal(h.state.draft.value,'')

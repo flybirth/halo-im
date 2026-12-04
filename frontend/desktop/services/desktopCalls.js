@@ -1,6 +1,6 @@
 export function callRecordPeer(record, owner) {
   const incoming = String(record?.receiver_id || '') === String(owner || '')
-  return { userID: String(incoming ? record.caller_id || '' : record.receiver_id || ''), nickname: String((incoming ? record.caller_nickname : record.receiver_nickname) || 'LINKX 用户'), incoming }
+  return { userID: String(incoming ? record.caller_id || '' : record.receiver_id || ''), nickname: String((incoming ? record.caller_nickname : record.receiver_nickname) || 'Halo 用户'), incoming }
 }
 export function callRecordStatus(record, owner) {
   const incoming = callRecordPeer(record, owner).incoming, status = Number(record.status)

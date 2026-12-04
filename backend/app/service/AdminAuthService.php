@@ -95,6 +95,7 @@ class AdminAuthService
             $permissions = PermissionService::getAdminPermissions($admin['id']);
         }
 
+        $projectId = isset($admin['project_id']) && $admin['project_id'] !== null ? (int)$admin['project_id'] : null;
         return [
             'token' => $token,
             'admin_id' => $admin['id'],
@@ -103,6 +104,8 @@ class AdminAuthService
             'role' => $admin['role'],
             'roles' => $roles,
             'permissions' => $permissions,
+            'project_id' => (int)$admin['role'] === 1 ? null : $projectId,
+            'project' => ProjectService::summary($projectId),
         ];
     }
 
@@ -128,6 +131,8 @@ class AdminAuthService
             $adminData['permissions'] = PermissionService::getAdminPermissions($adminId);
         }
 
+        $projectId = isset($adminData['project_id']) && $adminData['project_id'] !== null ? (int)$adminData['project_id'] : null;
+        $adminData['project'] = ProjectService::summary($projectId);
         return $adminData;
     }
 
@@ -165,6 +170,10 @@ class AdminAuthService
                 ->select()
                 ->toArray();
             $admin['roles'] = $roles;
+            $projectId = isset($admin['project_id']) && $admin['project_id'] !== null ? (int)$admin['project_id'] : null;
+            $project = ProjectService::summary($projectId);
+            $admin['project_name'] = $project['name'] ?? null;
+            $admin['project_invite_code'] = $project['invite_code'] ?? null;
         }
 
         return $paginator;
@@ -180,6 +189,8 @@ class AdminAuthService
         if ($exists) {
             throw new \Exception('用户名已存在');
         }
+        $role = in_array(1, $roleIds, true) ? 1 : 2;
+        $projectId = self::resolveProjectId($data, $role);
 
         Db::startTrans();
         try {
@@ -187,7 +198,8 @@ class AdminAuthService
                 'username' => $username,
                 'nickname' => trim((string)($data['nickname'] ?? '')) ?: $username,
                 'password' => password_hash($data['password'], PASSWORD_DEFAULT),
-                'role' => in_array(1, $roleIds, true) ? 1 : 2,
+                'role' => $role,
+                'project_id' => $projectId,
                 'status' => isset($data['status']) ? ((int)$data['status'] === 1 ? 1 : 0) : 1,
             ]);
 
@@ -237,6 +249,11 @@ class AdminAuthService
                     $data['role_ids'] = [(int)$data['role'] === 1 ? 1 : 2];
                 }
             }
+            if (array_key_exists('project_id', $data) || isset($data['role']) || isset($data['role_ids'])) {
+                $role = (int)$admin->role;
+                $admin->project_id = self::resolveProjectId(array_merge($admin->toArray(), $data), $role);
+                $invalidateSessions = true;
+            }
             if (isset($data['status'])) {
                 $admin->status = $data['status'];
                 $invalidateSessions = true;
@@ -269,6 +286,18 @@ class AdminAuthService
             Db::rollback();
             throw $e;
         }
+    }
+
+    private static function resolveProjectId(array $data, int $role): ?int
+    {
+        if ($role === 1) {
+            return null;
+        }
+        $projectId = isset($data['project_id']) && $data['project_id'] !== '' ? (int)$data['project_id'] : 0;
+        if ($projectId < 1 || !Db::table('projects')->where('id', $projectId)->find()) {
+            throw new \InvalidArgumentException('请选择所属项目');
+        }
+        return $projectId;
     }
 
     private static function validateRoleIds($roleIds): array

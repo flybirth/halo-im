@@ -5,6 +5,7 @@ namespace app\controller\admin;
 use app\attribute\RequirePermission;
 use app\config\Permission;
 use app\service\AdminSystemService;
+use app\service\ProjectScope;
 use think\Request;
 use think\facade\Log;
 
@@ -14,7 +15,7 @@ class SystemController
     public function dashboardStats(Request $request)
     {
         try {
-            $stats = AdminSystemService::getDashboardStats();
+            $stats = AdminSystemService::getDashboardStats(ProjectScope::fromAdmin($request));
             return json(['code' => 0, 'msg' => 'Success', 'data' => $stats]);
         } catch (\Exception $e) {
             Log::error('Dashboard stats error: ' . $e->getMessage());
@@ -26,7 +27,7 @@ class SystemController
     public function dashboardCharts(Request $request)
     {
         try {
-            $charts = AdminSystemService::getDashboardCharts();
+            $charts = AdminSystemService::getDashboardCharts(ProjectScope::fromAdmin($request));
             return json(['code' => 0, 'msg' => 'Success', 'data' => $charts]);
         } catch (\Exception $e) {
             Log::error('Dashboard charts error: ' . $e->getMessage());

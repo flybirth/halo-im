@@ -9,7 +9,7 @@ export function forwardMessageReason(message, owner = '') {
   if (!message || typeof message !== 'object' || !message.clientMsgID) return '这条消息暂时无法转发'
   if (Number(message.contentType) === 111 || message.isRevoked) return '已撤回的消息不能转发'
   if (!supported.has(Number(message.contentType)) || Number(message.sessionType) === 4) return '系统通知或此类消息不支持转发'
-  if (message.deliveryUnknown || [1, 3].includes(Number(message.status))) return '消息尚未确认发送成功，请先确认原消息'
+  if (message.deliveryUnknown || [1, 3].includes(Number(message.status))) return '消息发送失败，无法转发'
   const received = message.sendID && String(message.sendID) !== String(owner)
   if (Number(message.status) !== 2 && !(received && message.status == null && (message.serverMsgID || Number(message.seq) > 0))) return '消息状态尚未确认，请稍后重试'
   return ''
@@ -195,7 +195,7 @@ export function createDesktopForward({ sdk, getOwner, getSession = () => '', get
       for (const [kind, rows] of [['friend', list(friends)], ['group', list(groups)]]) for (const item of rows) {
         const row = item.friendInfo || item, id = String(kind === 'group' ? row.groupID || '' : row.friendUserID || row.userID || '')
         if (!id || (kind === 'friend' && (hidden.has(id) || blocked.has(id)))) continue
-        const target = { id, kind, key: `${kind}:${id}`, name: String(kind === 'group' ? row.groupName || '群聊' : row.remark || row.nickname || 'LINKX 用户') }
+        const target = { id, kind, key: `${kind}:${id}`, name: String(kind === 'group' ? row.groupName || '群聊' : row.remark || row.nickname || 'Halo 用户') }
         unique.set(target.key, target)
       }
       targets = [...unique.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))

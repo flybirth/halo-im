@@ -29,7 +29,11 @@ import realtime from './services/system-realtime.js'
 // #ifdef H5
 import { DESKTOP_ENTRY, isDesktopEntry, wantsDesktopClient } from './desktop/navigation.js'
 import { setupAndroidShell } from './services/android-shell.js'
+import { ensureHaloNativeSession, isHaloShell, setupHaloShell } from './services/halo-shell.js'
+import { bindHaloShellRuntime } from './services/halo-shell-runtime.js'
 setupAndroidShell({ onResume: () => recoverRuntime({ resetSession: true }) })
+setupHaloShell()
+bindHaloShellRuntime()
 // #endif
 
 let crossTabAccountWarningVisible = false
@@ -86,7 +90,12 @@ async function refreshRuntimeData() {
     conversationStore.getConversationList(),
     conversationStore.getUnReadCount(),
     useContactStore().initContactData(),
+    // #ifdef H5
     useCallStore().pollCallStatus(),
+    // #endif
+    // #ifndef H5
+    useCallStore().pollCallStatus(),
+    // #endif
   ])
 }
 
@@ -225,9 +234,16 @@ onLaunch(async () => {
   setupH5Recovery()
   setupAppRecovery()
 
+  // #ifdef H5
+  await ensureHaloNativeSession()
+  // #endif
   const hasStoredSession = isLoggedIn()
-  if (hasStoredSession) setupPushClient()
-  if (hasStoredSession) {
+  let nativeBusinessShell = false
+  // #ifdef H5
+  nativeBusinessShell = isHaloShell()
+  // #endif
+  if (hasStoredSession && !nativeBusinessShell) setupPushClient()
+  if (hasStoredSession && !nativeBusinessShell) {
     androidPushLaunchType = getAndroidPushLaunchType()
     void ensureAndroidKeepAlive()
     if (androidPushLaunchType === 'call') void primeAndroidIncomingCall()
@@ -249,6 +265,16 @@ onLaunch(async () => {
     void preloadPublicConfig().catch((error) => {
       console.warn('[App] public config preload failed:', error)
     })
+    // #ifdef H5
+    if (nativeBusinessShell) {
+      const resumeNativeSession = () => {
+        if (!isLoggedIn() || authInProgress.value) return
+        const retry = startAuthFlow('startup', restoreStoredSession)
+        void retry.promise
+      }
+      try { window.addEventListener('halo:native-session', resumeNativeSession, { once: true }) } catch {}
+    }
+    // #endif
     return
   }
 
@@ -314,6 +340,19 @@ async function restoreStoredSession() {
         .finally(() => callStore.ensureActiveCallPage())
     }
     // #ifdef H5
+    if (isHaloShell()) {
+      void Promise.allSettled([
+        useUserStore().getSelfInfo(),
+        useContactStore().initContactData(),
+      ])
+      callStore.startStatusPolling()
+      void startPostAuthBootstrap({
+        force: true,
+        refreshConfig: true,
+      })
+      callStore.ensureActiveCallPage()
+      return
+    }
     if (wantsDesktopClient() && isDesktopEntry()) {
       startCallRecovery()
       return
@@ -341,6 +380,17 @@ async function restoreStoredSession() {
     // password form for a session that is still valid.
     let preserveDesktopEntry = false
     // #ifdef H5
+    if (isHaloShell()) {
+      if (!startupRetryTimer) {
+        startupRetryTimer = setTimeout(() => {
+          startupRetryTimer = null
+          if (!isLoggedIn() || authInProgress.value) return
+          const retry = startAuthFlow('startup-retry', restoreStoredSession)
+          void retry.promise
+        }, 3000)
+      }
+      return
+    }
     preserveDesktopEntry = wantsDesktopClient()
     if (preserveDesktopEntry && !isDesktopEntry()) uni.reLaunch({ url: DESKTOP_ENTRY })
     // #endif
@@ -379,14 +429,20 @@ onShow(() => {
   // updater has its own throttle and single-flight guard, so this catches a
   // newly published release without issuing duplicate requests or dialogs.
   void checkClientUpdate().catch((error) => console.warn('[App] foreground version check failed:', error))
-  void ensureAndroidKeepAlive()
+  let nativeBusinessShell = false
+  // #ifdef H5
+  nativeBusinessShell = typeof isHaloShell === 'function' && isHaloShell()
+  // #endif
   const callStore = useCallStore()
   callStore.startStatusPolling()
   callStore.ensureActiveCallPage()
-  void syncPushClient()
-  void flushPendingCallKitEvent(callStore, { ready: true })
-    .then(() => flushPendingPushClick())
-    .finally(() => callStore.ensureActiveCallPage())
+  if (!nativeBusinessShell) {
+    void ensureAndroidKeepAlive()
+    void syncPushClient()
+    void flushPendingCallKitEvent(callStore, { ready: true })
+      .then(() => flushPendingPushClick())
+      .finally(() => callStore.ensureActiveCallPage())
+  }
 
   // APP-PLUS resumes when a native picker (album/camera/files) closes. That
   // does not mean the IM connection is broken, and attempting forceReconnect
@@ -408,4 +464,5 @@ onHide(() => {
 <style>
 @import './styles/linkx.css';
 @import './styles/message-concept.css';
+@import './styles/zalo-feel.css';
 </style>

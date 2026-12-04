@@ -77,6 +77,7 @@ Route::group(function () {
     // 独立直播中心：与会议房间完全分离
     Route::get('front/api/live/list', 'app\controller\LiveController@list');
     Route::get('front/api/system/notices', 'app\controller\LiveController@systemNotice');
+    Route::post('front/api/system/notices/read', 'app\controller\LiveController@markSystemNotices');
     Route::get('front/api/live/reservations', 'app\controller\LiveController@reservations');
     Route::post('front/api/live/reservations', 'app\controller\LiveController@reservationCreate')->completeMatch(true);
     Route::post('front/api/live/reservations/cancel', 'app\controller\LiveController@reservationCancel')->completeMatch(true);
@@ -191,6 +192,9 @@ Route::group(function () {
     Route::post('admin/api/live/applications/review', 'app\controller\admin\LiveController@review');
     Route::get('admin/api/live/virtual-viewers', 'app\controller\admin\LiveController@virtualViewers');
     Route::post('admin/api/live/virtual-viewers', 'app\controller\admin\LiveController@saveVirtualViewers');
+    Route::get('admin/api/system/notices', 'app\controller\admin\SystemNoticeController@list');
+    Route::post('admin/api/system/notices/create', 'app\controller\admin\SystemNoticeController@create');
+    Route::post('admin/api/system/notices/archive', 'app\controller\admin\SystemNoticeController@archive');
 
     // 用户管理
     Route::get('admin/api/user/list', 'app\controller\admin\UserController@list');
@@ -295,6 +299,10 @@ Route::group(function () {
         Route::post('admin/api/menu/permission/update', 'app\controller\admin\MenuController@updatePermission');
         Route::post('admin/api/menu/permission/delete', 'app\controller\admin\MenuController@deletePermission');
     });
+
+    Route::get('admin/api/project/list', 'app\controller\admin\ProjectController@list');
+    Route::post('admin/api/project/create', 'app\controller\admin\ProjectController@create');
+    Route::post('admin/api/project/update', 'app\controller\admin\ProjectController@update');
 
     // 获取管理员菜单权限（所有管理员都可以访问）
     Route::get('admin/api/permission/admin-menus', 'app\controller\admin\PermissionController@getAdminMenus');

@@ -15,6 +15,7 @@ use app\service\EmailVerificationService;
 use app\service\AndroidPushService;
 use app\service\PushDeviceService;
 use app\service\GroupService;
+use app\service\ProjectService;
 use think\Request;
 use think\facade\Cache;
 use think\facade\Db;
@@ -25,23 +26,25 @@ class UserController
     public function register(Request $request)
     {
         try {
-            $email = EmailVerificationService::normalizeEmail((string)$request->post('email'));
-            $emailCode = trim((string)$request->post('email_code', $request->post('verification_code', '')));
+            $emailRaw = trim((string)$request->post('email'));
+            $email = $emailRaw === '' ? null : EmailVerificationService::normalizeEmail($emailRaw);
             $password = (string)$request->post('password');
-            $registrationSuperCode = trim((string)getenv('REGISTRATION_SUPER_CODE'));
-            $isRegistrationSuperCode = $registrationSuperCode !== '' && hash_equals($registrationSuperCode, $emailCode);
             $username = trim((string)$request->post('username'));
+            $nickname = trim((string)$request->post('nickname', $request->post('name', '')));
             $invitationCode = trim((string)$request->post('invitation_code'));
             $platformId = OpenImPlatformService::validate($request->post('platform_id', 5));
 
-            if (!preg_match('/^\d{6}$/', $emailCode)) {
-                return I18nService::fail($request, 1001, '请输入邮箱验证码');
-            }
             if ($username === '' || preg_match('/[\x00-\x1F\x7F]/u', $username)) {
                 return I18nService::fail($request, 1001, 'auth.username_password_required');
             }
             if (mb_strlen($username) > 50) {
-                return I18nService::fail($request, 1001, '用户名不能超过50个字符');
+                return I18nService::fail($request, 1001, '账号不能超过50个字符');
+            }
+            if ($nickname === '' || preg_match('/[\x00-\x1F\x7F]/u', $nickname)) {
+                return I18nService::fail($request, 1001, '请填写昵称');
+            }
+            if (mb_strlen($nickname) > 50) {
+                return I18nService::fail($request, 1001, '昵称不能超过50个字符');
             }
             $passwordBytes = strlen($password);
             if ($passwordBytes < 6) {
@@ -50,50 +53,44 @@ class UserController
             if ($passwordBytes > 72) {
                 return I18nService::fail($request, 1001, '密码不能超过72个字节');
             }
+            if ($email !== null && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return I18nService::fail($request, 1001, '请输入有效邮箱');
+            }
 
-            $existingByEmail = User::where('email', $email)->find();
+            $project = ProjectService::resolveActive($invitationCode);
+
             $existingByUsername = User::where('username', $username)->find();
+            $existingByEmail = $email ? User::where('email', $email)->find() : null;
             $registrationRecovered = false;
-            if ($existingByEmail || $existingByUsername) {
-                $sameUser = $existingByEmail && $existingByUsername
-                    && (int)$existingByEmail->id === (int)$existingByUsername->id;
-                if (!$sameUser) {
-                    return I18nService::fail(
-                        $request,
-                        1101,
-                        $existingByUsername ? 'auth.username_exists' : 'auth.email_exists'
-                    );
+            if ($existingByUsername) {
+                if (!password_verify($password, $existingByUsername->password)) {
+                    return I18nService::fail($request, 1101, 'auth.username_exists');
                 }
-                if (!password_verify($password, $existingByEmail->password)) {
-                    return I18nService::fail($request, 1101, 'auth.user_exists');
-                }
-                if ((int)$existingByEmail->status !== 1) {
+                if ((int)$existingByUsername->status !== 1) {
                     return I18nService::fail($request, 1101, 'auth.account_disabled');
                 }
-                $user = UserAccountService::ensureIdentity($existingByEmail);
+                $user = UserAccountService::ensureIdentity($existingByUsername);
                 $registrationRecovered = true;
+            } elseif ($existingByEmail) {
+                return I18nService::fail($request, 1101, 'auth.email_exists');
             } else {
-                $inviter = UserAccountService::resolveInvitation($invitationCode);
                 Db::startTrans();
                 try {
-                    if (!$isRegistrationSuperCode) {
-                        EmailVerificationService::verifyRegistrationCode($email, $emailCode);
-                    }
                     $user = User::create([
                         'user_id' => 'user_' . bin2hex(random_bytes(8)),
                         'username' => $username,
                         'email' => $email,
                         'phone' => null,
                         'password' => password_hash($password, PASSWORD_DEFAULT),
-                        'nickname' => $username,
-                        'inviter_id' => $inviter ? $inviter->id : null,
+                        'nickname' => $nickname,
+                        'project_id' => (int)$project['id'],
+                        'inviter_id' => null,
                     ]);
                     $user = UserAccountService::ensureIdentity($user);
-                    UserAccountService::recordInvitation($inviter, $user);
                     Db::commit();
                 } catch (\Throwable $e) {
                     Db::rollback();
-                    $concurrentUser = $this->recoverConcurrentRegistration($email, $username, $password);
+                    $concurrentUser = $this->recoverConcurrentRegistration($username, $password);
                     if (!$concurrentUser) {
                         throw $e;
                     }
@@ -119,22 +116,7 @@ class UserController
 
     public function sendRegistrationCode(Request $request)
     {
-        try {
-            $email = trim((string)$request->post('email'));
-            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return I18nService::fail($request, 1001, '请输入有效邮箱');
-            }
-            if (User::where('email', strtolower($email))->find()) {
-                return I18nService::fail($request, 1101, '该邮箱已注册');
-            }
-            return I18nService::ok(
-                $request,
-                EmailVerificationService::sendRegistrationCode($email, (string)$request->ip())
-            );
-        } catch (\Throwable $e) {
-            Log::warning('Send registration code error: ' . $e->getMessage());
-            return I18nService::fail($request, 1001, $e->getMessage());
-        }
+        return I18nService::fail($request, 1001, '暂未启用邮箱验证码');
     }
 
     public function login(Request $request)
@@ -363,6 +345,13 @@ class UserController
                     ->whereOr('username', $keyword)
                     ->whereOr('user_id', $keyword);
             })->where('status', 1);
+            $viewer = User::find($request->uid);
+            $viewerProjectId = (int)($viewer->project_id ?? 0);
+            if ($viewerProjectId > 0) {
+                $query->where('project_id', $viewerProjectId);
+            } else {
+                $query->whereRaw('1=0');
+            }
             $total = (clone $query)->count();
             $rows = $query->page($page, $pageSize)->select();
             $items = [];
@@ -405,6 +394,8 @@ class UserController
                 throw $e;
             }
 
+            $viewer = User::find($request->uid);
+            $viewerProjectId = (int)($viewer->project_id ?? 0);
             $users = User::alias('u')
                 ->where(function ($query) use ($keyword) {
                     $query->where('u.registration_no', $keyword)
@@ -412,6 +403,7 @@ class UserController
                         ->whereOr('u.username', 'like', '%' . $keyword . '%')
                         ->whereOr('u.nickname', 'like', '%' . $keyword . '%');
                 })
+                ->where('u.project_id', $viewerProjectId > 0 ? $viewerProjectId : -1)
                 ->whereRaw('NOT EXISTS (SELECT 1 FROM group_members gm WHERE gm.user_id = u.id AND gm.group_id = ?)', [$groupId])
                 ->field('u.id, u.user_id, u.registration_no, u.username, u.nickname, u.avatar, u.gender, u.signature, u.birthday')
                 ->limit(50)
@@ -625,7 +617,7 @@ class UserController
             ->select()
             ->toArray();
         $records = array_map(function (array $row) {
-            $nickname = trim((string)($row['nickname'] ?: $row['username'] ?: 'LINKX 用户'));
+            $nickname = trim((string)($row['nickname'] ?: $row['username'] ?: 'Halo 用户'));
             $isActive = (int)$row['status'] === 1;
             return [
                 'id' => (int)$row['id'],
@@ -777,9 +769,9 @@ class UserController
         try { (new PushDeviceService())->unbind($userId, 'apns_voip'); } catch (\Throwable $e) { Log::warning('Revoke iOS push bindings failed: ' . $e->getMessage()); }
     }
 
-    private function recoverConcurrentRegistration(string $email, string $username, string $password): ?User
+    private function recoverConcurrentRegistration(string $username, string $password): ?User
     {
-        $user = User::where('email', $email)->where('username', $username)->find();
+        $user = User::where('username', $username)->find();
         if (!$user || (int)$user->status !== 1 || !password_verify($password, $user->password)) {
             return null;
         }

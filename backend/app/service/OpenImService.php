@@ -108,6 +108,19 @@ class OpenImService
         return $result;
     }
 
+    public static function ensureFriends(string $left, string $right): void
+    {
+        if ($left === '' || $right === '' || $left === $right) return;
+        try {
+            self::importFriend($left, [$right]);
+        } catch (\Throwable) {
+        }
+        try {
+            self::importFriend($right, [$left]);
+        } catch (\Throwable) {
+        }
+    }
+
     public static function deleteFriend(string $ownerUserID, string $friendUserID): array
     {
         self::init();

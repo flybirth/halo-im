@@ -44,17 +44,20 @@ assert.match(productRequirements, /禁止运行时依赖 Google Fonts/, 'runtime
 
 assert.match(html, /viewport-fit=cover/, 'H5 viewport must support safe areas')
 assert.doesNotMatch(html, /user-scalable=no|maximum-scale=1/, 'H5 must not disable user zoom')
-assert.match(html, /<title>LINKX<\/title>/, 'H5 document title must use LINKX')
-assert.match(html, /name="theme-color" content="#f8fcff"/i, 'H5 theme color must match the LINKX light shell')
+assert.match(html, /<title>Halo<\/title>/, 'H5 document title must use Halo')
+assert.match(html, /name="theme-color" content="#0068FF"/i, 'H5 theme color must match the Halo Zalo-blue shell')
 assert.match(app, /@import ['"]\.\/styles\/linkx\.css['"]/, 'App must import the LINKX design system')
 
 for (const token of [
-  '--linkx-blue: #1558ff',
-  '--linkx-blue-deep: #0b2dd1',
-  '--linkx-blue-soft: #e7efff',
-  '--linkx-ink: #0e1d3d',
-  '--linkx-bg: #edf5ff',
+  '--linkx-blue: #0068FF',
+  '--linkx-blue-deep: #0047B3',
+  '--linkx-blue-soft: #E8F1FF',
+  '--linkx-ink: #1A1A1A',
+  '--linkx-bg: #ffffff',
   '--linkx-paper: #ffffff',
+  '--linkx-chat-bg: #E8ECF1',
+  '--linkx-bubble-out: #DBEBFF',
+  '--linkx-badge: #F5325B',
   '--im-primary: var(--linkx-blue)',
   '--im-primary-deep: var(--linkx-blue-deep)',
 ]) {
@@ -70,7 +73,7 @@ assert.match(tokens, /--linkx-weight-title:\s*550/, 'contact-page title weight m
 assert.doesNotMatch(tokens, /#app\s+:is\([\s\S]{0,400}\.intro-title/, 'global typography must not override the approved contact-page hierarchy')
 assert.match(tokens, /--im-radius-lg:\s*36rpx/, 'LINKX large surface radius is missing')
 assert.match(tokens, /#app \.primary-btn[\s\S]*?border-radius:\s*22rpx/, 'primary buttons must use the rounded LINKX geometry')
-assert.match(tokens, /#app \.primary-btn[\s\S]*?#1558ff/, 'primary buttons must use the LINKX electric-blue gradient')
+assert.match(tokens, /#app \.primary-btn[\s\S]*?#0068FF/, 'primary buttons must use the Halo Zalo-blue fill')
 assert.match(tokens, /#app \.call-page[\s\S]*?#07142e/, 'call stage must retain a deep navy media shell')
 assert.match(tokens, /min-height:\s*100dvh/, 'full-height pages must use dynamic viewport height')
 assert.match(tokens, /prefers-reduced-motion/, 'global motion must honor reduced-motion preference')
@@ -114,14 +117,14 @@ assert.match(nav, /\.nav-bar--primary \.nav-title\s*\{[\s\S]*?font-size:\s*18px;
 assert.match(nav, /min-width:\s*44px/, 'back target must be at least 44 CSS px')
 assert.match(nav, /min-height:\s*44px/, 'back target must be at least 44 CSS px')
 
-assert.equal(pages.globalStyle.navigationBarTitleText, 'LINKX')
-assert.equal(pages.globalStyle.navigationBarTextStyle, 'black')
-assert.equal(pages.globalStyle.navigationBarBackgroundColor.toLowerCase(), '#f8fcff')
-assert.equal(pages.globalStyle.backgroundColor.toLowerCase(), '#edf5ff')
-assert.equal(pages.tabBar.color.toLowerCase(), '#77849b')
-assert.equal(pages.tabBar.selectedColor.toLowerCase(), '#1558ff')
-assert.equal(pages.tabBar.backgroundColor.toLowerCase(), '#f9fcff')
-assert.equal(manifest.name, 'LINKX')
+assert.equal(pages.globalStyle.navigationBarTitleText, 'Halo')
+assert.equal(pages.globalStyle.navigationBarTextStyle, 'white')
+assert.equal(pages.globalStyle.navigationBarBackgroundColor.toLowerCase(), '#0068ff')
+assert.equal(pages.globalStyle.backgroundColor.toLowerCase(), '#ffffff')
+assert.equal(pages.tabBar.color.toLowerCase(), '#8a8a8a')
+assert.equal(pages.tabBar.selectedColor.toLowerCase(), '#0068ff')
+assert.equal(pages.tabBar.backgroundColor.toLowerCase(), '#ffffff')
+assert.equal(manifest.name, 'Halo')
 assert.equal(manifest.uniStatistics?.enable, false, 'uni statistics must stay disabled for privacy')
 
 for (const asset of [
@@ -149,7 +152,7 @@ for (const item of pages.tabBar.list) {
   assert.ok(existsSync(path.join(root, item.iconPath)), `missing tab icon: ${item.iconPath}`)
   assert.ok(existsSync(path.join(root, item.selectedIconPath)), `missing active tab icon: ${item.selectedIconPath}`)
   await assertPngIcon(item.iconPath, '#94A3B8', `inactive tab icon must use the reference slate tone: ${item.pagePath}`)
-  await assertPngIcon(item.selectedIconPath, '#2563EB', `active tab icon must use the LINKX blue tone: ${item.pagePath}`)
+  await assertPngIcon(item.selectedIconPath, '#0068FF', `active tab icon must use the Halo Zalo-blue tone: ${item.pagePath}`)
 }
 
 console.log('LINKX mobile foundation contract: PASS')

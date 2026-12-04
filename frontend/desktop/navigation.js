@@ -2,8 +2,20 @@ export const DESKTOP_ENTRY = '/pages/desktop/index'
 export const MOBILE_LOGIN_ENTRY = '/pages/login/index'
 export const MOBILE_MESSAGES_ENTRY = '/pages/conversation/list/index'
 
+function haloShellActive(browser = globalThis) {
+  try {
+    if (browser.sessionStorage?.getItem('HaloNativeShell') === '1') return true
+  } catch { /* Storage can be disabled. */ }
+  try {
+    return new URL(browser.location?.href || '', 'https://halo.invalid').searchParams.get('halo_shell') === '1'
+  } catch {
+    return false
+  }
+}
+
 export function usesMobileLayout(browser = globalThis) {
   if (browser.LinkxIOSShell?.version === 1) return true
+  if (haloShellActive(browser)) return true
   const device = browser.navigator
   return Boolean(browser.matchMedia?.('(max-width: 767px)').matches
     || /Android|iPhone|iPad|iPod|Mobile/i.test(device?.userAgent || '')

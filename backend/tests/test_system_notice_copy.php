@@ -27,7 +27,7 @@ $same('周末场 正在直播', $say($preview, 'live'), 'a live notice says the 
 $same('周末场 已结束', $say($preview, 'ended'), 'an ended notice stays and says it ended');
 $same('预告已取消：周末场', $say($preview, 'cancelled'), 'cancelling keeps a cancelled notice');
 $same('预告已过期：周末场', $say($preview, 'expired'), 'a missed preview says it expired');
-$same('LINKX 直播 正在直播', $say(['title' => '  ', 'creator_id' => ''], 'live'), 'a blank title uses the live default');
+$same('Halo 直播 正在直播', $say(['title' => '  ', 'creator_id' => ''], 'live'), 'a blank title uses the live default');
 
 $items = [
     ['id' => 3, 'phase' => 'ended', 'body' => '已结束', 'stream_id' => 'live_old'],
@@ -45,5 +45,18 @@ $latest = $primary->invoke(null, [
 ]);
 $same(9, $latest['id'], 'the newest notice of the same kind is shown');
 $same(null, $primary->invoke(null, []), 'an empty inbox has no chosen notice');
+
+$visible = new ReflectionMethod(SystemNoticeService::class, 'visibleTo');
+$visible->setAccessible(true);
+$same(true, $visible->invoke(null, ['kind' => 'live'], 1), 'live notices stay visible to every project');
+$same(true, $visible->invoke(null, ['kind' => 'announcement', 'audience' => 'platform', 'project_id' => 0], 2), 'platform notices reach every project');
+$same(true, $visible->invoke(null, ['kind' => 'announcement', 'audience' => 'project', 'project_id' => 1], 1), 'a project notice reaches that project');
+$same(false, $visible->invoke(null, ['kind' => 'announcement', 'audience' => 'project', 'project_id' => 1], 2), 'a project notice stays inside its project');
+
+$unreadFirst = $primary->invoke(null, [
+    ['id' => 4, 'kind' => 'live', 'phase' => 'live', 'body' => '直播中', 'unread' => false],
+    ['id' => 9, 'kind' => 'announcement', 'phase' => 'published', 'body' => '平台通知', 'unread' => true],
+]);
+$same(9, $unreadFirst['id'], 'an unread announcement is shown ahead of a live notice');
 
 echo "system notice copy checks {$checks}\n";

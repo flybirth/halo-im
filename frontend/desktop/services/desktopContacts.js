@@ -92,13 +92,13 @@ export function normalizeContacts(response, kind = 'friend', hiddenIDs = []) {
     const id = String(kind === 'group' ? value.groupID || value.group_id || '' : value.friendUserID || value.userID || value.user_id || '')
     if (!id || seen.has(id) || (kind !== 'group' && hidden.has(id))) return []
     seen.add(id)
-    const name = String(kind === 'group' ? value.groupName || value.group_name || '未命名群聊' : value.remark || value.nickname || value.username || 'LINKX 用户')
+    const name = String(kind === 'group' ? value.groupName || value.group_name || '未命名群聊' : value.remark || value.nickname || value.username || 'Halo 用户')
     return [{
       id, kind, name,
       avatar: String(value.faceURL || value.avatar || ''),
       subtitle: kind === 'group'
         ? (Number.isFinite(Number(value.memberCount)) ? `${Math.max(0, Number(value.memberCount))} 位成员` : '群聊')
-        : String(value.remark && value.nickname ? value.nickname : value.signature || (kind === 'black' ? '已加入黑名单' : 'LINKX 联系人')),
+        : String(value.remark && value.nickname ? value.nickname : value.signature || (kind === 'black' ? '已加入黑名单' : 'Halo 联系人')),
       raw: value,
     }]
   }).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { sensitivity: 'base' }))
@@ -126,10 +126,10 @@ export function contactErrorMessage(error, fallback = '操作未完成，请稍�
   if (code === 'INVALID_NAME') return '请输入 1 至 30 个字的群聊名称'
   if (code === 'INVALID_MEMBERS') return '请从当前好友中选择至少一位群成员'
   if (code === 'INVALID_REMARK') return '备注不能超过 32 个字'
-  if (code === 'INVALID_SEARCH') return '请输入完整 LINKX 号或账号'
+  if (code === 'INVALID_SEARCH') return '请输入完整 Halo 号或账号'
   if (code === 'PROTECTED_CONTACT') return '这个联系人不支持此操作'
-  if (code === 'GROUP_PROFILE_HIDDEN') return '该成员已关闭群内资料入口，请使用完整 LINKX 号精确搜索'
-  if (code === 'GROUP_ADD_CLOSED') return '群内添加入口已关闭，请使用完整 LINKX 号精确搜索'
+  if (code === 'GROUP_PROFILE_HIDDEN') return '该成员已关闭群内资料入口，请使用完整 Halo 号精确搜索'
+  if (code === 'GROUP_ADD_CLOSED') return '群内添加入口已关闭，请使用完整 Halo 号精确搜索'
   if (code === 'LIST_CHANGED') return '通讯录在加载时发生变化，已保留原列表，请刷新重试'
   if (code === 'LIST_PAGINATION_UNAVAILABLE') return '当前连接无法加载完整通讯录，请重新连接后重试；未将部分名单当作完整列表'
   if (code === '1506' || /TokenKickedError/i.test(source)) return '聊天连接已失效，请重新登录'

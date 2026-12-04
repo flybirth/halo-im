@@ -31,6 +31,7 @@ final class OrdinaryPacketController
         return $this->respond(fn () => [
             'balance' => (string)(Db::table('mine_accounts')->where('owner_key', MineLedger::user((string)$request->userId))
                 ->value('balance') ?? '0.00'),
+            'currency' => 'USDT',
         ]);
     }
 

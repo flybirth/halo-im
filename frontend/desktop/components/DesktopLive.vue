@@ -4,13 +4,13 @@
     <form class="live-entry pc-panel" @submit.prevent="join"><label for="pc-live-id">通过直播邀请进入</label><div class="pc-actions"><input id="pc-live-id" v-model="entry" placeholder="粘贴直播 ID 或邀请文字" autocomplete="off" maxlength="1000" /><button class="pc-primary" :disabled="!entry.trim()">进入直播</button></div><p v-if="entryError" class="pc-error" role="alert">{{ entryError }}</p></form>
     <template v-if="reservations.length">
       <div class="section-heading"><h2>即将开播</h2></div>
-      <div class="stream-grid upcoming-grid"><article v-for="item in reservations" :key="item.id" class="stream-card pc-panel"><div class="stream-mark"><span>预告</span></div><h2>{{ item.title || 'LINKX 直播' }}</h2><p>{{ item.creator_name || '主播' }} · {{ item.starts_at }}</p><div class="pc-actions"><button v-if="item.mine" disabled>我的预告</button><button v-else :disabled="reserveBusy" @click="toggleReservation(item)">{{ item.reserved ? '已预约' : '预约' }}</button></div></article></div>
+      <div class="stream-grid upcoming-grid"><article v-for="item in reservations" :key="item.id" class="stream-card pc-panel"><div class="stream-mark"><span>预告</span></div><h2>{{ item.title || 'Halo 直播' }}</h2><p>{{ item.creator_name || '主播' }} · {{ item.starts_at }}</p><div class="pc-actions"><button v-if="item.mine" disabled>我的预告</button><button v-else :disabled="reserveBusy" @click="toggleReservation(item)">{{ item.reserved ? '已预约' : '预约' }}</button></div></article></div>
     </template>
     <div class="section-heading"><h2>正在直播</h2><button :disabled="loading" @click="load">{{ loading ? '刷新中…' : '刷新' }}</button></div>
     <p v-if="error" class="pc-error" role="alert">{{ error }}</p>
     <div v-if="loading && !streams.length" class="pc-state" role="status">正在加载直播…</div>
     <div v-else-if="!streams.length && !error" class="pc-state"><h2>现在还没有直播</h2><p>可以通过好友分享的直播邀请进入。</p></div>
-    <div class="stream-grid"><article v-for="stream in streams" :key="stream.stream_id" class="stream-card pc-panel"><div class="stream-mark"><img src="/static/icons/reference-video.png" alt="" /><span>直播中</span></div><h2>{{ stream.title || 'LINKX 直播' }}</h2><p>直播 ID：{{ stream.stream_id }}</p><div class="pc-actions"><button class="pc-primary" @click="watchStream(stream.stream_id)">观看</button><button @click="copy(stream)">复制邀请</button><button :disabled="sharing" @click="invite(stream)">邀请好友</button></div></article></div>
+    <div class="stream-grid"><article v-for="stream in streams" :key="stream.stream_id" class="stream-card pc-panel"><div class="stream-mark"><img src="/static/icons/reference-video.png" alt="" /><span>直播中</span></div><h2>{{ stream.title || 'Halo 直播' }}</h2><p>直播 ID：{{ stream.stream_id }}</p><div class="pc-actions"><button class="pc-primary" @click="watchStream(stream.stream_id)">观看</button><button @click="copy(stream)">复制邀请</button><button :disabled="sharing" @click="invite(stream)">邀请好友</button></div></article></div>
     <p class="pc-status" role="status">{{ feedback }}</p>
     <DesktopMediaInvitation v-if="invitation" kind="live" :row="invitation" @close="invitation = null" />
   </section>
@@ -88,7 +88,7 @@ async function copy(stream) {
 }
 function invite(stream) {
   if (!current() || !props.active || invitation.value || !/^live_[a-z0-9]+$/i.test(String(stream?.stream_id || ''))) return
-  invitation.value = {stream_id:stream.stream_id,title:stream.title || 'LINKX 直播'}
+  invitation.value = {stream_id:stream.stream_id,title:stream.title || 'Halo 直播'}
 }
 function openRoute(path, params = {}) { if(path === '/pages/live/watch' && params.stream_id) { watchStream(params.stream_id); return true } if(path === '/pages/live/index') { emit('navigate',{url:path}); return true } return false }
 defineExpose({ openRoute, invite })

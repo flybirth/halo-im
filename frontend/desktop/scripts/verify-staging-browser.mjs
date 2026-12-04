@@ -253,7 +253,7 @@ try {
         await a.page.locator('.composer .send-button').click()
         const row = a.page.locator('.message-row').filter({ hasText: name })
         if (phase === 'recovery') {
-          await row.locator('.message-delivery').filter({ hasText: /发送失败|送达待确认/ }).waitFor({ timeout: 120000 })
+          await row.locator('.message-delivery').filter({ hasText: /发送失败/ }).waitFor({ timeout: 120000 })
           assert.ok(faultCount > 0, 'A real upload request must be interrupted')
           failedID = await row.getAttribute('data-message-id')
           assert.ok(failedID, 'Retried bubble must have its original stable identifier')
@@ -263,11 +263,11 @@ try {
           const confirmation = a.page.locator('.uni-modal').filter({ hasText: '重新发送这条消息？' })
           await confirmation.waitFor({ state: 'visible' })
           await confirmation.locator('.uni-modal__btn_primary').filter({ hasText: '重试' }).click()
-          await row.locator('.message-delivery').filter({ hasText: /发送失败|送达待确认/ }).waitFor({ state: 'hidden' })
+          await row.locator('.message-delivery').filter({ hasText: /发送失败/ }).waitFor({ state: 'hidden' })
         }
         await Promise.race([
           row.locator('.message-delivery').filter({ hasText: /已发送|已读/ }).waitFor({ timeout: 120000 }),
-          row.locator('.message-delivery').filter({ hasText: /发送失败|送达待确认/ }).waitFor({ timeout: 120000 }).then(() => { throw new Error('FILE_FIRST_SEND_FAILED') }),
+          row.locator('.message-delivery').filter({ hasText: /发送失败/ }).waitFor({ timeout: 120000 }).then(() => { throw new Error('FILE_FIRST_SEND_FAILED') }),
         ])
         timings.senderAckMs = Date.now() - started
         await b.page.bringToFront()

@@ -35,15 +35,21 @@ final class OrdinaryPublication
             'type' => 'ordinary_red_packet', 'packet_id' => $id, 'greeting' => $packet['greeting'],
             'signature' => self::signature($packet),
         ];
+        $payload = [
+            'sendID' => $packet['sender_id'], 'senderNickname' => $packet['sender_name'],
+            'groupID' => $packet['group_id'] ?? '', 'recvID' => $packet['recipient_id'] ?? '',
+            'sessionType' => $packet['group_id'] ? 3 : 1, 'senderPlatformID' => 5, 'contentType' => 110,
+            'content' => ['data' => json_encode($card, JSON_THROW_ON_ERROR), 'description' => 'USDT红包'],
+            'offlinePushInfo' => ['title' => 'USDT红包', 'desc' => '收到一个USDT红包'],
+        ];
         try {
-            $result = MinePublication::call('/msg/send_msg', $id, $token, [
-                'sendID' => $packet['sender_id'], 'senderNickname' => $packet['sender_name'],
-                'groupID' => $packet['group_id'] ?? '', 'recvID' => $packet['recipient_id'] ?? '',
-                'sessionType' => $packet['group_id'] ? 3 : 1, 'senderPlatformID' => 5, 'contentType' => 110,
-                'content' => ['data' => json_encode($card, JSON_THROW_ON_ERROR), 'description' => '普通积分红包'],
-                'offlinePushInfo' => ['title' => '积分红包', 'desc' => '收到一个积分红包'],
-            ], self::PREFIX);
+            $result = MinePublication::call('/msg/send_msg', $id, $token, $payload, self::PREFIX);
             $code = $result['errCode'] ?? null;
+            if ($code === 1303 && !$packet['group_id'] && $packet['recipient_id']) {
+                OpenImService::ensureFriends($packet['sender_id'], $packet['recipient_id']);
+                $result = MinePublication::call('/msg/send_msg', $id, $token, $payload, self::PREFIX);
+                $code = $result['errCode'] ?? null;
+            }
             if ($code === 0) {
                 self::confirm($packet, (int)($result['data']['sendTime'] ?? 0), $started);
                 return;

@@ -1,0 +1,72 @@
+import Service from "android.app.Service";
+import Notification from "android.app.Notification";
+import NotificationChannel from "android.app.NotificationChannel";
+import NotificationManager from "android.app.NotificationManager";
+import ServiceInfo from "android.content.pm.ServiceInfo";
+import Build from "android.os.Build";
+import IBinder from "android.os.IBinder";
+import { EnterRoomOptions, NativeTRTCEventListener } from "../interface.uts";
+import { nativeTRTCSession } from "./session.uts";
+
+const SCREEN_SHARE_CHANNEL_ID = "linkx_screen_share";
+const SCREEN_SHARE_NOTIFICATION_ID: Int = 39042;
+
+export class LinkxScreenCaptureService extends Service {
+  constructor() { super(); }
+
+  private promoteToForeground() {
+    const manager = this.getSystemService("notification") as NotificationManager;
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      manager.createNotificationChannel(new NotificationChannel(SCREEN_SHARE_CHANNEL_ID, "Screen sharing", NotificationManager.IMPORTANCE_LOW));
+    }
+    const notification = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+      ? new Notification.Builder(this, SCREEN_SHARE_CHANNEL_ID).setSmallIcon(this.getApplicationInfo().icon).setContentTitle("LINKX Meeting").setContentText("Screen sharing is active").setOngoing(true).build()
+      : new Notification.Builder(this).setSmallIcon(this.getApplicationInfo().icon).setContentTitle("LINKX Meeting").setContentText("Screen sharing is active").setOngoing(true).build();
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) this.startForeground(SCREEN_SHARE_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+    else this.startForeground(SCREEN_SHARE_NOTIFICATION_ID, notification);
+  }
+
+  override onCreate() { super.onCreate(); this.promoteToForeground(); }
+  override onStartCommand(_intent: android.content.Intent | null, _flags: Int, _startId: Int): Int { this.promoteToForeground(); return Service.START_STICKY; }
+  override onBind(_intent: android.content.Intent | null): IBinder | null { return null; }
+}
+
+export class NativeTRTCEngine {
+  onEvent(listener: NativeTRTCEventListener) { nativeTRTCSession.onEvent(listener); }
+  offEvent(listener: NativeTRTCEventListener) { nativeTRTCSession.offEvent(listener); }
+  mountVideoLayout() { nativeTRTCSession.mountVideoLayout(); }
+  unmountVideoLayout() { nativeTRTCSession.unmountVideoLayout(); }
+  setVideoLayoutMinimized(minimized: boolean) { nativeTRTCSession.setVideoLayoutMinimized(minimized); }
+  setVideoLayoutVisible(visible: boolean) { nativeTRTCSession.setVideoLayoutVisible(visible); }
+  setLocalVideoPrimary(localPrimary: boolean) { nativeTRTCSession.setLocalVideoPrimary(localPrimary); }
+  enterRoom(options: EnterRoomOptions) { nativeTRTCSession.enterRoom(options); }
+  exitRoom() { nativeTRTCSession.exitRoom(); }
+  setMuted(muted: boolean) { nativeTRTCSession.setMuted(muted); }
+  muteAllRemoteAudio() { nativeTRTCSession.muteAllRemoteAudio(); }
+  setCameraEnabled(enabled: boolean) { nativeTRTCSession.setCameraEnabled(enabled); }
+  switchCamera(): boolean { return nativeTRTCSession.switchCamera(); }
+  setSpeaker(enabled: boolean) { nativeTRTCSession.setSpeaker(enabled); }
+  setNativeControlsEnabled(enabled: boolean) { nativeTRTCSession.setNativeControlsEnabled(enabled); }
+  openNativeMeetingUI(title: string, code: string, host: boolean, password: string = "") { nativeTRTCSession.openNativeMeetingUI(title, code, host, password); }
+  closeNativeMeetingUI() { nativeTRTCSession.closeNativeMeetingUI(); }
+  setNativeMeetingVisible(visible: boolean) { nativeTRTCSession.setNativeMeetingVisible(visible); }
+  setNativeMeetingStatus(status: string, count: number) { nativeTRTCSession.setNativeMeetingStatus(status, count.toInt()); }
+  setNativeMeetingTiming(elapsed: string, remaining: string) { nativeTRTCSession.setNativeMeetingTiming(elapsed, remaining); }
+  appendNativeMeetingDiscussion(author: string, content: string, mine: boolean) { nativeTRTCSession.appendNativeMeetingDiscussion(author, content, mine); }
+  clearNativeMeetingDiscussion() { nativeTRTCSession.clearNativeMeetingDiscussion(); }
+  clearNativeMeetingDiscussionInput() { nativeTRTCSession.clearNativeMeetingDiscussionInput(); }
+  setNativeMeetingButtonState(action: string, active: boolean) { nativeTRTCSession.setNativeMeetingButtonState(action, active); }
+  setNativeMeetingMoreState(screenSharing: boolean, speakerEnabled: boolean, canForceStopScreen: boolean = false) { nativeTRTCSession.setNativeMeetingMoreState(screenSharing, speakerEnabled, canForceStopScreen); }
+  setScreenLayoutFullscreen(fullscreen: boolean) { nativeTRTCSession.setScreenLayoutFullscreen(fullscreen); }
+  setMeetingStageFrame(top: number, left: number, width: number, height: number) { nativeTRTCSession.setMeetingStageFrame(top.toInt(), left.toInt(), width.toInt(), height.toInt()); }
+  updateMeetingMember(userID: string, name: string, muted: boolean, speaking: boolean, role: string, avatarPath: string = "") { nativeTRTCSession.updateMeetingMember(userID, name, muted, speaking, role, avatarPath); }
+  removeMeetingMember(userID: string) { nativeTRTCSession.removeMeetingMember(userID); }
+  clearMeetingMembers() { nativeTRTCSession.clearMeetingMembers(); }
+  setRemoteScreen(userID: string, available: boolean, streamType: number = -1) { nativeTRTCSession.handleRemoteScreen(userID, available, streamType.toInt()); }
+  clearRemoteScreen() { nativeTRTCSession.clearRemoteScreen(); }
+  stopRemoteScreen(userID: string) { nativeTRTCSession.stopRemoteScreen(userID); }
+  removeMeetingRemoteVideo(userID: string) { nativeTRTCSession.removeMeetingRemoteVideo(userID); }
+  requestScreenCapture() { nativeTRTCSession.requestScreenCapture(); }
+  stopScreenCapture() { nativeTRTCSession.stopScreenCapture(); }
+  isScreenSharing(): boolean { return nativeTRTCSession.isScreenSharing(); }
+}

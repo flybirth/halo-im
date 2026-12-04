@@ -30,7 +30,7 @@ const openFaq = ref(0)
 const submitting = ref(false)
 const appVersionName = ref(getBundledAppVersionName())
 const faqs = [
-  { q: '收不到消息怎么办？', a: '请检查网络和系统通知权限，并确认 LINKX 可以在后台正常运行。' },
+  { q: '收不到消息怎么办？', a: '请检查网络和系统通知权限，并确认 Halo 可以在后台正常运行。' },
   { q: '通话无法接通怎么办？', a: '请允许麦克风和摄像头权限，并切换到稳定网络后重试。' },
   { q: '如何保护账号？', a: '不要向他人透露密码和验证码，发现异常请立即修改密码。' },
 ]
@@ -58,10 +58,10 @@ async function submitFeedback() {
 </script>
 
 <style scoped>
-.help-page { overflow:hidden; background:linear-gradient(180deg,#ebf3ff 0,#f4f8fd 42%,#f7fafc 100%); }
+.help-page { overflow:hidden; background:#F5F6F8; }
 .help-scroll { flex:1; min-height:0; box-sizing:border-box; }
 .question,.answer,.feedback-title,.feedback-desc,.version { display:block; }
-.help-card { margin:16px 16px 0; padding:24px; border:1px solid #f1f5f9; border-radius:32px; background:#fff; box-shadow:0 25px 50px -12px rgba(15,23,42,.10); box-sizing:border-box; }
+.help-card { margin:12px 12px 0; padding:8px 16px 16px; border:0; border-radius:10px; background:#fff; box-shadow:none; box-sizing:border-box; }
 .faq { margin-bottom:10px; padding:12px; border-radius:16px; background:#f8fafc; transition:background-color .15s ease,transform .15s ease; }
 .faq:last-child { margin-bottom:0; }
 .faq:active { transform:scale(.99); background:#f1f5f9; }
@@ -77,7 +77,7 @@ async function submitFeedback() {
 .feedback-count { margin-left:12px; color:#94a3b8; font-size:11px; line-height:18px; }
 .feedback-textarea { width:100%; height:112px; margin-top:14px; padding:12px; border:1px solid transparent; border-radius:16px; color:#334155; background:#f8fafc; box-sizing:border-box; font-size:13px; line-height:20px; transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease; }
 .feedback-textarea:focus-within { border-color:#60a5fa; background:#fff; box-shadow:0 0 0 3px rgba(59,130,246,.12); }
-.feedback-submit { height:40px; min-height:40px; margin:14px 0 0; border:0; border-radius:12px; color:#fff; background:#2563eb; box-shadow:0 4px 8px rgba(37,99,235,.20); font-size:13px; font-weight:600; line-height:40px; }
+.feedback-submit { height:44px; min-height:44px; margin:14px 0 0; border:0; border-radius:8px; color:#fff; background:#0068FF; box-shadow:none; font-size:15px; font-weight:600; line-height:44px; }
 .feedback-submit::after { border:0; }
 .feedback-submit[disabled] { color:#fff; background:#93c5fd; box-shadow:none; opacity:1; }
 .version { margin-top:12px; color:#94a3b8; font-size:11px; line-height:16px; text-align:center; }

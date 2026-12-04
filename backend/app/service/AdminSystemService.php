@@ -14,34 +14,49 @@ class AdminSystemService
         'discover_ads_enabled', 'discover_news_enabled', 'discover_fallback_enabled', 'discover_news_limit',
     ];
 
-    public static function getDashboardStats()
+    public static function getDashboardStats(?int $projectId = null)
     {
         $today = date('Y-m-d');
+        $imIds = $projectId === null ? null : Db::table('users')->where('project_id', $projectId)->column('user_id');
+        $onlineQuery = Db::table('user_presence')->alias('p')->where('p.is_online', 1);
+        if ($projectId !== null) {
+            $onlineQuery->join('users u', 'u.user_id = p.user_im_id')->where('u.project_id', $projectId);
+        }
+        $messageQuery = Db::table('im_message_records');
+        $todayMessageQuery = Db::table('im_message_records')->where('send_time', '>=', $today);
+        $callQuery = Db::table('call_records');
+        $todayCallQuery = Db::table('call_records')->where('created_at', '>=', $today);
+        if ($imIds !== null) {
+            $messageQuery->whereIn('sender_im_user_id', $imIds ?: ['']);
+            $todayMessageQuery->whereIn('sender_im_user_id', $imIds ?: ['']);
+            $callQuery->whereIn('caller_id', $imIds ?: ['']);
+            $todayCallQuery->whereIn('caller_id', $imIds ?: ['']);
+        }
         return [
-            'total_users' => Db::table('users')->count(),
-            'today_users' => Db::table('users')->where('created_at', '>=', $today)->count(),
-            'total_groups' => Db::table('groups')->where('status', 1)->count(),
-            'today_groups' => Db::table('groups')->where('created_at', '>=', $today)->count(),
-            'online_users' => Db::table('user_presence')->where('is_online', 1)->count(),
-            'total_messages' => Db::table('im_message_records')->count(),
-            'today_messages' => Db::table('im_message_records')->where('send_time', '>=', $today)->count(),
-            'total_calls' => Db::table('call_records')->count(),
-            'today_calls' => Db::table('call_records')->where('created_at', '>=', $today)->count(),
+            'total_users' => ProjectScope::restrict(Db::table('users'), $projectId)->count(),
+            'today_users' => ProjectScope::restrict(Db::table('users'), $projectId)->where('created_at', '>=', $today)->count(),
+            'total_groups' => ProjectScope::restrict(Db::table('groups'), $projectId)->where('status', 1)->count(),
+            'today_groups' => ProjectScope::restrict(Db::table('groups'), $projectId)->where('created_at', '>=', $today)->count(),
+            'online_users' => $onlineQuery->count(),
+            'total_messages' => $messageQuery->count(),
+            'today_messages' => $todayMessageQuery->count(),
+            'total_calls' => $callQuery->count(),
+            'today_calls' => $todayCallQuery->count(),
         ];
     }
 
-    public static function getDashboardCharts()
+    public static function getDashboardCharts(?int $projectId = null)
     {
         $days30 = date('Y-m-d', strtotime('-30 days'));
 
-        $userTrend = Db::table('users')
+        $userTrend = ProjectScope::restrict(Db::table('users'), $projectId)
             ->where('created_at', '>=', $days30)
             ->field("DATE(created_at) as date, COUNT(*) as count")
             ->group('date')
             ->order('date', 'asc')
             ->select()->toArray();
 
-        $groupTrend = Db::table('groups')
+        $groupTrend = ProjectScope::restrict(Db::table('groups'), $projectId)
             ->where('created_at', '>=', $days30)
             ->field("DATE(created_at) as date, COUNT(*) as count")
             ->group('date')

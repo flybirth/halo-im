@@ -43,11 +43,11 @@ assert.match(syncFinishHandler, /await Promise\.allSettled\(\[[\s\S]*?getConvers
 assert.match(syncFinishHandler, /getConversationList\s*\([\s\S]*?userStore\.isSyncing\s*=\s*false[\s\S]*?notifySyncComplete\s*\(/, 'inbox loading must end only after synchronized conversations are visible')
 assert.match(syncFinishHandler, /getUnReadCount\s*\(/, 'late sync completion must refresh unread state')
 assert.match(sdkSource, /notifySyncComplete\(\)[\s\S]*?return true[\s\S]*?return false/, 'sync completion notifier must report whether a login waiter was released')
-assert.ok(source.includes('LINKX'), 'LINKX login branding is missing')
+assert.ok(source.includes('Halo'), 'Halo login branding is missing')
 assert.match(html, /rel="icon"[^>]+linkx-app-icon\.png/, 'LINKX IM browser icon is missing')
 assert.ok(existsSync(new URL('../static/images/linkx-app-icon.png', import.meta.url)), 'LINKX IM browser icon asset is missing')
 assert.doesNotMatch(sharedStyles, /#app\s+\.input-item\s*,/, 'layout-only input wrapper must not receive the global input border')
-assert.match(source, /\.input-label\s*\{[^}]*border-bottom:\s*2px solid #2563eb/, 'login field labels must expose the reference-design brand underline')
+assert.match(source, /\.input-label\s*\{[^}]*border-bottom:\s*2px solid #0068FF/, 'login field labels must expose the reference-design brand underline')
 assert.match(source, /\.input-item\s*\{[^}]*border:\s*0/, 'login fields must not render a redundant outer frame')
 
 console.log('Production login hardening contract: PASS')

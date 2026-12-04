@@ -5,7 +5,7 @@
   >
     <view class="message-header">
       <button class="header-edit" :class="{ active: editing }" @click="toggleEditing">{{ editing ? '完成' : '编辑' }}</button>
-      <text class="header-title">聊天</text>
+      <text class="header-title">消息</text>
       <view class="header-actions">
         <button class="header-icon-button" aria-label="添加联系人" @click="showActions"><image class="header-action-icon" src="/static/icons/reference-user-plus.png" mode="aspectFit" /></button>
         <button class="header-icon-button" aria-label="写新消息" @click="showNewConversationComposer"><image class="header-action-icon" src="/static/icons/reference-square-pen.png" mode="aspectFit" /></button>
@@ -105,7 +105,7 @@
         <view class="item-content">
           <view class="item-top">
             <view class="item-identity">
-              <text class="item-name text-ellipsis">{{ isOfficialCustomerService(conv.userID) ? 'LINKX 官方客服' : (conv.showName || '未知') }}</text>
+              <text class="item-name text-ellipsis">{{ isOfficialCustomerService(conv.userID) ? 'Halo 官方客服' : brandCopy(conv.showName || '未知') }}</text>
               <OfficialBadge v-if="isOfficialCustomerService(conv.userID)" compact />
             </view>
             <view class="item-time-wrap">
@@ -189,6 +189,7 @@ import MyAvatar from '../../../components/MyAvatar/index.vue'
 import OfficialBadge from '../../../components/OfficialBadge/index.vue'
 import EmptyState from '../../../components/EmptyState/index.vue'
 import { getIMUserID, isLoggedIn, isOfficialCustomerService } from '../../../utils/storage.js'
+import { brandCopy } from '../../../utils/brandCopy.js'
 import { ordinaryPacketNotices } from '../../../api/ordinaryPackets.js'
 import { formatConversationTime, isLiveInviteMessage, isMeetingInviteMessage, parseMessageByType } from '../../../utils/imCommon.js'
 import { SessionType } from '../../../config/constants.js'

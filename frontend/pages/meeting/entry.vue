@@ -4,7 +4,7 @@
     <view class="topbar">
       <view class="back-btn" @click="goBack"><image class="icon-18" src="/static/meeting-icons/chevron-left.png" mode="aspectFit" /></view>
       <view class="hero">
-        <text class="brand">LINKX MEETING</text>
+        <text class="brand">HALO MEETING</text>
         <text class="title">会议</text>
         <text class="sub">安全、简单的多人会议</text>
       </view>
@@ -250,11 +250,11 @@ function copyMeetingCode(value) {
   uni.setClipboardData({ data: digits, success: () => uni.showToast({ title: '会议号已复制', icon: 'none' }) })
 }
 function meetingInviteText(item, extra = {}) {
-  const topic = item.title || 'LINKX 会议'
+  const topic = item.title || 'Halo 会议'
   const start = format(extra.started_at || item.started_at || item.scheduled_start_at)
   const end = format(extra.expires_at || extra.ended_at || item.expires_at || item.ended_at)
   const time = start && end ? `${start} - ${end}` : (start || end || '—')
-  return `邀请你加入 LINKX 会议\n会议主题：${topic}\n会议时间：${time}\n会议号：${item.meeting_code}`
+  return `邀请你加入 Halo 会议\n会议主题：${topic}\n会议时间：${time}\n会议号：${item.meeting_code}`
 }
 function shareMeeting(item) {
   if (!item?.meeting_code) return
@@ -270,7 +270,7 @@ function shareMeeting(item) {
           customType: CustomType.MeetingInvite,
           meeting_id: String(item.meeting_id || item.id || ''),
           meeting_code: String(item.meeting_code),
-          title: item.title || 'LINKX 会议',
+          title: item.title || 'Halo 会议',
           expires_at: item.expires_at || item.ended_at || '',
           started_at: item.started_at || item.scheduled_start_at || '',
           meeting_type: 'video',

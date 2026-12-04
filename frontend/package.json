@@ -6,7 +6,7 @@
     "dev:h5": "node scripts/dev-h5.mjs",
     "build:h5": "node scripts/build-h5.mjs && node scripts/copy-static.mjs",
     "verify:dist": "node scripts/verify-dist-privacy.mjs",
-    "verify:h5": "node scripts/test-development-proxy-origin.mjs && node scripts/test-h5-runtime-recovery.mjs",
+    "verify:h5": "node scripts/test-development-proxy-origin.mjs && node scripts/test-h5-runtime-recovery.mjs && node scripts/test-halo-shell.mjs",
     "verify": "npm run verify:h5 && npm run build:h5 && npm run verify:dist"
   },
   "dependencies": {

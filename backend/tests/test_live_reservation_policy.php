@@ -12,7 +12,7 @@ $same = static function ($expected, $actual, string $label) use (&$checks): void
     }
 };
 $now = strtotime('2026-10-29 12:00:00');
-$same('LINKX 直播', Policy::title('  '), 'blank title uses the live default');
+$same('Halo 直播', Policy::title('  '), 'blank title uses the live default');
 $same('晚间场', Policy::title(' 晚间场 '), 'title is trimmed');
 $start = Policy::parseStart('2026-10-29 12:10:00', $now);
 $same($now + 600, $start, 'a start ten minutes ahead is accepted');

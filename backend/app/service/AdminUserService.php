@@ -6,9 +6,9 @@ use think\facade\Db;
 
 class AdminUserService
 {
-    public static function getList($filters, $page = 1, $pageSize = 20)
+    public static function getList($filters, $page = 1, $pageSize = 20, ?int $projectId = null)
     {
-        $query = Db::table('users');
+        $query = ProjectScope::restrict(Db::table('users'), $projectId);
 
         if (!empty($filters['keyword'])) {
             $kw = $filters['keyword'];
@@ -34,21 +34,22 @@ class AdminUserService
             $query->where('created_at', '<=', $filters['end_date'] . ' 23:59:59');
         }
 
-        return $query->field('id, user_id, username, registration_no, invite_code, email, phone, avatar, nickname, status, ban_reason, banned_at, banned_until, created_at, updated_at')
+        return $query->field('id, user_id, username, project_id, registration_no, invite_code, email, phone, avatar, nickname, status, ban_reason, banned_at, banned_until, created_at, updated_at')
             ->order('id', 'desc')
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public static function getDetail($userId)
+    public static function getDetail($userId, ?int $projectId = null)
     {
         $user = Db::table('users')
-            ->field('id, user_id, username, registration_no, invite_code, inviter_id, email, phone, avatar, nickname, status, ban_reason, banned_at, banned_until, banned_by, created_at, updated_at')
+            ->field('id, user_id, username, project_id, registration_no, invite_code, inviter_id, email, phone, avatar, nickname, status, ban_reason, banned_at, banned_until, banned_by, created_at, updated_at')
             ->where('id', $userId)
             ->find();
 
         if (!$user) {
             throw new \Exception('用户不存在');
         }
+        ProjectScope::assertUserVisible($user, $projectId);
 
         // 附加群组数量
         $user['group_count'] = Db::table('group_members')->where('user_id', $userId)->count();
@@ -68,9 +69,9 @@ class AdminUserService
         return $user;
     }
 
-    public static function getFriends($userId, $page = 1, $pageSize = 20)
+    public static function getFriends($userId, $page = 1, $pageSize = 20, ?int $projectId = null)
     {
-        $user = self::findUser($userId);
+        $user = self::findUser($userId, $projectId);
         return Db::table('user_friends')->alias('f')
             ->join('users u', 'f.friend_user_id = u.id', 'left')
             ->where('f.owner_im_user_id', $user['user_id'])
@@ -80,9 +81,9 @@ class AdminUserService
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public static function getBlacklist($userId, $page = 1, $pageSize = 20)
+    public static function getBlacklist($userId, $page = 1, $pageSize = 20, ?int $projectId = null)
     {
-        $user = self::findUser($userId);
+        $user = self::findUser($userId, $projectId);
         return Db::table('user_blacklist')->alias('b')
             ->join('users u', 'b.black_user_id = u.id', 'left')
             ->where('b.owner_im_user_id', $user['user_id'])
@@ -92,12 +93,9 @@ class AdminUserService
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public static function update($userId, $data)
+    public static function update($userId, $data, ?int $projectId = null)
     {
-        $user = Db::table('users')->where('id', $userId)->find();
-        if (!$user) {
-            throw new \Exception('用户不存在');
-        }
+        $user = self::findUser($userId, $projectId);
 
         $updateData = [];
         if (isset($data['nickname'])) $updateData['nickname'] = $data['nickname'];
@@ -112,9 +110,9 @@ class AdminUserService
         Db::table('users')->where('id', $userId)->update($updateData);
     }
 
-    public static function setStatus($userId, $status, array $data = [], int $adminId = 0)
+    public static function setStatus($userId, $status, array $data = [], int $adminId = 0, ?int $projectId = null)
     {
-        $user = self::findUser($userId);
+        $user = self::findUser($userId, $projectId);
         $status = (int)$status;
         if ($status === 0 && in_array($user['user_id'], self::serviceUserIDs(), true)) {
             throw new \Exception('客服账号属于系统必要账号，不能封禁');
@@ -148,9 +146,9 @@ class AdminUserService
         self::recordModeration((int)$user['id'], 'ban', (string)($data['ban_reason'] ?? '违反平台规则'), $banHours, $adminId);
     }
 
-    public static function changePassword($userId, string $password, int $adminId = 0): void
+    public static function changePassword($userId, string $password, int $adminId = 0, ?int $projectId = null): void
     {
-        $user = self::findUser($userId);
+        $user = self::findUser($userId, $projectId);
         $password = trim($password);
         $bytes = strlen($password);
         if ($bytes < 6) {
@@ -171,9 +169,9 @@ class AdminUserService
         self::recordModeration((int)$user['id'], 'change_password', '管理员重置登录密码', null, $adminId);
     }
 
-    public static function forceLogout($userId, string $reason, int $adminId): void
+    public static function forceLogout($userId, string $reason, int $adminId, ?int $projectId = null): void
     {
-        $user = self::findUser($userId);
+        $user = self::findUser($userId, $projectId);
         $reason = trim($reason);
         if ($reason === '') throw new \InvalidArgumentException('请填写强制下线原因');
         Db::table('users')->where('id', $user['id'])->inc('token_version')->update();
@@ -184,9 +182,9 @@ class AdminUserService
         self::recordModeration((int)$user['id'], 'force_logout', $reason, null, $adminId);
     }
 
-    public static function delete($userId)
+    public static function delete($userId, ?int $projectId = null)
     {
-        $user = self::findUser($userId);
+        $user = self::findUser($userId, $projectId);
         if (in_array($user['user_id'], self::serviceUserIDs(), true)) {
             throw new \Exception('客服账号属于系统必要账号，不能删除');
         }
@@ -203,18 +201,17 @@ class AdminUserService
         }
     }
 
-    public static function getStats()
+    public static function getStats(?int $projectId = null)
     {
         $today = date('Y-m-d');
         $stats = [
-            'total' => Db::table('users')->count(),
-            'today_new' => Db::table('users')->where('created_at', '>=', $today)->count(),
-            'active' => Db::table('users')->where('status', 1)->count(),
-            'disabled' => Db::table('users')->where('status', 0)->count(),
+            'total' => ProjectScope::restrict(Db::table('users'), $projectId)->count(),
+            'today_new' => ProjectScope::restrict(Db::table('users'), $projectId)->where('created_at', '>=', $today)->count(),
+            'active' => ProjectScope::restrict(Db::table('users'), $projectId)->where('status', 1)->count(),
+            'disabled' => ProjectScope::restrict(Db::table('users'), $projectId)->where('status', 0)->count(),
         ];
 
-        // 近30天每日注册趋势
-        $stats['trend'] = Db::table('users')
+        $stats['trend'] = ProjectScope::restrict(Db::table('users'), $projectId)
             ->where('created_at', '>=', date('Y-m-d', strtotime('-30 days')))
             ->field("DATE(created_at) as date, COUNT(*) as count")
             ->group('date')
@@ -225,12 +222,13 @@ class AdminUserService
         return $stats;
     }
 
-    private static function findUser($userId): array
+    private static function findUser($userId, ?int $projectId = null): array
     {
         $user = Db::table('users')->where('id', $userId)->find();
         if (!$user) {
             throw new \Exception('用户不存在');
         }
+        ProjectScope::assertUserVisible($user, $projectId);
         return $user;
     }
 

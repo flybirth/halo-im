@@ -141,7 +141,7 @@ export function createContactManagement({ sdk, api, getOwner, getContext = () =>
       const local = query ? friends.filter((row) => [row.remark, row.nickname].some((value) => String(value || '').toLocaleLowerCase().includes(query))) : friends
       const data = keyword.trim() ? [...local, ...rows(await op.read(() => api.searchInvite(groupID, keyword.trim())))] : local
       const blacks = new Set((await readAllDesktopContacts(sdk, 'black', (call) => op.read(call))).map((row) => idOf(row.blackInfo || row))); const hidden = new Set(hiddenIDs())
-      return [...new Map(data.flatMap((raw) => { const row = raw.friendInfo || raw; const id = idOf(row) || String(row.user_id || ''); return !id || id === op.owner || blacks.has(id) || hidden.has(id) ? [] : [[id, { id, name: String(row.remark || row.nickname || row.username || 'LINKX 用户'), avatar: String(row.faceURL || row.avatar || '') }]] })).values()]
+      return [...new Map(data.flatMap((raw) => { const row = raw.friendInfo || raw; const id = idOf(row) || String(row.user_id || ''); return !id || id === op.owner || blacks.has(id) || hidden.has(id) ? [] : [[id, { id, name: String(row.remark || row.nickname || row.username || 'Halo 用户'), avatar: String(row.faceURL || row.avatar || '') }]] })).values()]
     },
     async groupAction(groupID, action, value, targetID = '') {
       return exclusive(async (op) => {
@@ -187,7 +187,7 @@ export function createContactManagement({ sdk, api, getOwner, getContext = () =>
     async profile(userID, groupID = '') {
       const op = operation(); if (groupID) await membership(groupID, op)
       const profile = await op.request(() => api.profile(userID, groupID))
-      if (!profile || typeof profile !== 'object' || (groupID && Number(profile.group_profile_visible) !== 1)) fail('该成员已关闭群内资料入口，请使用完整 LINKX 号精确搜索')
+      if (!profile || typeof profile !== 'object' || (groupID && Number(profile.group_profile_visible) !== 1)) fail('该成员已关闭群内资料入口，请使用完整 Halo 号精确搜索')
       return profile
     },
     async applications(kind, direction, offset = 0) { return applications(kind, direction, offset, operation()) },

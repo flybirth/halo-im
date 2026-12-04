@@ -25,7 +25,7 @@ class MediaReplicaException extends \RuntimeException
  */
 class MediaReplicaService
 {
-    private const SINGAPORE_BUCKET = 'linkxim-sg-1490141561';
+    private const SINGAPORE_BUCKET = 'haloim-media-sg-1467009550';
     private const SINGAPORE_REGION = 'ap-singapore';
 
     public static function userIdFromToken(string $token): string
@@ -89,6 +89,7 @@ class MediaReplicaService
         $signer = self::singapore();
         if ($signer->exists($key)) {
             self::remember($name, $key, $hash, $size, $contentType, $userId, $cause, $now);
+            self::replicateToChina($key);
             return ['url' => self::publicUrl($urlPrefix, $name)];
         }
         if ($size <= $partSize) {
@@ -200,6 +201,7 @@ class MediaReplicaService
             self::deleteQuietly($signer, $upload['key']);
         }
         self::remember($name, $hashKey, $upload['hash'], $upload['size'], $contentType, $userId, $cause, time());
+        self::replicateToChina($hashKey);
         return ['url' => self::publicUrl($urlPrefix, $name)];
     }
 
@@ -281,13 +283,15 @@ class MediaReplicaService
 
     private static function singapore(): MediaCosSigner
     {
-        return self::signer(self::SINGAPORE_BUCKET, self::SINGAPORE_REGION);
+        $bucket = trim((string)env('COS_SG_BUCKET', self::SINGAPORE_BUCKET));
+        $region = trim((string)env('COS_SG_REGION', self::SINGAPORE_REGION));
+        return self::signer($bucket, $region);
     }
 
     private static function guangzhou(): MediaCosSigner
     {
-        $bucket = trim((string)env('AWS_S3_MEDIA_BUCKET', 'linkxim-1490141561'));
-        $region = trim((string)env('AWS_S3_MEDIA_REGION', 'ap-guangzhou'));
+        $bucket = trim((string)env('AWS_S3_MEDIA_BUCKET', 'haloim-media-hk-1467009550'));
+        $region = trim((string)env('AWS_S3_MEDIA_REGION', 'ap-hongkong'));
         return self::signer($bucket, $region);
     }
 
@@ -424,6 +428,23 @@ class MediaReplicaService
             'x-cos-copy-source' => $signer->host() . '/' . ltrim($source, '/'),
         ], 15, time());
         self::ensureOk($status, $body, 'copy');
+    }
+
+    /** Singapore is the write origin. A China copy is best-effort and must not fail the upload. */
+    private static function replicateToChina(string $key): void
+    {
+        try {
+            $china = self::guangzhou();
+            if ($china->exists($key)) {
+                return;
+            }
+            [$status, , $body] = $china->call('PUT', $key, [], '', [
+                'x-cos-copy-source' => self::singapore()->host() . '/' . ltrim($key, '/'),
+            ], 20, time());
+            self::ensureOk($status, $body, 'replica');
+        } catch (\Throwable $e) {
+            Log::warning('media replica to china failed');
+        }
     }
 
     private static function deleteQuietly(MediaCosSigner $signer, string $key): void

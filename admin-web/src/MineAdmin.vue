@@ -83,10 +83,10 @@
       <div class="pagination"><span>第 {{ page }} 页，共 {{ total }} 条</span><button class="btn ghost small" :disabled="page<=1" @click="load(page-1)">上一页</button><button class="btn ghost small" :disabled="page*30>=total" @click="load(page+1)">下一页</button></div>
     </div>
     <dialog v-if="adjustment" ref="adjustmentDialog" class="mine-settings" aria-labelledby="mine-adjustment-title" @cancel.prevent="closeAdjustment">
-      <header class="modal-head"><h2 id="mine-adjustment-title">{{ adjustment.reverses_id ? '冲回调账' : '积分调账' }}</h2><button class="close" aria-label="关闭" @click="closeAdjustment">×</button></header>
+      <header class="modal-head"><h2 id="mine-adjustment-title">{{ adjustment.reverses_id ? '冲回调账' : 'USDT调账' }}</h2><button class="close" aria-label="关闭" @click="closeAdjustment">×</button></header>
       <form class="mine-overlay-form" @submit.prevent="adjust">
         <div class="modal-body adjustment-fields">
-          <div class="mine-context"><strong>{{ personName(adjustmentPerson, '历史用户') }}</strong><span>{{ adjustmentPerson?.email || '未绑定邮箱' }}</span><span>用户 ID · {{ adjustment.user_id }}</span><span>当前余额 · {{ adjustment.balance }} 积分</span></div>
+          <div class="mine-context"><strong>{{ personName(adjustmentPerson, '历史用户') }}</strong><span>{{ adjustmentPerson?.email || '未绑定邮箱' }}</span><span>用户 ID · {{ adjustment.user_id }}</span><span>当前余额 · {{ adjustment.balance }} USDT</span></div>
           <label>方向<select class="select" v-model="adjustment.direction" :disabled="Boolean(adjustment.reverses_id)"><option value="credit">增加</option><option value="debit">扣减</option></select></label>
           <label>金额<input class="input" v-model="adjustment.amount" :readonly="Boolean(adjustment.reverses_id)" inputmode="decimal" required /></label>
           <label>原因<input class="input" v-model="adjustment.reason" maxlength="250" required /></label>
@@ -158,7 +158,7 @@ const columns = computed(() => ({
   accounts:[['user_identity','用户'],['status','账号状态'],['balance','余额'],['created_at','注册时间']],
   ordinary:[['ordinary_chat','会话'],['sender_identity','发包人'],['packet_kind','玩法'],['original','红包金额'],['ordinary_progress','领取进度'],['status','状态'],['refunded','已退款'],['created_at','发包时间']],
   packets:[['group_identity','群聊'],['sender_identity','发包人'],['original','原金额'],['claimed','已领取'],['status','状态'],['created_at','发包时间']],
-  ledger:[['account_identity','积分账户'],['group_identity','关联群'],['kind','类型'],['delta','变动'],['after_balance','变动后'],['actor_name','操作人'],['created_at','时间']],
+  ledger:[['account_identity','USDT账户'],['group_identity','关联群'],['kind','类型'],['delta','变动'],['after_balance','变动后'],['actor_name','操作人'],['created_at','时间']],
 }[type.value] || []))
 function userIdentity(nickname, username, email, missing = '用户资料未同步') {
   const title = nickname || username || email || missing
@@ -182,14 +182,14 @@ const searchFields = computed(() => ({
   rules:[['rule_id','规则 ID'],['shares','份数'],['mines','雷数'],['enabled','启用状态',binary]],
   groups:[['name','群名称'],['owner_nickname','群主昵称'],['owner_email','群主邮箱'],['owner_username','群主账号'],['status','群状态',[['1','正常'],['0','已解散']]],['enabled','发包开关',[...binary,['inherit','继承']]],['member_mode','群主模式',Object.entries(modes)],...dates,['group_id','群 ID'],['owner_user_id','群主 ID']],
   owners:[...users,['enabled','授权状态',binary],['configured','费率配置',[['1','已设置'],['0','继承系统默认']]],...dates],
-  accounts:[...users,['configured','积分账户',[['1','已建账'],['0','未建账']]],...range,...dates],
+  accounts:[...users,['configured','USDT账户',[['1','已建账'],['0','未建账']]],...range,...dates],
   ordinary:[['group_name','群名称'],['nickname','发包人昵称'],['email','发包人邮箱'],['kind','玩法',Object.entries(ordinaryKinds)],['status','红包状态',Object.entries(labels)],...range,...dates,['packet_id','红包编号'],['user_id','发包用户 ID']],
   packets:[['group_name','群名称'],['nickname','发包人昵称'],['email','发包人邮箱'],['username','发包账号'],['status','红包状态',Object.entries(labels)],...range,...dates,['packet_id','红包编号'],['group_id','群 ID'],['user_id','发包用户 ID']],
-  ledger:[['nickname','用户昵称'],['email','用户邮箱'],['username','用户账号'],['group_name','群名称'],['kind','流水类型',Object.entries(kinds)],['direction','收支方向',[['income','收入'],['expense','支出']]],['reason','调账原因'],...dates,['packet_id','红包编号'],['account','积分账户'],['settlement_id','结算编号']],
+  ledger:[['nickname','用户昵称'],['email','用户邮箱'],['username','用户账号'],['group_name','群名称'],['kind','流水类型',Object.entries(kinds)],['direction','收支方向',[['income','收入'],['expense','支出']]],['reason','调账原因'],...dates,['packet_id','红包编号'],['account','USDT账户'],['settlement_id','结算编号']],
 }[type.value] || []))
 const packetFields = [['group_name','群名称'],['sender','发包人'],['sender_email','发包人邮箱'],['owner','分成群主'],['original','原始金额'],['deduction','随机扣除'],['distributed','可分配金额'],['remaining','待分配余额'],['refunded','退款金额'],['expires_at','到期'],['publish_error','发布异常原因'],['id','红包编号'],['group_id','群 ID']]
 const ordinaryPacketFields = [['packet_kind','玩法'],['group_name','群名称'],['recipient','单聊接收人'],['sender','发包人'],['sender_email','发包人邮箱'],['original','红包金额'],['ordinary_progress','领取进度'],['remaining','待领取余额'],['refunded','退款金额'],['refund_reason','退款原因'],['expires_at','到期'],['refunded_at','退款时间'],['publish_error','发布异常原因'],['id','红包编号']]
-const ledgerFields = [['account_name','积分账户'],['email','邮箱'],['group_name','关联群'],['actor_name','操作人'],['kind','流水类型'],['delta','变动金额'],['before_balance','变动前'],['after_balance','变动后'],['created_at','入账时间'],['reason','原因'],['id','流水编号'],['settlement_id','结算编号'],['packet_id','关联红包']]
+const ledgerFields = [['account_name','USDT账户'],['email','邮箱'],['group_name','关联群'],['actor_name','操作人'],['kind','流水类型'],['delta','变动金额'],['before_balance','变动前'],['after_balance','变动后'],['created_at','入账时间'],['reason','原因'],['id','流水编号'],['settlement_id','结算编号'],['packet_id','关联红包']]
 const percent = value => (Number(value) / 100).toFixed(2)
 const requestId = () => crypto.randomUUID()
 const expected = computed(() => {

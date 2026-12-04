@@ -22,7 +22,7 @@
       <view class="call-minimize-icon" aria-hidden="true"><view class="call-minimize-window" /><view class="call-minimize-chevron" /></view>
       <view class="call-minimize-copy"><text class="call-minimize-label">收起通话</text><text class="call-minimize-hint">保持通话</text></view>
     </view>
-    <image v-show="!isVideo || controlsVisible" class="call-brand call-overlay" src="/static/images/linkx-logo-wintermute.png" mode="widthFix" alt="LINKX" />
+    <image v-show="!isVideo || controlsVisible" class="call-brand call-overlay" src="/static/images/linkx-logo-wintermute.png" mode="widthFix" alt="Halo" />
     <view v-if="isVideo" class="video-stage" @click="showVideoControls">
       <view
         v-if="isNativeTencent && hasMediaRoom"
@@ -150,12 +150,12 @@
   </view>
   <view v-else class="invalid-call-page" :class="{ 'desktop-call': desktopMode }" role="status" aria-live="polite">
     <view class="invalid-call-card">
-      <image class="invalid-call-logo" src="/static/images/linkx-logo.png" mode="widthFix" alt="LINKX" />
+      <image class="invalid-call-logo" src="/static/images/linkx-logo.png" mode="widthFix" alt="Halo" />
       <view class="invalid-call-icon" aria-hidden="true">
         <image src="/static/icons/reference-phone.png" mode="aspectFit" />
       </view>
       <text class="invalid-call-title">当前没有进行中的通话</text>
-      <text class="invalid-call-detail">通话可能已经结束，你可以返回消息页继续使用 LINKX。</text>
+      <text class="invalid-call-detail">通话可能已经结束，你可以返回消息页继续使用 Halo。</text>
       <button class="invalid-call-return" @click="returnToConversations">返回消息</button>
     </view>
   </view>
@@ -901,7 +901,7 @@ export default {
   font-size: 16px;
   font-weight: 600;
   line-height: 48px;
-  background: #1558ff;
+  background: #0068FF;
   box-shadow: 0 10px 24px rgba(21, 88, 255, .24);
 }
 .invalid-call-return::after { border: 0; }
@@ -922,7 +922,7 @@ export default {
 }
 .call-minimize-button { position:absolute; top:calc(14px + env(safe-area-inset-top)); left:16px; z-index:30; display:flex; align-items:center; min-width:132px; height:52px; padding:0 14px 0 10px; border:1px solid rgba(255,255,255,.24); border-radius:18px; color:#fff; font-family:var(--linkx-font-sans); background:linear-gradient(145deg,rgba(20,42,78,.88),rgba(7,19,40,.78)); box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.18); box-sizing:border-box; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); transition:transform .16s ease,background .16s ease,box-shadow .16s ease; }
 .call-minimize-button:active { transform:scale(.96); background:linear-gradient(145deg,rgba(28,58,106,.94),rgba(10,27,57,.9)); box-shadow:0 7px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14); }
-.call-minimize-icon { position:relative; flex:0 0 34px; width:34px; height:34px; margin-right:10px; border-radius:12px; background:linear-gradient(145deg,#2f75ff,#1558ff); box-shadow:0 7px 16px rgba(21,88,255,.36),inset 0 1px 0 rgba(255,255,255,.3); }
+.call-minimize-icon { position:relative; flex:0 0 34px; width:34px; height:34px; margin-right:10px; border-radius:12px; background:#0068FF; box-shadow:none; }
 .call-minimize-window { position:absolute; top:8px; left:8px; width:18px; height:13px; border:1.5px solid rgba(255,255,255,.96); border-radius:4px; box-sizing:border-box; }
 .call-minimize-chevron { position:absolute; left:13px; bottom:7px; width:8px; height:8px; border-right:1.8px solid #fff; border-bottom:1.8px solid #fff; transform:rotate(45deg); box-sizing:border-box; }
 .call-minimize-copy { display:flex; min-width:0; flex-direction:column; align-items:flex-start; }

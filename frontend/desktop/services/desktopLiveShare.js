@@ -9,7 +9,7 @@ export function desktopLiveShareError(error) {
 }
 
 export function desktopLiveInviteText(payload) {
-  return `LINKX 直播：${payload.title || '直播'}\n直播 ID：${payload.stream_id}\n在 LINKX 内打开直播`
+  return `Halo 直播：${payload.title || '直播'}\n直播 ID：${payload.stream_id}\n在 Halo 内打开直播`
 }
 
 function sdkData(response) {
@@ -148,7 +148,7 @@ export function createDesktopLiveShare({ sdk, getOwner, getSession = () => '', c
       if (!/^live_[a-z0-9]{1,128}$/i.test(id)) throw new DesktopLiveShareError('直播邀请无效，请刷新后重试')
       const recipients = targets(selected)
       if (!recipients.length) throw new DesktopLiveShareError('请选择好友或群聊')
-      const payload = { protocol: 'linkx.live.invite.v1', customType, stream_id: id, title: String(stream.title || 'LINKX 直播').slice(0, 120) }
+      const payload = { protocol: 'linkx.live.invite.v1', customType, stream_id: id, title: String(stream.title || 'Halo 直播').slice(0, 120) }
       const batch = recipients.map(target => {
         const key = `${id}:${target.key}`
         if (!records.has(key)) records.set(key, { target, payload, status: 'pending', message: null, messageID: '' })

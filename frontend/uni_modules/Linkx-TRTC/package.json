@@ -1,0 +1,38 @@
+{
+  "id": "Linkx-TRTC",
+  "displayName": "LINKX Tencent TRTC Native Media",
+  "version": "1.0.0",
+  "description": "Native Android/iOS TRTC room bridge for LINKX OpenIM signalling.",
+  "keywords": ["TRTC", "Android", "iOS", "UTS"],
+  "repository": "https://github.com/Tencent-RTC/TUICallKit",
+  "engines": {
+    "HBuilderX": "^4.66"
+  },
+  "dcloudext": {
+    "type": "component-uts",
+    "sale": {
+      "regular": { "price": "0.00" },
+      "sourcecode": { "price": "0.00" }
+    },
+    "declaration": {
+      "ads": "无",
+      "data": "腾讯 TRTC SDK 会处理音视频和网络质量数据。",
+      "permissions": "Android/iOS：摄像头、麦克风、网络。"
+    }
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "client": {
+        "Vue": { "vue2": "u", "vue3": "y" },
+        "App": {
+          "app-android": { "minVersion": "21" },
+          "app-ios": { "minVersion": "13" },
+          "app-harmony": "u"
+        },
+        "H5-mobile": { "Safari": "u", "Android Browser": "u" }
+      }
+    }
+  }
+}

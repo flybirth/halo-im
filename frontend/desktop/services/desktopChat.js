@@ -367,8 +367,8 @@ export function createDesktopChatSession(adapter) {
       const sent = normalizeDesktopMessage(resultData(response))
       // An empty acknowledgement is not proof of delivery. Keep the same ID
       // available for an explicit retry rather than inventing a success.
-      if (!messageID(sent)) throw new Error('发送结果未确认')
-      if (messageID(sent) !== messageID(message) || (sent.sendID && String(sent.sendID) !== capturedAccount)) throw new Error('发送结果未确认')
+      if (!messageID(sent)) throw new Error('发送失败')
+      if (messageID(sent) !== messageID(message) || (sent.sendID && String(sent.sendID) !== capturedAccount)) throw new Error('发送失败')
       applyMessageUpdates(entry, [{ ...message, ...sent, clientMsgID: message.clientMsgID, status: 2, uploadProgress: 100, deliveryUnknown: false, failureReason: '' }], { event: true })
       entry.originals.delete(messageID(message))
       const reconciled = entry.messages.find((item) => messageID(item) === messageID(message))
@@ -378,15 +378,18 @@ export function createDesktopChatSession(adapter) {
       if (!valid(capturedEpoch, capturedAccount)) return false
       if (entry.closed || entry.deleted.has(messageID(message))) return false
       if (sdkInvoked && entry.messages.some((item) => messageID(item) === messageID(message) && Number(item.status) === 2)) return true
-      const diagnostic = describeIMError(error, sdkInvoked ? '发送结果未确认，请先核对消息再重试' : '暂时无法准备消息，请重试')
+      const diagnostic = describeIMError(error, sdkInvoked ? '发送失败' : '发送失败，请重试')
       let reason = error?.desktopConnectionPending ? SDK_CONNECTING_MESSAGE : (!sdkInvoked && adapter.prepareErrorMessage?.(error)) || diagnostic.userMessage
       if (Number(conversation.conversationType) === 3 && diagnostic.category === 'permission' && isSDKReady(capturedAccount)) {
         reason = await adapter.onPermissionError?.(conversation) || '暂时无法发送，请检查群聊权限'
         if (!valid(capturedEpoch, capturedAccount)) return false
       }
-      entry.error = reason
       if (sdkInvoked && messageID(message)) {
-        applyMessageUpdates(entry, [{ ...message, status: 3, failureReason: reason, deliveryUnknown: diagnostic.category !== 'permission' }])
+        applyMessageUpdates(entry, [{ ...message, status: 3, failureReason: diagnostic.category === 'permission' ? reason : '发送失败', deliveryUnknown: diagnostic.category !== 'permission' }])
+        if (diagnostic.category !== 'permission' && !error?.desktopConnectionPending) entry.error = ''
+        else entry.error = reason
+      } else {
+        entry.error = reason
       }
       return false
     } finally {

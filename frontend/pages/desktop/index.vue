@@ -1,10 +1,10 @@
 <template>
   <!-- #ifdef H5 -->
-  <main v-if="sessionConflict || (storedSession && !owner && !authInProgress)" class="pc-login pc-session-state"><section><img src="/static/images/linkx-logo.png" alt="LINKX" /><h1>{{ sessionConflict ? '登录账号已在其他标签页改变' : '消息连接尚未就绪' }}</h1><p>{{ sessionConflict ? '为了保护账号信息，请重新加载后继续。' : '请检查网络，然后重新连接。你的登录信息不会被清除。' }}</p><button class="pc-primary" @click="reloadClient">重新连接</button></section></main>
+  <main v-if="sessionConflict || (storedSession && !owner && !authInProgress)" class="pc-login pc-session-state"><section><img src="/static/images/linkx-logo.png" alt="Halo" /><h1>{{ sessionConflict ? '登录账号已在其他标签页改变' : '消息连接尚未就绪' }}</h1><p>{{ sessionConflict ? '为了保护账号信息，请重新加载后继续。' : '请检查网络，然后重新连接。你的登录信息不会被清除。' }}</p><button class="pc-primary" @click="reloadClient">重新连接</button></section></main>
   <DesktopLogin v-else-if="!owner || authInProgress" :restoring="authInProgress" @authenticated="syncOwner" @navigate="navigate" />
   <main v-else :key="`${owner}:${ownerSession}`" class="pc-workspace">
     <aside class="pc-sidebar" aria-label="主导航">
-      <img class="pc-logo" src="/static/images/linkx-logo.png" alt="LINKX" />
+      <img class="pc-logo" src="/static/images/linkx-logo.png" alt="Halo" />
       <nav>
         <button v-for="item in DESKTOP_SECTIONS" :key="item.id" :class="['pc-nav-item', { selected: section === item.id }]" :aria-current="section === item.id ? 'page' : undefined" :title="`${item.label} · Alt + ${item.shortcut}`" @click="select(item.id)">
           <img :src="`/static/icons/${item.icon}`" alt="" /><span>{{ item.label }}</span>
@@ -179,7 +179,7 @@ onShow(() => { pageVisible.value = true; syncOwner() })
 onHide(() => { pageVisible.value = false })
 watch(authInProgress, value => { if (!value) syncOwner() })
 watch(() => useUserStore().isSyncing, syncOwner)
-watch([unread, owner], () => { document.title = owner.value && unread.value > 0 ? `(${Math.min(999, unread.value)}) linkx` : 'linkx' })
+watch([unread, owner], () => { document.title = owner.value && unread.value > 0 ? `(${Math.min(999, unread.value)}) Halo` : 'Halo' })
 onMounted(() => {
   window.addEventListener('keydown', keydown)
   window.addEventListener('online', networkChanged); window.addEventListener('offline', networkChanged)
@@ -194,7 +194,7 @@ onUnmounted(() => {
   window.removeEventListener('storage', storageChanged); document.removeEventListener('visibilitychange', visibility)
   window.removeEventListener('linkx:desktop-navigate', desktopNavigation); window.removeEventListener('focus', notificationFocus)
   window.removeEventListener('linkx:desktop-notifications-changed', notificationFocus)
-  IMSDK.off(IMEvents.OnRecvNewMessages, notificationMessages); notifications?.dispose(); document.title = 'linkx'
+  IMSDK.off(IMEvents.OnRecvNewMessages, notificationMessages); notifications?.dispose(); document.title = 'Halo'
 })
 // #endif
 </script>

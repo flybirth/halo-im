@@ -112,11 +112,11 @@ class EmailVerificationService
             return self::deliverTencent($email, $purpose, $code);
         }
 
-        $subject = $purpose === 'registration' ? 'LINKX 注册验证码' : 'LINKX 找回密码验证码';
+        $subject = $purpose === 'registration' ? 'Halo 注册验证码' : 'Halo 找回密码验证码';
         $purposeLabel = $purpose === 'registration' ? '注册账号' : '找回密码';
-        $text = "您好，您的 LINKX {$purposeLabel}验证码是：{$code}\n验证码 5 分钟内有效。如非本人操作，请忽略此邮件。";
+        $text = "您好，您的 Halo {$purposeLabel}验证码是：{$code}\n验证码 5 分钟内有效。如非本人操作，请忽略此邮件。";
         $html = '<div style="font-family:Arial,sans-serif;line-height:1.7;color:#1e293b">'
-            . '<h2>LINKX ' . htmlspecialchars($purposeLabel, ENT_QUOTES, 'UTF-8') . '</h2>'
+            . '<h2>Halo ' . htmlspecialchars($purposeLabel, ENT_QUOTES, 'UTF-8') . '</h2>'
             . '<p>您的验证码是：</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">'
             . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') . '</p>'
             . '<p>验证码 5 分钟内有效。如非本人操作，请忽略此邮件。</p></div>';
@@ -231,7 +231,7 @@ class EmailVerificationService
             throw new \RuntimeException('腾讯云邮件 SDK 未安装');
         }
 
-        $subject = $purpose === 'registration' ? 'LINKX Registration Verification Code' : 'LINKX Password Reset Code';
+        $subject = $purpose === 'registration' ? 'Halo Registration Verification Code' : 'Halo Password Reset Code';
         $templateData = json_encode([
             self::tencentCodeVariable() => $code,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

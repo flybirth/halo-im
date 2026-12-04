@@ -14,18 +14,18 @@
           />
           <view class="identity-copy">
             <view class="name-row">
-              <text class="profile-name text-ellipsis">{{ isOfficialService ? 'LINKX 官方客服' : (friendRecord?.remark || userInfo.nickname || userInfo.username) }}</text>
+              <text class="profile-name text-ellipsis">{{ isOfficialService ? 'Halo 官方客服' : (friendRecord?.remark || userInfo.nickname || userInfo.username) }}</text>
               <OfficialBadge v-if="isOfficialService" compact />
             </view>
             <view v-if="userInfo.registration_no_masked" class="registration-row" @click="copyRegistrationNo">
-              <text class="registration-number">LINKX号：{{ userInfo.registration_no_masked }}</text>
+              <text class="registration-number">Halo号：{{ userInfo.registration_no_masked }}</text>
               <image src="/static/icons/reference-copy-grey.png" mode="aspectFit" />
             </view>
             <view v-if="presenceText" class="presence-pill" :class="{ online: userInfo.presence?.is_online }">
               <view class="presence-dot" />
               <text>{{ presenceText }}</text>
             </view>
-            <text class="profile-subtitle">{{ isOfficialService ? 'LINKX 平台官方服务账号，请认准认证标识' : (userInfo.signature || '这个人还没有填写个性签名') }}</text>
+            <text class="profile-subtitle">{{ isOfficialService ? 'Halo 平台官方服务账号，请认准认证标识' : (userInfo.signature || '这个人还没有填写个性签名') }}</text>
           </view>
         </view>
 
@@ -54,7 +54,7 @@
 
         <view v-if="isOfficialService" class="official-card">
           <image src="/static/icons/reference-shield-green.png" mode="aspectFit" />
-          <view><text>平台认证账号</text><text>这是 LINKX 唯一官方客服账号</text></view>
+          <view><text>平台认证账号</text><text>这是 Halo 唯一官方客服账号</text></view>
         </view>
 
         <view v-if="canDeleteFriend" class="friend-detail-list">
@@ -88,7 +88,7 @@
 
       <view v-else-if="userLoadStatus === 'restricted'" class="user-error-state">
         <text>群内资料已隐藏</text>
-        <text class="restricted-hint">请使用完整 LINKX号或账号进行精确搜索</text>
+        <text class="restricted-hint">请使用完整 Halo号或账号进行精确搜索</text>
       </view>
       <view v-else-if="userLoadStatus === 'error'" class="user-error-state">
         <text>用户资料加载失败</text>
@@ -159,7 +159,7 @@ function copyRegistrationNo() {
   if (!registrationNo) return
   uni.setClipboardData({
     data: registrationNo,
-    success: () => uni.showToast({ title: 'LINKX号已复制', icon: 'success' }),
+    success: () => uni.showToast({ title: 'Halo号已复制', icon: 'success' }),
   })
 }
 
@@ -298,7 +298,7 @@ async function addFriendHandler() {
       const allowed = sourceCheck?.data?.can_add_from_group === true || Number(sourceCheck?.data?.can_add_from_group) === 1
       if (!allowed) {
         canAddFromGroupSource.value = false
-        uni.showToast({ title: '群内添加入口已关闭，请使用完整 LINKX号精确搜索', icon: 'none' })
+        uni.showToast({ title: '群内添加入口已关闭，请使用完整 Halo号精确搜索', icon: 'none' })
         return
       }
     }
@@ -460,7 +460,7 @@ async function removeBlackHandler() {
   border: 0;
   border-radius: 16px;
   color: #fff;
-  background: #2563eb;
+  background: #0068FF;
   box-shadow: 0 4px 8px rgba(37, 99, 235, .2);
   font-size: 12px;
   font-weight: 600;
@@ -493,7 +493,7 @@ async function removeBlackHandler() {
 .friend-detail-list { overflow: hidden; border: 1px solid #e8eef7; border-radius: 16px; background: #fff; }
 .friend-detail-row { min-height: 68px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; }
 .friend-detail-row-hover { background: #f8fafc; }
-.friend-detail-icon { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex: 0 0 38px; border-radius: 12px; color: #1558ff; background: #edf3ff; font-size: 14px; font-weight: 600; }
+.friend-detail-icon { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex: 0 0 38px; border-radius: 12px; color: #0068FF; background: #edf3ff; font-size: 14px; font-weight: 600; }
 .friend-detail-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .friend-detail-copy text:first-child { color: #1e293b; font-size: 14px; font-weight: 600; line-height: 20px; }
 .friend-detail-copy text:last-child { margin-top: 2px; overflow: hidden; color: #94a3b8; font-size: 12px; line-height: 17px; text-overflow: ellipsis; white-space: nowrap; }
@@ -537,8 +537,8 @@ async function removeBlackHandler() {
 .relationship-error, .user-error-state, .loading-state { min-height: 180px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #64748b; text-align: center; }
 .restricted-hint { color: #94a3b8; font-size: 13px; line-height: 19px; }
 .relationship-error { min-height: 112px; border: 1px solid #e2e8f0; border-radius: 24px; background: #fff; font-size: 13px; }
-.relationship-retry { min-width: 96px; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; color: #fff; background: #2563eb; font-size: 12px; line-height: 44px; }
-.loading-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #2563eb; border-radius: 50%; animation: spin .8s linear infinite; }
+.relationship-retry { min-width: 96px; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; color: #fff; background: #0068FF; font-size: 12px; line-height: 44px; }
+.loading-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0068FF; border-radius: 50%; animation: spin .8s linear infinite; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 

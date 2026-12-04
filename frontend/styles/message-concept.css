@@ -1,0 +1,144 @@
+/* Cross-component inbox rules. Page-specific styles live beside the Vue page. */
+
+uni-tabbar .uni-tabbar {
+  left: 0 !important;
+  right: auto !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: calc(64px + env(safe-area-inset-bottom)) !important;
+  padding: 0 24px env(safe-area-inset-bottom) !important;
+  border-top: 1px solid #f1f5f9 !important;
+  border-radius: 0 !important;
+  background: rgba(255,255,255,.98) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+uni-tabbar .uni-tabbar-border {
+  display: none !important;
+}
+
+uni-tabbar .uni-tabbar__item {
+  min-width: 0 !important;
+  min-height: 64px !important;
+  padding: 4px 12px !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+  transition: transform .15s ease !important;
+}
+
+uni-tabbar .uni-tabbar__item:active {
+  transform: scale(.95);
+  background: transparent !important;
+}
+
+uni-tabbar .uni-tabbar__bd {
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+uni-tabbar .uni-tabbar__label {
+  margin-top: 4px !important;
+  color: #64748b;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  transition: color .15s ease !important;
+}
+
+uni-tabbar .uni-tabbar__item[aria-selected="true"] .uni-tabbar__label,
+uni-tabbar .uni-tabbar__item.uni-tabbar__item--active .uni-tabbar__label {
+  color: #0068FF !important;
+  font-weight: 600 !important;
+}
+
+uni-tabbar .uni-tabbar__icon {
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  transition: color .15s ease !important;
+}
+
+uni-tabbar + .uni-placeholder,
+uni-tabbar .uni-placeholder,
+.uni-placeholder[style*="height: 50px"] {
+  height: calc(64px + env(safe-area-inset-bottom)) !important;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  uni-tabbar .uni-tabbar {
+    height: calc(54px + env(safe-area-inset-bottom)) !important;
+  }
+
+  uni-tabbar .uni-tabbar__item {
+    min-height: 54px !important;
+  }
+
+  uni-tabbar + .uni-placeholder,
+  uni-tabbar .uni-placeholder,
+  .uni-placeholder[style*="height: 50px"] {
+    height: calc(54px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Desktop navigation is a left rail. Keep this final override after the
+   mobile-first rules above so uni-app cannot restore a full-width bar. */
+@media (min-width: 960px) {
+  uni-tabbar.uni-tabbar-bottom,
+  #app uni-tabbar.uni-tabbar-bottom {
+    /* Route visibility belongs to uni-app's v-show. Forcing display here
+       resurrects the rail over non-tab pages (live, chat, settings, login). */
+    display: block;
+    position: fixed !important;
+    top: 20px !important;
+    right: auto !important;
+    bottom: 20px !important;
+    left: 20px !important;
+    width: 88px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 88px !important;
+    z-index: 100 !important;
+  }
+
+  uni-tabbar.uni-tabbar-bottom > .uni-tabbar,
+  #app uni-tabbar.uni-tabbar-bottom > .uni-tabbar {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 88px !important;
+    max-width: 88px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 22px 10px !important;
+    border: 1px solid rgba(34,77,145,.10) !important;
+    border-radius: 28px !important;
+    background: rgba(255,255,255,.96) !important;
+    box-shadow: 0 20px 48px rgba(27,69,139,.12) !important;
+  }
+
+  uni-tabbar.uni-tabbar-bottom > .uni-placeholder,
+  #app uni-tabbar.uni-tabbar-bottom > .uni-placeholder {
+    display: none !important;
+    height: 0 !important;
+  }
+
+  uni-tabbar.uni-tabbar-bottom .uni-tabbar__item,
+  #app uni-tabbar.uni-tabbar-bottom .uni-tabbar__item {
+    flex: 0 0 72px !important;
+    width: 100% !important;
+    min-height: 72px !important;
+    box-sizing: border-box !important;
+    padding: 10px 4px !important;
+    border-radius: 18px !important;
+  }
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halo — 让沟通自然发生</title>
+  <meta name="description" content="Halo 即时通讯。消息、语音视频、会议与直播，一条线把人连上。">
+  <link rel="icon" href="/halo-logo.png">
+  <style>
+    :root {
+      --blue: #0068FF;
+      --ink: #111318;
+      --mute: #5c6370;
+      --paper: #f4f6fa;
+      --line: #e6e9ef;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+    }
+    header img { height: 28px; width: auto; }
+    header nav { display: flex; gap: 22px; color: var(--mute); font-size: 14px; }
+    .hero {
+      padding: 72px 0 88px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .kicker {
+      color: var(--blue);
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      margin: 14px 0 18px;
+    }
+    .lead { font-size: 18px; color: var(--mute); max-width: 28em; }
+    .actions { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      padding: 0 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-ghost { background: var(--paper); color: var(--ink); }
+    .stage {
+      background: #0c0d10;
+      border-radius: 28px;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 30px 80px rgba(0, 40, 120, 0.18);
+    }
+    .stage img { height: 72px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 0 0 88px;
+    }
+    .card {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 28px 24px 32px;
+      min-height: 180px;
+    }
+    .card b { display: block; font-size: 20px; margin-bottom: 10px; }
+    .card p { margin: 0; color: var(--mute); line-height: 1.6; }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 40px;
+      color: var(--mute);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 800px) {
+      header nav { display: none; }
+      .hero, .grid { grid-template-columns: 1fr; }
+      .hero { padding: 36px 0 48px; }
+      .stage { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="/halo-logo.png" alt="Halo">
+      <nav>
+        <a href="#product">产品</a>
+        <a href="#download">下载</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="kicker">IN THE LOOP</div>
+        <h1>让沟通<br>自然发生</h1>
+        <p class="lead">消息、语音视频、会议和直播都在 Halo。人来了，对话就在。不必换一堆工具。</p>
+        <div class="actions" id="download">
+          <a class="btn btn-primary" href="/Halo.apk">下载 Android</a>
+          <span class="btn btn-ghost">iOS 即将上线</span>
+        </div>
+      </div>
+      <div class="stage">
+        <img src="/halo-logo.png" alt="">
+      </div>
+    </section>
+    <section class="grid" id="product">
+      <article class="card">
+        <b>消息</b>
+        <p>一对一和群聊即时送达。图片、语音、文件按线路走最近的存储，打开就快。</p>
+      </article>
+      <article class="card">
+        <b>通话</b>
+        <p>语音和视频来电进系统通知。锁屏也能接，不用先翻开应用。</p>
+      </article>
+      <article class="card">
+        <b>会议与直播</b>
+        <p>开会、开播同一套身份。权限、禁言、连麦按房间走，后台可管。</p>
+      </article>
+    </section>
+    <footer>
+      <span>© Halo IM</span>
+      <span>app.haloim.top</span>
+    </footer>
+  </div>
+</body>
+</html>

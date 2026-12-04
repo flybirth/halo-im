@@ -10,6 +10,7 @@ use app\service\TencentRtcService;
 use app\service\VoipPushService;
 use app\service\CallStateService;
 use app\service\GroupService;
+use app\service\ProjectScope;
 use app\util\LiveKitUtil;
 use OpenImSdk\Api\Message;
 use OpenImSdk\Core\Config as SdkConfig;
@@ -109,6 +110,10 @@ class CallController
             }
             if (!$this->areFriends($callerOpenImID, $userID)) {
                 return I18nService::fail($request, 403, 'call.not_friends');
+            }
+            $callee = ProjectScope::userByIm($userID);
+            if ($callee && !ProjectScope::sameProject($caller, $callee)) {
+                return I18nService::fail($request, 403, '不同项目的用户无法互通');
             }
             $this->reconcileUserCall($callerOpenImID);
             $this->reconcileUserCall($userID);

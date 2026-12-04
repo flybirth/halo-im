@@ -208,6 +208,12 @@ services:
       MEDIA_AVATAR_PUBLIC_URL: ${PUBLIC_ORIGIN:-http://localhost:5782}/front/api/media/avatar
       MEDIA_DISCOVER_PUBLIC_URL: ${PUBLIC_ORIGIN:-http://localhost:5782}/front/api/media/discover
       MEDIA_URL_SIGNING_SECRET: ${MEDIA_URL_SIGNING_SECRET}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_S3_MEDIA_BUCKET: ${AWS_S3_MEDIA_BUCKET:-haloim-media-hk-1467009550}
+      AWS_S3_MEDIA_REGION: ${AWS_S3_MEDIA_REGION:-ap-hongkong}
+      COS_SG_BUCKET: ${COS_SG_BUCKET:-haloim-media-sg-1467009550}
+      COS_SG_REGION: ${COS_SG_REGION:-ap-singapore}
       LIVEKIT_HEALTH_CACHE_SECONDS: 10
       LIVEKIT_HEALTH_TIMEOUT_MS: 900
       LIVEKIT_ROOM_ROUTE_TTL: 14400
@@ -362,6 +368,9 @@ services:
       - ${H5_BIND_ADDRESS:-127.0.0.1}:${H5_PORT:-5782}:80
     volumes:
       - ./gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./gateway-app-api.conf:/etc/nginx/halo-app-api.conf:ro
+      - ./ga.json:/etc/nginx/halo-ga.json:ro
+      - ./site:/usr/share/nginx/halo-site:ro
     depends_on:
       - php-backend
       - openim-server

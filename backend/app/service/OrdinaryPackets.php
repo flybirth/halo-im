@@ -48,7 +48,7 @@ final class OrdinaryPackets
             throw new \DomainException('红包会话无效');
         }
         if ($kind !== 'random' && ($amount < 1 || $amount > self::MAX_SHARE)) {
-            throw new \DomainException('单份金额须在 0.01 到 200.00 积分之间');
+            throw new \DomainException('单份金额须在 0.01 到 200.00 USDT 之间');
         }
         $total = $kind === 'equal' ? $amount * $count : $amount;
         $greeting = trim($greeting) ?: '恭喜发财，大吉大利';
@@ -67,8 +67,9 @@ final class OrdinaryPackets
             }
             if (self::dismissed($group)) throw new \DomainException('群聊已解散');
             if ($count > (int)($info['memberCount'] ?? 0)) throw new \DomainException('红包份数不能超过群成员数');
-        } elseif (!Db::table('users')->where('user_id', $peer)->where('status', 1)->find()) {
-            throw new \DomainException('接收方不可用');
+            self::assertGroupProject($user, $group);
+        } else {
+            self::assertDirectPeer($user, $peer);
         }
         $portions = $kind === 'random' ? self::split($total, $count) : array_fill(0, $count, $amount);
         $packet = MinePackets::transaction(function () use ($user, $request, $group, $peer, $kind, $count, $total, $portions, $greeting, $hash) {
@@ -189,7 +190,7 @@ final class OrdinaryPackets
             $feedback[] = ['id' => 'claim:' . $own['id'], 'text' => '你领取了红包'];
         }
         if ($sender && $packet['refunded_at']) {
-            $feedback[] = ['id' => 'refund:' . $id, 'text' => '红包已退回 ' . $packet['refunded'] . ' 积分'];
+            $feedback[] = ['id' => 'refund:' . $id, 'text' => '红包已退回 ' . $packet['refunded'] . ' USDT'];
         }
         $best = null;
         if ($status === 'filled' && $packet['kind'] === 'random' && $claims) {
@@ -205,6 +206,7 @@ final class OrdinaryPackets
             'my_amount' => $own ? (string)$own['amount'] : null, 'expires_at' => $packet['expires_at'],
             'can_open' => $status === 'open' && !$own && ($packet['group_id'] || !$sender),
             'claims' => $summary ? [] : $claims, 'best_claim_id' => $best['id'] ?? null, 'feedback' => $feedback,
+            'currency' => 'USDT',
         ];
     }
 
@@ -248,5 +250,60 @@ final class OrdinaryPackets
     private static function name(string $user): string
     {
         return (string)(Db::table('users')->where('user_id', $user)->value('nickname') ?: $user);
+    }
+
+    private static function assertDirectPeer(string $user, string $peer): void
+    {
+        $peerUser = Db::table('users')->where('user_id', $peer)->where('status', 1)->find();
+        if (!$peerUser) throw new \DomainException('接收方不可用');
+        $sender = Db::table('users')->where('user_id', $user)->find();
+        if ($sender && (int)($sender['project_id'] ?? 0) > 0 && (int)($peerUser['project_id'] ?? 0) > 0
+            && !ProjectScope::sameProject($sender, $peerUser)) {
+            throw new \DomainException('仅同项目用户可收发红包');
+        }
+        if (self::blocked($user, $peer)) throw new \DomainException('当前会话无法发送红包');
+        if (!self::friends($user, $peer)) throw new \DomainException('仅好友之间可发红包');
+        OpenImService::ensureFriends($user, $peer);
+    }
+
+    private static function assertGroupProject(string $user, string $group): void
+    {
+        $sender = Db::table('users')->where('user_id', $user)->find();
+        $row = Db::table('groups')->where('group_id', $group)->find();
+        if (!$sender || !$row) return;
+        if ((int)($sender['project_id'] ?? 0) > 0 && (int)($row['project_id'] ?? 0) > 0
+            && !ProjectScope::sameProject($sender, $row)) {
+            throw new \DomainException('仅同项目用户可收发红包');
+        }
+    }
+
+    private static function friends(string $left, string $right): bool
+    {
+        if ($left === '' || $right === '' || $left === $right) return false;
+        return (bool)Db::table('user_friends')
+            ->where('status', 1)
+            ->where(function ($query) use ($left, $right) {
+                $query->where(function ($inner) use ($left, $right) {
+                    $inner->where('owner_im_user_id', $left)->where('friend_im_user_id', $right);
+                })->whereOr(function ($inner) use ($left, $right) {
+                    $inner->where('owner_im_user_id', $right)->where('friend_im_user_id', $left);
+                });
+            })
+            ->find();
+    }
+
+    private static function blocked(string $left, string $right): bool
+    {
+        if ($left === '' || $right === '') return false;
+        return (bool)Db::table('user_blacklist')
+            ->where('status', 1)
+            ->where(function ($query) use ($left, $right) {
+                $query->where(function ($inner) use ($left, $right) {
+                    $inner->where('owner_im_user_id', $left)->where('black_im_user_id', $right);
+                })->whereOr(function ($inner) use ($left, $right) {
+                    $inner->where('owner_im_user_id', $right)->where('black_im_user_id', $left);
+                });
+            })
+            ->find();
     }
 }

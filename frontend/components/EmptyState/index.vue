@@ -1,9 +1,7 @@
 <template>
   <view class="empty-state">
     <view class="empty-visual">
-      <view class="empty-orbit orbit-one" />
-      <view class="empty-orbit orbit-two" />
-      <image class="empty-logo" src="/static/images/linkx-mark.png" mode="aspectFit" alt="LINKX" />
+      <image class="empty-logo" src="/static/images/linkx-mark.png" mode="aspectFit" alt="Halo" />
     </view>
     <text class="empty-text">{{ text }}</text>
     <text v-if="hint" class="empty-hint">{{ hint }}</text>
@@ -13,7 +11,7 @@
 <script setup>
 defineProps({
   text: { type: String, default: '暂无数据' },
-  hint: { type: String, default: '连接正在发生，新的消息会出现在这里' },
+  hint: { type: String, default: '还没有新消息，点右上角开始聊天' },
 })
 </script>
 
@@ -28,33 +26,19 @@ defineProps({
 
 .empty-visual {
   position: relative;
-  width: 156rpx;
-  height: 156rpx;
+  width: 120rpx;
+  height: 120rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 30rpx;
+  margin-bottom: 20rpx;
 }
-
-.empty-orbit {
-  position: absolute;
-  border: 1rpx solid rgba(23,71,255,.22);
-  border-radius: 50%;
-}
-
-.orbit-one { inset: 0; animation: empty-spin 9s linear infinite; }
-.orbit-two { inset: 22rpx; border-style: dashed; animation: empty-spin 7s linear infinite reverse; }
 
 .empty-logo {
   position: relative;
   z-index: 1;
-  width: 96rpx;
-  height: 96rpx;
-  padding: 10rpx;
-  border: 1rpx solid rgba(23,71,255,.10);
-  border-radius: 32rpx;
-  background: rgba(255,255,255,.76);
-  box-shadow: 0 20rpx 44rpx rgba(7,38,112,.15);
+  width: 88rpx;
+  height: 88rpx;
 }
 
 .empty-text {
@@ -69,16 +53,11 @@ defineProps({
   font-size: 23rpx;
 }
 
-@keyframes empty-spin {
-  to { transform: rotate(360deg); }
-}
-
 @media (orientation: landscape) and (max-height: 500px) {
   .empty-state { padding: 26px 20px; }
-  .empty-visual { width: 80px; height: 80px; margin-bottom: 12px; }
-  .orbit-two { inset: 11px; }
-  .empty-logo { width: 48px; height: 48px; padding: 5px; border-radius: 15px; box-shadow: 0 10px 22px rgba(7,38,112,.15); }
-  .empty-text { font-size: 18px; }
+  .empty-visual { width: 64px; height: 64px; margin-bottom: 12px; }
+  .empty-logo { width: 48px; height: 48px; }
+  .empty-text { font-size: 16px; }
   .empty-hint { margin-top: 6px; font-size: 13px; }
 }
 </style>

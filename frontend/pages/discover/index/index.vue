@@ -10,7 +10,7 @@
             <input
               v-model="browserQuery"
               class="browser-input"
-              placeholder="输入网址或搜索 DApp"
+              placeholder="搜索或输入网址"
               confirm-type="search"
               @confirm="openBrowser"
             />
@@ -18,7 +18,7 @@
           </view>
         </view>
         <view v-if="appsEnabled" class="reference-app-hint">
-          <text>由 LINKX 运营配置，点击后在内置浏览器打开</text>
+          <text>由 Halo 运营配置，点击后在内置浏览器打开</text>
           <text v-if="!appsLoading">{{ discoverApps.length }} 个 ↗</text>
         </view>
 
@@ -63,7 +63,7 @@
 
         <view v-if="adsEnabled || newsEnabled" class="reference-section news-section">
           <view class="reference-section-heading">
-            <view><text class="section-title">最新资讯</text><text class="section-subtitle">区块链动态、运营推荐与产品进展</text></view>
+            <view><text class="section-title">最新资讯</text><text class="section-subtitle">官方推荐与产品动态</text></view>
             <text v-if="!contentLoading" class="news-count">{{ displayedNewsCount }} 项</text>
           </view>
           <view class="news-list" :aria-busy="contentLoading">
@@ -88,7 +88,7 @@
                 <image v-if="news.image_url && !failedNewsImages[newsImageFailureKey(news)]" :src="news.image_url" mode="aspectFill" @error="markNewsImageFailed(news)" />
               </view>
               <view class="news-copy">
-                <text class="news-category">{{ news.source || '区块链资讯' }}</text>
+                <text class="news-category">{{ news.source || '资讯' }}</text>
                 <text class="news-title">{{ news.title }}</text>
                 <view class="news-meta"><text>{{ formatNewsTime(news.published_at) }}</text><text>·</text><text>查看原文</text></view>
               </view>
@@ -113,7 +113,7 @@
       </view>
     </scroll-view>
     <view v-else class="discover-disabled">
-      <view class="disabled-mark">LX</view>
+      <image class="disabled-mark" src="/static/images/linkx-mark.png" mode="aspectFit" alt="Halo" />
       <text class="disabled-title">发现页暂未开放</text>
       <text class="disabled-copy">运营内容调整中，请稍后再来看看。</text>
     </view>
@@ -125,6 +125,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { getDiscoverAds, getDiscoverApps, getDiscoverNews } from '../../../api/discover.js'
 import { discoverArticles } from '../../../config/discover.js'
+import { brandList } from '../../../utils/brandCopy.js'
 import { loadAppConfig } from '../../../api/config.js'
 import { getAppConfig } from '../../../utils/storage.js'
 import NavBar from '../../../components/NavBar/index.vue'
@@ -167,7 +168,7 @@ async function loadNews() {
   if (newsLoading.value) return
   newsLoading.value = true
   try {
-    discoverNews.value = await getDiscoverNews({ silent: true })
+    discoverNews.value = brandList(await getDiscoverNews({ silent: true }))
     failedNewsImages.value = {}
   } catch {
     // 首次采集尚未完成或接口暂时不可用时，继续展示内置资讯。
@@ -181,7 +182,7 @@ async function loadAds() {
   if (adsLoading.value) return
   adsLoading.value = true
   try {
-    discoverAds.value = await getDiscoverAds({ silent: true })
+    discoverAds.value = brandList(await getDiscoverAds({ silent: true }))
     failedAdImages.value = {}
   } catch {
     // 广告是可选运营内容，失败或全部停用时不占用发现页空间。
@@ -196,7 +197,7 @@ async function loadApps() {
   appsLoading.value = true
   appsError.value = ''
   try {
-    discoverApps.value = await getDiscoverApps({ silent: true })
+    discoverApps.value = brandList(await getDiscoverApps({ silent: true }))
     failedIcons.value = {}
   } catch (error) {
     appsError.value = '请检查网络后重试'
@@ -310,7 +311,7 @@ function markNewsImageFailed(news) {
 
 <style scoped>
 .discover-disabled { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80rpx; text-align: center; background: #f5f8fc; }
-.disabled-mark { width: 112rpx; height: 112rpx; border-radius: 34rpx; display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--linkx-font-display); font-weight: 500; background: linear-gradient(145deg, #173e75, #2879d9); box-shadow: 0 24rpx 50rpx rgba(31, 100, 182, .2); }
+.disabled-mark { width: 96rpx; height: 96rpx; border-radius: 20rpx; display: block; }
 .disabled-title { margin-top: 34rpx; color: #15263d; font-size: 34rpx; font-weight: 600; }
 .disabled-copy { margin-top: 14rpx; color: #738198; font-size: 26rpx; line-height: 1.7; }
 .discover-page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; background: var(--im-bg); }
@@ -423,12 +424,8 @@ function markNewsImageFailed(news) {
 </style>
 
 <style scoped>
-/* LINKX blue/white discovery surface. */
 .discover-page {
-  background:
-    radial-gradient(circle at -10% 8%, rgba(80, 114, 255, .17), transparent 30%),
-    radial-gradient(circle at 108% 34%, rgba(82, 165, 255, .13), transparent 28%),
-    linear-gradient(160deg, #f9fcff 0%, #eef6ff 50%, #e7f1ff 100%) !important;
+  background: #F5F6F8 !important;
 }
 
 .discover-heading {
@@ -439,13 +436,12 @@ function markNewsImageFailed(news) {
 .browser-entry {
   display: flex;
   align-items: center;
-  min-height: 52px;
-  padding: 0 8rpx 0 24rpx;
-  border: 1rpx solid rgba(36, 83, 158, .10);
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, .86);
-  box-shadow: 0 16rpx 42rpx rgba(30, 71, 139, .09);
-  backdrop-filter: blur(20rpx);
+  min-height: 40px;
+  padding: 0 8rpx 0 20rpx;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
 }
 .browser-search-icon {
   width: 32rpx;
@@ -466,17 +462,17 @@ function markNewsImageFailed(news) {
   font-size: 27rpx;
 }
 .browser-go {
-  min-width: 64px;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 22rpx;
+  min-width: 56px;
+  min-height: 32px;
+  margin: 0 8rpx 0 0;
+  padding: 0 18rpx;
   border: 0;
-  border-radius: 999rpx;
+  border-radius: 8px;
   color: #fff;
-  background: linear-gradient(135deg, #0b2dd1, #1558ff 62%, #3973ff);
-  box-shadow: 0 10rpx 24rpx rgba(21, 88, 255, .20);
+  background: #0068FF;
+  box-shadow: none;
   font-size: 24rpx;
-  line-height: 44px;
+  line-height: 32px;
 }
 .browser-go[disabled] { color: #94a3b8; background: #edf3fc; box-shadow: none; opacity: 1; }
 .browser-hints { display: flex; gap: 18rpx; padding: 12rpx 18rpx 0; color: var(--linkx-muted); font-size: 19rpx; }
@@ -510,7 +506,7 @@ function markNewsImageFailed(news) {
   color: #fff;
   background:
     radial-gradient(circle at 88% 12%, rgba(125, 205, 255, .48), transparent 32%),
-    linear-gradient(145deg, #0b2dd1 0%, #1558ff 58%, #3973ff 100%);
+    linear-gradient(145deg, #0047B3 0%, #0068FF 58%, #3973ff 100%);
   background-size: auto;
   box-shadow: 0 28rpx 70rpx rgba(17, 57, 207, .25);
 }
@@ -558,22 +554,21 @@ function markNewsImageFailed(news) {
 .section-subtitle { color: var(--linkx-muted); font-weight: 400; }
 .service-list,
 .news-list {
-  border: 1rpx solid rgba(36, 83, 158, .08);
-  border-radius: 34rpx;
-  background: rgba(255, 255, 255, .82);
-  box-shadow: 0 20rpx 54rpx rgba(30, 71, 139, .075);
-  backdrop-filter: blur(20rpx);
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: none;
 }
 .service-item:active,
-.news-item:active { background: rgba(225, 237, 255, .72); }
+.news-item:active { background: #F0F2F5; }
 .quick-icon,
 .service-icon {
-  border: 1rpx solid rgba(21, 88, 255, .08);
-  border-radius: 24rpx;
+  border: 0;
+  border-radius: 10px;
   clip-path: none;
   color: var(--linkx-blue);
-  background: linear-gradient(145deg, #fff, #e7efff);
-  box-shadow: 0 8rpx 22rpx rgba(23, 71, 255, .08);
+  background: #E8F1FF;
+  box-shadow: none;
 }
 .quick-name, .service-name, .news-title { color: var(--linkx-ink); font-weight: 500; }
 .quick-desc, .service-desc, .news-meta { color: var(--linkx-muted); font-weight: 400; }
@@ -587,19 +582,19 @@ function markNewsImageFailed(news) {
 .news-count, .news-category { color: var(--linkx-blue); font-weight: 500; }
 .news-thumbnail {
   border: 0;
-  border-radius: 26rpx;
+  border-radius: 8px;
   clip-path: none;
   color: #fff;
-  background: linear-gradient(145deg, #4f8aff, #1747ff) !important;
-  box-shadow: 0 10rpx 28rpx rgba(23, 71, 255, .16);
+  background: #0068FF !important;
+  box-shadow: none;
 }
 .news-item:nth-child(2) .news-thumbnail { background: linear-gradient(145deg, #6cb8ff, #376ddb) !important; }
 .news-item:nth-child(3) .news-thumbnail { background: linear-gradient(145deg, #879fff, #5a56d9) !important; }
 .safety-note {
-  border: 1rpx solid rgba(198, 135, 43, .18);
-  border-radius: 26rpx;
+  border: 0;
+  border-radius: 10px;
   clip-path: none;
-  background: rgba(255, 247, 232, .86);
+  background: #FFF8E9;
 }
 .safety-icon { border-radius: 50%; clip-path: none; }
 
@@ -840,7 +835,7 @@ function markNewsImageFailed(news) {
 }
 .discover-browser-search .browser-search-icon { width: 16px; height: 16px; flex: 0 0 16px; margin: 0; opacity: 1; }
 .discover-browser-search .browser-input { min-width: 0; height: 20px!important; min-height: 20px!important; margin: 0; padding: 0; border: 0!important; background: transparent!important; box-shadow: none!important; font-size: 12px; line-height: 20px; }
-.discover-browser-search .browser-go { min-width: 52px; min-height: 28px; height: 28px; margin: 0; padding: 0 12px; border-radius: 12px; color: #fff; background: #2563eb; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); font-size: 11px; font-weight: 600; line-height: 28px; transition: background-color .15s ease, transform .15s ease; }
+.discover-browser-search .browser-go { min-width: 52px; min-height: 28px; height: 28px; margin: 0; padding: 0 12px; border-radius: 12px; color: #fff; background: #0068FF; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); font-size: 11px; font-weight: 600; line-height: 28px; transition: background-color .15s ease, transform .15s ease; }
 .discover-browser-search .browser-go:active { transform: scale(.95); background: #1d4ed8; }
 .discover-browser-search .browser-go[disabled] { color: #fff; background: #93c5fd; opacity: 1; }
 .discover-content { padding-top: 8px; }
@@ -851,7 +846,7 @@ function markNewsImageFailed(news) {
 .discover-page { background:linear-gradient(180deg,#ebf3ff 0,#f4f8fd 42%,#f7fafc 100%)!important; }
 .discover-content { padding:8px 16px calc(88px + env(safe-area-inset-bottom)); }
 .reference-app-hint { display:flex; min-height:30px; padding:4px 4px 6px; align-items:center; justify-content:space-between; color:#64748b; font-size:12px; font-weight:500; line-height:18px; box-sizing:border-box; }
-.reference-app-hint text:last-child { margin-left:8px; color:#2563eb; font-weight:600; white-space:nowrap; }
+.reference-app-hint text:last-child { margin-left:8px; color:#0068FF; font-weight:600; white-space:nowrap; }
 .reference-app-section { margin-top:0; }
 .reference-app-list { overflow:hidden; border:1px solid rgba(255,255,255,.9); border-radius:24px; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.06); }
 .reference-app-item { display:flex; min-height:84px; padding:16px; align-items:center; border-bottom:1px solid #f1f5f9; box-sizing:border-box; transition:background-color .15s ease,transform .15s ease; }
@@ -868,9 +863,9 @@ function markNewsImageFailed(news) {
 .reference-section-heading { display:flex; margin:0 2px 10px; align-items:flex-end; justify-content:space-between; }
 .reference-section-heading .section-title { color:#0f172a; font-size:18px; font-weight:600; line-height:25px; }
 .reference-section-heading .section-subtitle { margin-top:2px; color:#94a3b8; font-size:12px; line-height:17px; }
-.reference-section-heading .news-count { color:#2563eb; font-size:12px; font-weight:600; line-height:18px; }
+.reference-section-heading .news-count { color:#0068FF; font-size:12px; font-weight:600; line-height:18px; }
 .news-list { overflow:hidden; border:1px solid rgba(255,255,255,.9); border-radius:24px; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.06); }
-.promotion-thumbnail,.blockchain-thumbnail { position:relative; overflow:hidden; color:#fff; background:linear-gradient(135deg,#2563eb,#4f46e5); }
+.promotion-thumbnail,.blockchain-thumbnail { position:relative; overflow:hidden; color:#fff; background:linear-gradient(135deg,#0068FF,#4f46e5); }
 .promotion-thumbnail image,.blockchain-thumbnail image { position:absolute; inset:0; width:100%; height:100%; }
 .news-skeleton-item .news-copy { display:flex; flex-direction:column; gap:8px; }
 .news-skeleton-item .skeleton-line { width:72%; margin:0; }

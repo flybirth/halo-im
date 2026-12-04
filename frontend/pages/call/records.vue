@@ -141,7 +141,7 @@ function getPeerName(record) {
   if (nickname) return nickname
   const peerID = getPeerID(record)
   const friend = friendList.value.find((item) => (item.friendUserID || item.userID) === peerID)
-  return friend?.remark || friend?.nickname || 'LINKX 用户'
+  return friend?.remark || friend?.nickname || 'Halo 用户'
 }
 
 function getStatusText(record) {
@@ -215,7 +215,7 @@ function formatTime(value) {
 .record-filters { display:grid; padding:4px; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; border:1px solid rgba(219,234,254,.9); border-radius:16px; background:rgba(255,255,255,.72); }
 .record-filters text { display:flex; min-height:40px; align-items:center; justify-content:center; border-radius:12px; color:#64748b; font-size:13px; font-weight:600; transition:color .15s ease,background-color .15s ease,transform .15s ease; }
 .record-filters text:active { transform:scale(.98); }
-.record-filters text.active { color:#2563eb; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.08); }
+.record-filters text.active { color:#0068FF; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.08); }
 .record-list { flex:1; min-height:0; padding:8px 16px calc(24px + env(safe-area-inset-bottom)); box-sizing:border-box; }
 .records-card { padding:20px; border:1px solid #f1f5f9; border-radius:32px; background:#fff; box-shadow:0 25px 50px -12px rgba(15,23,42,.10); box-sizing:border-box; }
 .record-item { display:flex; min-height:64px; margin-bottom:8px; padding:12px; align-items:center; border-radius:16px; background:#f8fafc; box-sizing:border-box; transition:background-color .15s ease,transform .15s ease; }
@@ -237,6 +237,6 @@ function formatTime(value) {
 .callback:active { transform:scale(.92); background:#dbeafe; }
 .callback image { width:17px; height:17px; }
 .list-tip { padding:18px 0 2px; color:#94a3b8; font-size:12px; text-align:center; }
-.record-error { min-height:240px; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#64748b; }.record-error view { display:flex; width:40px; height:40px; align-items:center; justify-content:center; border-radius:14px; color:#2563eb; background:#eff6ff; font-size:18px; font-weight:600; }.record-error text { margin-top:12px; font-size:13px; }.record-error button { height:40px; min-height:40px; margin-top:18px; padding:0 20px; border:0; border-radius:12px; color:#fff; background:#2563eb; font-size:13px; line-height:40px; }
+.record-error { min-height:240px; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#64748b; }.record-error view { display:flex; width:40px; height:40px; align-items:center; justify-content:center; border-radius:14px; color:#0068FF; background:#eff6ff; font-size:18px; font-weight:600; }.record-error text { margin-top:12px; font-size:13px; }.record-error button { height:40px; min-height:40px; margin-top:18px; padding:0 20px; border:0; border-radius:12px; color:#fff; background:#0068FF; font-size:13px; line-height:40px; }
 @media (orientation:landscape) and (max-height:500px) { .record-controls { width:320px; padding:8px 24px 6px; box-sizing:border-box; }.record-list { padding:0 24px 12px; }.records-card { padding:12px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; border-radius:24px; }.record-item { min-height:58px; margin:0; padding:10px; }.record-time { display:none; }.list-tip,.record-error { grid-column:1 / -1; } }
 </style>

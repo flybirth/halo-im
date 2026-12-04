@@ -1,9 +1,8 @@
 <template>
   <main class="pc-login">
     <section class="pc-login-brand">
-      <img class="brand" src="/static/images/linkx-logo.png" alt="LINKX" />
-      <div><h1>让沟通<br />自然发生。</h1><p>消息、会议与直播，<br />在一个熟悉的空间里连接。</p></div>
-      <span class="brand-caption">LINKING THE WORLD</span>
+      <img class="brand" src="/static/images/linkx-logo.png" alt="Halo" />
+      <div><h1>随时连接，<br />沟通更自然</h1><p>消息、会议与直播，<br />都在 Halo 里完成。</p></div>
     </section>
     <section class="pc-login-form">
       <form novalidate :aria-busy="locked" @submit.prevent="submit">
@@ -11,7 +10,7 @@
         <h2 tabindex="-1" ref="heading">{{ titles[mode] }}</h2><p class="intro">{{ intros[mode] }}</p>
         <template v-if="mode === 'login'">
           <label for="pc-account">账号</label>
-          <input id="pc-account" v-model="form.account" name="username" autocomplete="username" placeholder="用户名 / 邮箱 / 手机号 / LINKX号" :disabled="locked" />
+          <input id="pc-account" v-model="form.account" name="username" autocomplete="username" placeholder="用户名 / 邮箱 / 手机号 / Halo号" :disabled="locked" />
         </template>
         <template v-else>
           <template v-if="mode === 'register'"><label for="pc-username">用户名</label><input id="pc-username" v-model="form.username" name="username" autocomplete="username" placeholder="设置你的用户名" :disabled="locked" /></template>
@@ -44,7 +43,7 @@ const emit = defineEmits(['authenticated', 'navigate'])
 const form = reactive({ account: '', username: '', email: '', code: '', invitationCode: '', password: '', confirmPassword: '' })
 const mode = ref('login'), error = ref(''), feedback = ref(''), busy = ref(false), sendingCode = ref(false), heading = ref(null), tick = ref(Date.now())
 const titles = { login: '欢迎回来', register: '创建账号', recover: '找回密码' }
-const intros = { login: '登录你的 linkx 账号', register: '通过邮箱验证，开启新的连接。', recover: '验证绑定的邮箱后，设置新的登录密码。' }
+const intros = { login: '登录你的 Halo 账号', register: '通过邮箱验证，开启新的连接。', recover: '验证绑定的邮箱后，设置新的登录密码。' }
 const actions = { login: '登录', register: '注册并登录', recover: '重置密码' }
 const locked = computed(() => busy.value || sendingCode.value || props.restoring)
 let disposed = false, epoch = 0, timer
@@ -110,7 +109,7 @@ async function submit() {
 .brand { width: 164px; height: auto; object-fit: contain; }
 .pc-login-brand h1 { font-size: clamp(36px, 4vw, 60px); line-height: 1.35; letter-spacing: -1px; }
 .pc-login-brand p { color: var(--pc-muted); font-size: 17px; margin-top: 24px; line-height: 1.9; }
-.brand-caption { font-family: var(--linkx-font-display); letter-spacing: 3px; font-size: 12px; color: var(--pc-muted); }
+
 .pc-login-form { display: flex; align-items: center; justify-content: center; padding: 48px 32px; }
 form { width: 100%; max-width: 380px; }
 h2 { font-size: 28px; margin: 0; font-weight: 600; }

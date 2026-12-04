@@ -104,10 +104,10 @@ export function meetingInvitation(row) {
   const time = meetingTime(row.scheduled_start_at || row.started_at)
   const password = String(row.meeting_password || row.password || '')
   return [
-    '邀请你加入 LINKX 会议', `会议主题：${String(row.title || 'LINKX 会议')}`,
+    '邀请你加入 Halo 会议', `会议主题：${String(row.title || 'Halo 会议')}`,
     ...(time ? [`会议时间：${time}（北京时间 UTC+8）`] : []),
     `会议号：${code}`, ...(password ? [`入会密码：${password}`] : []),
-    '打开 linkx → 会议 → 加入会议，粘贴会议号或完整邀请。',
+    '打开 Halo → 会议 → 加入会议，粘贴会议号或完整邀请。',
   ].join('\n')
 }
 
@@ -192,7 +192,7 @@ export function createMeetingInvitationSender({ sdk, current, getOwner, refreshI
       await gate.call(() => sdk.getOneConversation({ sourceID: target.id, sessionType }))
       let original = messages.get(key)
       if (!original) {
-        const payload = { protocol: 'linkx.meeting.invite.v1', customType, meeting_id: meetingKey(row), meeting_code: parseMeetingCode(row.meeting_code), title: row.title || 'LINKX 会议', meeting_type: 'video', started_at: row.started_at || row.scheduled_start_at || '', expires_at: row.expires_at || '' }
+        const payload = { protocol: 'linkx.meeting.invite.v1', customType, meeting_id: meetingKey(row), meeting_code: parseMeetingCode(row.meeting_code), title: row.title || 'Halo 会议', meeting_type: 'video', started_at: row.started_at || row.scheduled_start_at || '', expires_at: row.expires_at || '' }
         const message = await gate.call(() => sdk.createCustomMessage(JSON.stringify(payload), payload.protocol, meetingInvitation(row)))
         check()
         if (!message?.clientMsgID || (message.sendID && String(message.sendID) !== gate.owner)) throw new MeetingActionError('未能准备会议邀请，请重试')
@@ -205,7 +205,7 @@ export function createMeetingInvitationSender({ sdk, current, getOwner, refreshI
       try {
         const ack = await gate.call(() => {
           submitted = true
-          return sdk.sendMessage({ recvID: group ? '' : target.id, groupID: group ? target.id : '', message: original.message, offlinePushInfo: { title: '会议邀请', desc: `${row.title || 'LINKX 会议'} · 会议号 ${row.meeting_code}`, iOSPushSound: 'linkx-message.wav' } })
+          return sdk.sendMessage({ recvID: group ? '' : target.id, groupID: group ? target.id : '', message: original.message, offlinePushInfo: { title: '会议邀请', desc: `${row.title || 'Halo 会议'} · 会议号 ${row.meeting_code}`, iOSPushSound: 'linkx-message.wav' } })
         })
         check()
         if (!ack?.clientMsgID || String(ack.clientMsgID) !== original.id

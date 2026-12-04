@@ -18,6 +18,13 @@ namespace app\service {
             return in_array($user, ['sender', 'peer', 'member'], true) || preg_match('/^burst-[0-9]+$/D', $user)
                 ? ['userID' => $user] : null;
         }
+        public static function importFriend($ownerUserID, $friendUserIDs): array
+        {
+            return ['errCode' => 0];
+        }
+        public static function ensureFriends(string $left, string $right): void
+        {
+        }
     }
     final class MinePublication
     {
@@ -81,6 +88,14 @@ namespace {
         return Packets::send('sender', ['request_id' => str_pad($request, 20, '0'), 'greeting' => '好运',
             'kind' => $kind, 'group_id' => $kind === 'single' ? '' : 'ordinary-group',
             'recipient_id' => $kind === 'single' ? 'peer' : '', 'shares' => $count, 'amount' => $amount]);
+    }
+
+    foreach ([['sender', 'peer'], ['peer', 'sender']] as [$owner, $friend]) {
+        Db::execute(
+            'INSERT INTO user_friends (owner_im_user_id, friend_im_user_id, status) VALUES (?,?,1) '
+            . 'ON DUPLICATE KEY UPDATE status=1',
+            [$owner, $friend]
+        );
     }
 
     if (in_array($argv[1] ?? '', ['worker', 'worker-no-redis'], true)) {

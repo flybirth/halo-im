@@ -37,8 +37,7 @@ class ConfigController
             $rows['customer_service_hidden_user_ids'] = array_values(array_unique(array_filter(array_merge([$customerServiceUserID], $retiredIDs))));
             $rows['invite_link_base'] = $rows['invite_link_base'] ?? rtrim((string)env('PUBLIC_ORIGIN', 'http://localhost:5782'), '/')
                 . '/#/pages/login/register';
-            // Registration no longer depends on an invitation; keep older clients from enforcing it.
-            $rows['registration_invite_required'] = '0';
+            $rows['registration_invite_required'] = '1';
             unset($rows['openim_friend_uid'], $rows['openim_retired_service_uids']);
             return $rows;
         }, 300); // 缓存5分钟

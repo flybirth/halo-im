@@ -4,7 +4,7 @@
 
     <view class="peer-card">
       <MyAvatar :src="currentConversation?.faceURL" :name="currentConversation?.showName" :user-id="currentConversation?.userID" :size="112" />
-      <view class="peer-copy"><view class="peer-name-row"><text class="peer-name">{{ isOfficialService ? 'LINKX 官方客服' : (currentConversation?.showName || '联系人') }}</text><OfficialBadge v-if="isOfficialService" compact /></view><text class="peer-id">{{ currentConversation?.userID || 'LINKX 联系人' }}</text><text class="peer-note">{{ isOfficialService ? 'LINKX 平台官方认证服务账号' : '设置仅影响当前会话' }}</text></view>
+      <view class="peer-copy"><view class="peer-name-row"><text class="peer-name">{{ isOfficialService ? 'Halo 官方客服' : (currentConversation?.showName || '联系人') }}</text><OfficialBadge v-if="isOfficialService" compact /></view><text class="peer-id">{{ currentConversation?.userID || 'Halo 联系人' }}</text><text class="peer-note">{{ isOfficialService ? 'Halo 平台官方认证服务账号' : '设置仅影响当前会话' }}</text></view>
     </view>
 
     <view class="settings-list">
@@ -14,11 +14,11 @@
       </view>
       <view class="setting-item">
         <view class="setting-main"><view class="setting-icon"><image src="/static/icons/reference-pin-blue.png" mode="aspectFit" /></view><view class="setting-copy"><text class="setting-label">置顶聊天</text><text class="setting-note">将此会话固定在消息列表顶部</text></view></view>
-        <switch :checked="isPinned" :disabled="pinPending" color="#1558FF" @change="togglePin" />
+        <switch :checked="isPinned" :disabled="pinPending" color="#0068FF" @change="togglePin" />
       </view>
       <view class="setting-item">
         <view class="setting-main"><view class="setting-icon"><image src="/static/icons/reference-bell-off-blue.png" mode="aspectFit" /></view><view class="setting-copy"><text class="setting-label">消息免打扰</text><text class="setting-note">开启后仍接收消息，但不播放提示音或发送系统通知</text></view></view>
-        <switch :checked="isMuted" :disabled="mutePending" color="#1558FF" @change="toggleMute" />
+        <switch :checked="isMuted" :disabled="mutePending" color="#0068FF" @change="toggleMute" />
       </view>
     </view>
     <view class="settings-list action-list">
@@ -216,7 +216,7 @@ function updateCurrentConversation(patch) {
 </script>
 
 <style scoped>
-.peer-card { display: flex; align-items: center; margin: 24rpx 24rpx 18rpx; padding: 26rpx; border: 1rpx solid rgba(255,255,255,.62); border-radius: 34rpx; color: #fff; background: radial-gradient(circle at 88% 8%,rgba(103,199,255,.44),transparent 32%),linear-gradient(145deg,#0b2dd1,#1558ff 62%,#3973ff); box-shadow: 0 24rpx 62rpx rgba(17,57,207,.20); }.peer-card :deep(.avatar-wrapper) { border: 3rpx solid rgba(255,255,255,.62); }.peer-copy { flex: 1; min-width: 0; margin-left: 20rpx; }.peer-kicker,.peer-name,.peer-note { display: block; }.peer-kicker { color: rgba(255,255,255,.68); font-size: 18rpx; letter-spacing: .12em; }.peer-name-row { display: flex; align-items: center; gap: 10rpx; margin-top: 5rpx; }.peer-name { min-width: 0; overflow: hidden; font-size: 31rpx; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }.peer-note { margin-top: 6rpx; color: rgba(255,255,255,.66); font-size: 20rpx; }
+.peer-card { display: flex; align-items: center; margin: 24rpx 24rpx 18rpx; padding: 26rpx; border: 0; border-radius: 16rpx; color: #fff; background: #0068FF; box-shadow: none; }.peer-card :deep(.avatar-wrapper) { border: 3rpx solid rgba(255,255,255,.62); }.peer-copy { flex: 1; min-width: 0; margin-left: 20rpx; }.peer-kicker,.peer-name,.peer-note { display: block; }.peer-kicker { color: rgba(255,255,255,.68); font-size: 18rpx; letter-spacing: .12em; }.peer-name-row { display: flex; align-items: center; gap: 10rpx; margin-top: 5rpx; }.peer-name { min-width: 0; overflow: hidden; font-size: 31rpx; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }.peer-note { margin-top: 6rpx; color: rgba(255,255,255,.66); font-size: 20rpx; }
 .settings-list {
   overflow: hidden;
   margin: 0 24rpx;

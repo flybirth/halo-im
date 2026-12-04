@@ -117,6 +117,9 @@ class GroupService
                 if ((int)$member['status'] !== 1) {
                     throw new \Exception('所选成员中存在状态异常的用户');
                 }
+                if (!ProjectScope::sameProject($user, $member)) {
+                    throw new \Exception('不能邀请其他项目的用户');
+                }
                 self::assertInviteAllowed($user, $member);
                 $memberImUserIds[] = $member['user_id'];
             }
@@ -128,6 +131,7 @@ class GroupService
                 'name' => $name,
                 'avatar' => $avatar,
                 'owner_id' => $ownerId,
+                'project_id' => (int)($user['project_id'] ?? 0) ?: null,
                 'member_count' => $memberCount,
                 'status' => 1,
                 // LINKX's group-discovery restriction is opt-in. Keep the
@@ -300,6 +304,9 @@ class GroupService
         }
         if ((int)$user['status'] !== 1) {
             throw new \Exception('用户状态异常，不能邀请进群');
+        }
+        if (!ProjectScope::sameProject($context['user'], $user)) {
+            throw new \Exception('不能邀请其他项目的用户');
         }
 
         self::assertInviteAllowed($context['user'], $user);

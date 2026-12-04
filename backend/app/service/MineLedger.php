@@ -32,7 +32,7 @@ final class MineLedger
     {
         $before = MineMoney::fromStorage($account['balance']);
         $after = MineMoney::add($before, $delta);
-        if ($after < 0) throw new \DomainException('可用积分不足');
+        if ($after < 0) throw new \DomainException('可用USDT不足');
         if ($delta > 0 && $after > 0 && str_starts_with($account['owner_key'], 'user:')) {
             self::assertRefundHeadroom(substr($account['owner_key'], 5), $after);
         }

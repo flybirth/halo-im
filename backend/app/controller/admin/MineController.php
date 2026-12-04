@@ -10,6 +10,7 @@ use app\service\MinePolicy;
 use app\service\MinePublication;
 use app\service\OrdinaryPackets;
 use app\service\OrdinaryPublication;
+use app\service\ProjectScope;
 use think\facade\Db;
 use think\facade\Log;
 use think\Request;
@@ -55,6 +56,12 @@ final class MineController
             };
             if ($type === 'defaults') return Db::table('mine_settings')->where('id', 1)->find();
             if (!$query) throw new \DomainException('查询类型无效');
+            $scope = ProjectScope::fromAdmin($request);
+            if (in_array($type, ['accounts', 'creators', 'fees', 'owners', 'packets', 'ordinary', 'ledger'], true)) {
+                ProjectScope::restrict($query, $scope, 'u.project_id');
+            } elseif ($type === 'groups') {
+                ProjectScope::restrict($query, $scope, 'g.project_id');
+            }
             foreach (match ($type) {
                 'rules' => ['rule_id' => 'id', 'shares' => 'shares', 'mines' => 'mines', 'enabled' => 'enabled'],
                 'accounts', 'creators', 'fees', 'owners' => ['user_id' => 'u.user_id', 'status' => 'u.status'],
@@ -313,8 +320,14 @@ final class MineController
             $reason = trim((string)$request->post('reason', ''));
             $direction = (string)$request->post('direction', '');
             $amount = MineMoney::parse($request->post('amount', ''));
+            $row = Db::table('users')->where('user_id', $user)->find();
             if (!$amount || !in_array($direction, ['credit', 'debit'], true) || $reason === '' || mb_strlen($reason) > 250 ||
-                !preg_match('/^[A-Za-z0-9_-]{16,48}$/D', $key) || !Db::table('users')->where('user_id', $user)->find()) {
+                !preg_match('/^[A-Za-z0-9_-]{16,48}$/D', $key) || !$row) {
+                throw new \DomainException('调账参数无效');
+            }
+            try {
+                ProjectScope::assertUserVisible($row, ProjectScope::fromAdmin($request));
+            } catch (\Throwable) {
                 throw new \DomainException('调账参数无效');
             }
             return MineLedger::adjust($user, $direction === 'debit' ? -$amount : $amount, (int)$request->admin_id, $reason,

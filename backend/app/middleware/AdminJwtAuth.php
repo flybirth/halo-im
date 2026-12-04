@@ -48,6 +48,13 @@ class AdminJwtAuth
         $request->admin_role = (int)$admin['role'];
         $request->admin_username = (string)$admin['username'];
         $request->admin_session_id = $sessionId;
+        if ((int)$admin['role'] === 1) {
+            $request->admin_project_id = null;
+        } else {
+            $request->admin_project_id = isset($admin['project_id']) && $admin['project_id'] !== null
+                ? (int)$admin['project_id']
+                : 0;
+        }
 
         return $next($request);
     }

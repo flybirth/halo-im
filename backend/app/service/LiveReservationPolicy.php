@@ -15,7 +15,7 @@ class LiveReservationPolicy
     {
         $title = trim($raw);
         $title = function_exists('mb_substr') ? mb_substr($title, 0, 120) : substr($title, 0, 120);
-        return $title !== '' ? $title : 'LINKX 直播';
+        return $title !== '' ? $title : 'Halo 直播';
     }
 
     /** @return int Unix time of a future start. */

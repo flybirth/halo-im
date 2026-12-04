@@ -9,6 +9,8 @@ const required = [
   '/admin/api/system/login_logs', '/admin/api/operations/health',
   '/admin/api/role/create', '/admin/api/role/update',
   '/admin/api/live/active', '/admin/api/live/sessions',
+  '/admin/api/project/list',
+  '/admin/api/system/notices',
 ]
 for (const endpoint of required) {
   if (!app.includes(endpoint)) throw new Error(`Missing admin contract: ${endpoint}`)

@@ -31,7 +31,7 @@
               <text class="quick-title">新的好友</text>
               <text v-if="newFriendApplicationCount > 0" class="quick-badge">{{ displayCount(newFriendApplicationCount) }}</text>
             </view>
-            <text class="quick-description">好友请求与推荐（点击搜索添加）</text>
+            <text class="quick-description">处理好友请求</text>
           </view>
           <image class="quick-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
         </view>
@@ -43,7 +43,7 @@
               <text class="quick-title">入群申请</text>
               <text v-if="newGroupApplicationCount > 0" class="quick-badge">{{ displayCount(newGroupApplicationCount) }}</text>
             </view>
-            <text class="quick-description">查看待处理的群聊申请</text>
+            <text class="quick-description">处理入群申请</text>
           </view>
           <image class="quick-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
         </view>
@@ -51,8 +51,17 @@
         <view class="quick-action" hover-class="quick-action-hover" hover-stay-time="80" @click="goGroupList">
           <view class="quick-icon quick-icon-group"><image src="/static/icons/reference-users-white.png" mode="aspectFit" /></view>
           <view class="quick-copy">
-            <text class="quick-title">群聊与频道</text>
-            <text class="quick-description">已加入 {{ groupList.length }} 个群聊</text>
+            <text class="quick-title">群聊</text>
+            <text class="quick-description">已加入 {{ groupList.length }} 个群</text>
+          </view>
+          <image class="quick-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
+        </view>
+
+        <view class="quick-action" hover-class="quick-action-hover" hover-stay-time="80" @click="goPhoneContacts">
+          <view class="quick-icon quick-icon-phone"><image src="/static/icons/reference-phone.png" mode="aspectFit" /></view>
+          <view class="quick-copy">
+            <text class="quick-title">手机通讯录</text>
+            <text class="quick-description">邀请手机联系人加入 Halo</text>
           </view>
           <image class="quick-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
         </view>
@@ -85,14 +94,14 @@
               <text class="friend-name text-ellipsis">{{ friend.remark || friend.nickname || friend.friendUserID }}</text>
               <text v-if="friend.registration_no_masked" class="friend-account text-ellipsis">{{ friend.registration_no_masked }}</text>
             </view>
-            <text class="friend-subtitle text-ellipsis">{{ friend.signature || (friend.remark && friend.nickname ? friend.nickname : 'LINKX 联系人') }}</text>
+            <text class="friend-subtitle text-ellipsis">{{ friend.signature || (friend.remark && friend.nickname ? friend.nickname : 'Halo 联系人') }}</text>
           </view>
         </view>
 
         <view v-if="filteredFriendList.length === 0" class="contact-empty">
           <EmptyState
             :text="searchKeyword.trim() ? '未找到联系人' : '暂无好友'"
-            :hint="searchKeyword.trim() ? '换个昵称或 LINKX 号试试' : '点击右上角添加新的好友'"
+            :hint="searchKeyword.trim() ? '换个昵称或 Halo 号试试' : '点击右上角添加新的好友'"
           />
         </view>
       </view>
@@ -155,6 +164,10 @@ function goGroupList() {
   uni.navigateTo({ url: '/pages/contact/groupList/index' })
 }
 
+function goPhoneContacts() {
+  uni.navigateTo({ url: '/pages/contact/phoneContacts/index' })
+}
+
 function goUserCard(friend) {
   uni.navigateTo({ url: `/pages/common/userCard/index?user_id=${friend.friendUserID || friend.userID}` })
 }
@@ -190,7 +203,7 @@ function goUserCard(friend) {
 }
 
 .add-icon::after { border: 0; }
-.add-icon:active { transform: scale(.95); background: #eff6ff; }
+.add-icon:active { transform: scale(.95); background: rgba(255,255,255,.16); }
 .nav-add-icon { width: 20px; height: 20px; display: block; }
 
 .contact-scroll {
@@ -210,12 +223,12 @@ function goUserCard(friend) {
 
 .search-field {
   height: 36px;
-  padding: 0 16px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  border-radius: 999px;
-  background: rgba(241, 245, 249, .9);
+  border-radius: 8px;
+  background: #F0F2F5;
   box-sizing: border-box;
 }
 
@@ -236,17 +249,17 @@ function goUserCard(friend) {
 .quick-actions { padding: 4px 16px; }
 
 .quick-action {
-  min-height: 60px;
-  padding: 10px;
+  min-height: 56px;
+  padding: 8px 4px;
   display: flex;
   align-items: center;
   gap: 12px;
-  border-radius: 16px;
+  border-radius: 0;
   box-sizing: border-box;
-  transition: background-color .15s ease, transform .15s ease;
+  transition: background-color .12s ease;
 }
 
-.quick-action-hover { background: #f8fafc; transform: scale(.99); }
+.quick-action-hover { background: #F0F2F5; }
 
 .quick-icon {
   flex: 0 0 auto;
@@ -263,10 +276,11 @@ function goUserCard(friend) {
 .quick-icon-friend { background: linear-gradient(45deg, #f59e0b, #f97316); }
 .quick-icon-request { background: linear-gradient(45deg, #3b82f6, #4f46e5); }
 .quick-icon-group { background: linear-gradient(45deg, #10b981, #0d9488); }
+.quick-icon-phone { background: linear-gradient(45deg, #0068FF, #38bdf8); }
 
 .quick-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .quick-title-row { display: flex; align-items: center; gap: 7px; }
-.quick-title { color: #1e293b; font-size: 14px; font-weight: 600; line-height: 20px; }
+.quick-title { color: #1A1A1A; font-size: 16px; font-weight: 400; line-height: 22px; }
 .quick-description { overflow: hidden; color: #94a3b8; font-size: 12px; line-height: 17px; text-overflow: ellipsis; white-space: nowrap; }
 
 .quick-badge {
@@ -303,26 +317,24 @@ function goUserCard(friend) {
   align-items: center;
   justify-content: space-between;
   color: #94a3b8;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .06em;
+  font-size: 13px;
+  font-weight: 400;
   line-height: 16px;
-  text-transform: uppercase;
   box-sizing: border-box;
 }
 
 .friend-item {
-  min-height: 64px;
-  padding: 10px;
+  min-height: 60px;
+  padding: 8px 4px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  border-radius: 16px;
+  gap: 12px;
+  border-radius: 0;
   box-sizing: border-box;
-  transition: background-color .15s ease, transform .15s ease;
+  transition: background-color .12s ease;
 }
 
-.friend-item-hover { background: #f8fafc; transform: scale(.99); }
+.friend-item-hover { background: #F0F2F5; }
 
 .friend-item :deep(.avatar-wrapper),
 .friend-item :deep(.avatar-img),
@@ -350,7 +362,7 @@ function goUserCard(friend) {
   max-width: 42%;
   padding: 2px 6px;
   border-radius: 6px;
-  color: #2563eb;
+  color: #0068FF;
   background: #eff6ff;
   font-family: var(--linkx-font-display);
   font-size: 11px;

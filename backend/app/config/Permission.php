@@ -57,6 +57,10 @@ class Permission
     const SYSTEM_LOGS = 'system:logs';
     const SYSTEM_ADMINS = 'system:admins';
     const SYSTEM_ADMINS_EDIT = 'system:admins_edit';
+    const SYSTEM_NOTICES = 'system:notices';
+    const SYSTEM_NOTICES_SEND = 'system:notices_send';
+    const PROJECT_VIEW = 'project:view';
+    const PROJECT_EDIT = 'project:edit';
     const MEETING_VIEW = 'meeting:view';
     const MEETING_CONFIG = 'meeting:config';
     const MEETING_USER_EDIT = 'meeting:user_edit';
@@ -102,6 +106,10 @@ class Permission
             self::SYSTEM_LOGS,
             self::SYSTEM_ADMINS,
             self::SYSTEM_ADMINS_EDIT,
+            self::SYSTEM_NOTICES,
+            self::SYSTEM_NOTICES_SEND,
+            self::PROJECT_VIEW,
+            self::PROJECT_EDIT,
             self::MEETING_VIEW,
             self::MEETING_CONFIG,
             self::MEETING_USER_EDIT,

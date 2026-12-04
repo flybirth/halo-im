@@ -1,8 +1,8 @@
 <template>
   <view class="watch-page" :class="{ 'desktop-live-watch': desktopMode }">
-    <NavBar v-if="!desktopMode" title="LINKX 直播" back-label="返回" />
+    <NavBar v-if="!desktopMode" title="Halo 直播" back-label="返回" />
     <view class="watch-content">
-      <text class="watch-brand">LINKX LIVE</text>
+      <text class="watch-brand">HALO LIVE</text>
       <view class="watch-heading">
         <view class="watch-heading-copy">
           <text class="watch-title">{{ title || '直播' }}</text>
@@ -1024,8 +1024,8 @@ defineExpose({ requestDesktopClose })
 
 function shareLive() {
   if (!streamId.value) return
-  if (props.desktopMode) { desktopEmit('invite', {stream_id:streamId.value, title:title.value || 'LINKX 直播'}); return }
-  void shareLiveSession({ stream_id: streamId.value, title: title.value || 'LINKX 直播' })
+  if (props.desktopMode) { desktopEmit('invite', {stream_id:streamId.value, title:title.value || 'Halo 直播'}); return }
+  void shareLiveSession({ stream_id: streamId.value, title: title.value || 'Halo 直播' })
 }
 
 function copyLiveId() {

@@ -43,6 +43,10 @@ $same(false, MediaReplicaRules::prefersSingapore('imcdn11.iesdtpd.cn'), 'an imcd
 $same(false, MediaReplicaRules::prefersSingapore('PC.IESDTPD.CN:443'), 'a domestic host with a port stays on Guangzhou');
 $same(true, MediaReplicaRules::prefersSingapore('linkx.buzz'), 'the overseas site prefers Singapore');
 $same(true, MediaReplicaRules::prefersSingapore('notiesdtpd.cn'), 'a lookalike suffix is not the domestic line');
+$same(false, MediaReplicaRules::prefersSingapore('haloim.krghsg.cn'), 'Halo China CDN stays on the HK bucket');
+$same(false, MediaReplicaRules::prefersSingapore('haloim.xansbk.cn'), 'the second Halo China line stays on the HK bucket');
+$same(true, MediaReplicaRules::prefersSingapore('haloim.top'), 'Halo international prefers Singapore');
+$same(true, MediaReplicaRules::prefersSingapore('app.haloim.top'), 'Halo app host prefers Singapore');
 
 $limit = MediaReplicaRules::partLimit();
 $same(1048576, $limit['minPartSize'], 'the minimum part is 1 MB');

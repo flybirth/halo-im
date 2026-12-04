@@ -21,7 +21,14 @@ class MediaReplicaRules
         if ($colon !== false) {
             $host = substr($host, 0, $colon);
         }
-        return $host !== 'iesdtpd.cn' && !str_ends_with($host, '.iesdtpd.cn');
+        if ($host === 'iesdtpd.cn' || str_ends_with($host, '.iesdtpd.cn')) {
+            return false;
+        }
+        if ($host === 'krghsg.cn' || str_ends_with($host, '.krghsg.cn')
+            || $host === 'xansbk.cn' || str_ends_with($host, '.xansbk.cn')) {
+            return false;
+        }
+        return true;
     }
 
     /** @return array{minPartSize:int,maxPartSize:int,maxNumSize:int} */

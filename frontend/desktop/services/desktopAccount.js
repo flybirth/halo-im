@@ -2,7 +2,7 @@ export const ACCOUNT_PANELS = [
   { id: 'profile', label: '个人资料' }, { id: 'privacy', label: '隐私' },
   { id: 'security', label: '账号安全' }, { id: 'invite', label: '邀请好友' },
   { id: 'notifications', label: '消息通知' }, { id: 'help', label: '帮助与反馈' },
-  { id: 'about', label: '关于 linkx' },
+  { id: 'about', label: '关于 Halo' },
 ]
 export function accountRoute(path) {
   return ({ '/pages/profile/editInfo/index': 'profile', '/pages/profile/privacy/index': 'privacy',

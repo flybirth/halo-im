@@ -17,7 +17,7 @@
         <view v-for="message in results" :key="message.clientMsgID || message.serverMsgID" class="result-row" hover-class="result-row-hover" @click="openMessage(message)">
           <MyAvatar :src="message.senderFaceUrl" :name="message.senderNickname" :user-id="message.sendID" :size="80" />
           <view class="result-copy">
-            <view class="result-heading"><text class="sender-name text-ellipsis">{{ message.senderNickname || 'LINKX 用户' }}</text><text class="result-time">{{ formatTime(message.sendTime) }}</text></view>
+            <view class="result-heading"><text class="sender-name text-ellipsis">{{ message.senderNickname || 'Halo 用户' }}</text><text class="result-time">{{ formatTime(message.sendTime) }}</text></view>
             <text class="result-preview">{{ messagePreview(message) }}</text>
           </view>
           <image class="result-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
@@ -109,7 +109,7 @@ function openMessage(message) {
 .search-field { height:44px; padding:0 6px 0 14px; display:flex; align-items:center; gap:9px; border:1px solid #dfe7f2; border-radius:8px; background:#f8fafc; box-sizing:border-box; }
 .search-field image { width:18px; height:18px; flex:0 0 18px; }
 .search-field input { flex:1; min-width:0; height:42px; color:#1e293b; font-size:14px; line-height:42px; }
-.search-field button { width:58px; height:34px; min-height:34px; margin:0; padding:0; border:0; border-radius:7px; color:#fff; background:#1558ff; font-size:13px; line-height:34px; }
+.search-field button { width:58px; height:34px; min-height:34px; margin:0; padding:0; border:0; border-radius:7px; color:#fff; background:#0068FF; font-size:13px; line-height:34px; }
 .search-field button::after { border:0; }
 .search-field button[disabled] { color:#94a3b8; background:#e8edf5; }
 .conversation-name { display:block; margin-top:8px; color:#7a879b; font-size:12px; line-height:18px; }
@@ -127,6 +127,6 @@ function openMessage(message) {
 .result-arrow { width:16px; height:16px; flex:0 0 16px; }
 .state-view { min-height:260px; padding:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#94a3b8; font-size:12px; text-align:center; }
 .state-title { color:#52627a; font-size:15px; font-weight:600; }
-.spinner { width:24px; height:24px; margin-bottom:6px; border:3px solid #dbe7ff; border-top-color:#1558ff; border-radius:50%; animation:spin .8s linear infinite; }
+.spinner { width:24px; height:24px; margin-bottom:6px; border:3px solid #dbe7ff; border-top-color:#0068FF; border-radius:50%; animation:spin .8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 </style>

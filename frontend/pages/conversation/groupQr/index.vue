@@ -14,7 +14,7 @@
           <view class="group-heading">
             <MyAvatar :src="groupInfo.faceURL" :name="groupInfo.groupName" :size="96" :round="false" />
             <view class="group-copy">
-              <text class="group-name text-ellipsis">{{ groupInfo.groupName || 'LINKX 群聊' }}</text>
+              <text class="group-name text-ellipsis">{{ groupInfo.groupName || 'Halo 群聊' }}</text>
               <text>{{ groupInfo.memberCount || 0 }} 位成员</text>
             </view>
           </view>
@@ -106,7 +106,7 @@ function copyInviteCode() {
 .invite-code-panel { margin-top:22px; padding:22px 18px; display:flex; flex-direction:column; align-items:center; border:1px solid #dbe7ff; border-radius:12px; background:linear-gradient(145deg,#f7faff,#edf4ff); cursor:pointer; }
 .invite-code-panel:active { opacity:.72; }
 .invite-code-label { color:#64748b; font-size:12px; }
-.invite-code-value { margin-top:9px; color:#1558ff; font-family:var(--linkx-font-display); font-size:34px; font-weight:600; letter-spacing:7px; line-height:1.2; }
+.invite-code-value { margin-top:9px; color:#0068FF; font-family:var(--linkx-font-display); font-size:34px; font-weight:600; letter-spacing:7px; line-height:1.2; }
 .invite-code-action { margin-top:8px; color:#8ca0bf; font-size:11px; }
 .invite-guide { margin-top:18px; padding-top:16px; border-top:1px solid #edf1f6; }
 .guide-title,.guide-copy { display:block; }
@@ -115,13 +115,13 @@ function copyInviteCode() {
 .invite-actions { margin-top:14px; display:grid; grid-template-columns:1fr; gap:10px; }
 .invite-actions button { height:44px; min-height:44px; margin:0; padding:0 10px; border:0; border-radius:8px; font-size:13px; font-weight:600; line-height:44px; }
 .invite-actions button::after { border:0; }
-.primary-action { color:#fff; background:#1558ff; }
+.primary-action { color:#fff; background:#0068FF; }
 .invite-actions button:active { transform:scale(.98); }
 .state-view { min-height:340px; padding:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#94a3b8; font-size:12px; text-align:center; }
 .state-title { color:#52627a; font-size:15px; font-weight:600; }
-.state-view button { min-width:112px; height:40px; min-height:40px; margin-top:12px; border:0; border-radius:8px; color:#fff; background:#1558ff; font-size:13px; line-height:40px; }
+.state-view button { min-width:112px; height:40px; min-height:40px; margin-top:12px; border:0; border-radius:8px; color:#fff; background:#0068FF; font-size:13px; line-height:40px; }
 .state-view button::after { border:0; }
-.spinner { width:24px; height:24px; margin-bottom:6px; border:3px solid #dbe7ff; border-top-color:#1558ff; border-radius:50%; animation:spin .8s linear infinite; }
+.spinner { width:24px; height:24px; margin-bottom:6px; border:3px solid #dbe7ff; border-top-color:#0068FF; border-radius:50%; animation:spin .8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 @media (max-width:360px) { .invite-content { padding-right:14px; padding-left:14px; }.invite-sheet { padding:16px; }.invite-code-value { font-size:30px; letter-spacing:5px; } }
 </style>

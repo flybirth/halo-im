@@ -1,5 +1,5 @@
 <template>
-  <view class="official-badge" :class="{ compact, 'icon-only': iconOnly }" aria-label="LINKX 官方客服认证">
+  <view class="official-badge" :class="{ compact, 'icon-only': iconOnly }" aria-label="Halo 官方客服认证">
     <text class="official-check">✓</text>
     <text v-if="!iconOnly" class="official-label">官方客服</text>
   </view>
@@ -37,7 +37,7 @@ defineProps({
   justify-content: center;
   border-radius: 50%;
   color: #fff;
-  background: #1747ff;
+  background: #0068FF;
   font-size: 15rpx;
   line-height: 23rpx;
   text-align: center;

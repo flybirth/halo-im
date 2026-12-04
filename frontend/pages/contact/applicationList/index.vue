@@ -352,8 +352,8 @@ async function submitReject(app) {
 .page-container { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; color: var(--im-ink); background: linear-gradient(180deg, #ebf3ff 0%, #f4f8fd 44%, #f7fafc 100%); }
 .request-controls { padding: 16px 16px 8px; }
 .application-state { min-height: 220px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: #64748b; font-size: 13px; }
-.application-state button { min-width: 96px; min-height: 40px; margin: 0; border: 0; border-radius: 12px; color: #fff; background: #2563eb; font-size: 12px; line-height: 40px; }
-.state-loading { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #2563eb; border-radius: 50%; animation: state-spin .8s linear infinite; }
+.application-state button { min-width: 96px; min-height: 40px; margin: 0; border: 0; border-radius: 12px; color: #fff; background: #0068FF; font-size: 12px; line-height: 40px; }
+.state-loading { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0068FF; border-radius: 50%; animation: state-spin .8s linear infinite; }
 @keyframes state-spin { to { transform: rotate(360deg); } }
 .tabs {
   padding: 4px;
@@ -381,7 +381,7 @@ async function submitReject(app) {
 }
 
 .tab-item.active {
-  color: #2563eb;
+  color: #0068FF;
   background: #fff;
   box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
 }
@@ -422,7 +422,7 @@ async function submitReject(app) {
 }
 
 .direction-item.active {
-  color: #2563eb;
+  color: #0068FF;
   border-color: #bfdbfe;
   background: #eff6ff;
   box-shadow: none;
@@ -459,7 +459,7 @@ async function submitReject(app) {
 .app-actions { display: flex; gap: 8px; }
 .btn-accept,.btn-reject { min-width: 76px; min-height: 40px; margin: 0; padding: 0 14px; border-radius: 12px; font-size: 12px; font-weight: 600; line-height: 40px; }
 .btn-accept::after,.btn-reject::after { border: 0; }
-.btn-accept { border: 0; color: #fff; background: #2563eb; box-shadow: 0 1px 2px rgba(37, 99, 235, .2); }
+.btn-accept { border: 0; color: #fff; background: #0068FF; box-shadow: 0 1px 2px rgba(37, 99, 235, .2); }
 .btn-reject { min-width: 58px; border: 1px solid #e2e8f0; color: #475569; background: #fff; }
 .btn-accept[disabled],.btn-reject[disabled] { opacity: .5; }
 @media (orientation: landscape) and (max-height: 500px) {

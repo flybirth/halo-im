@@ -90,7 +90,7 @@ const initial = computed(() => {
   border: 3rpx solid #fff;
   border-radius: 50%;
   color: #fff;
-  background: #1747ff;
+  background: #0068FF;
   box-sizing: content-box;
   font-size: 16rpx;
   font-weight: 600;
@@ -100,31 +100,19 @@ const initial = computed(() => {
 .avatar-default {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 76% 20%, rgba(255,255,255,.32), transparent 26%),
-    linear-gradient(145deg, #0b2dd1 0%, #1747ff 54%, #63b6ff 100%);
+  background: #0068FF;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.avatar-default::after {
-  position: absolute;
-  right: -18%;
-  bottom: -34%;
-  width: 70%;
-  height: 70%;
-  border: 1rpx solid rgba(255,255,255,.2);
-  border-radius: 50%;
-  box-shadow: 0 0 0 12rpx rgba(255,255,255,.055);
-  content: '';
-}
+.avatar-default::after { display: none; }
 
 .avatar-text {
   position: relative;
   z-index: 1;
   color: #ffffff;
-  font-family: var(--linkx-font-display);
+  font-family: var(--linkx-font-sans);
   font-weight: 600;
 }
 </style>

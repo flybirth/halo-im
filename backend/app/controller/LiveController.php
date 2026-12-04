@@ -36,7 +36,18 @@ class LiveController
 
     public function systemNotice(Request $request)
     {
-        return I18nService::ok($request, SystemNoticeService::current());
+        return I18nService::ok($request, SystemNoticeService::current((string)$request->userId));
+    }
+
+    public function markSystemNotices(Request $request)
+    {
+        $raw = $request->post('ids', $request->post('id', []));
+        if (!is_array($raw)) $raw = [$raw];
+        try {
+            return I18nService::ok($request, SystemNoticeService::markRead((string)$request->userId, $raw));
+        } catch (\InvalidArgumentException $e) {
+            return I18nService::fail($request, 1001, 'common.invalid_params');
+        }
     }
 
     public function reservationCreate(Request $request)
@@ -159,7 +170,7 @@ class LiveController
         if (!LivePermissionService::current((int)$user['id'])['can_start']) return I18nService::fail($request, 403, 'live.permission_required');
         $rtc = new TencentRtcService(); $live = new TencentLiveService();
         if (!$rtc->isAvailable() || !$live->isAvailable()) return I18nService::fail($request, 503, 'live.unavailable');
-        $title = mb_substr(trim((string)$request->post('title', '')), 0, 120) ?: 'LINKX 直播';
+        $title = mb_substr(trim((string)$request->post('title', '')), 0, 120) ?: 'Halo 直播';
         $pushFarm = $this->pushFarm($request) ? 1 : 0;
         $streamId = 'live_' . strtolower(bin2hex(random_bytes(10)));
         $roomName = 'linkx_live_' . strtolower(bin2hex(random_bytes(10)));

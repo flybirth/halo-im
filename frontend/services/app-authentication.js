@@ -8,11 +8,16 @@ import { startPostAuthBootstrap } from './post-auth-bootstrap.js'
 import { flushPendingPushClick, setupPushClient } from './push.js'
 // #ifdef H5
 import { DESKTOP_ENTRY, wantsDesktopClient } from '../desktop/navigation.js'
+import { isHaloShell } from './halo-shell.js'
 // #endif
 
 function openInbox() {
   return new Promise((resolve, reject) => {
     // #ifdef H5
+    if (isHaloShell()) {
+      resolve()
+      return
+    }
     if (wantsDesktopClient()) {
       uni.reLaunch({ url: DESKTOP_ENTRY, success: resolve, fail: reject })
       return
@@ -131,14 +136,22 @@ export async function completeAppAuthentication(data, { openHome = openInbox, is
   }
 
   checkAttempt()
-  setupPushClient()
-  checkAttempt()
   const callStore = useCallStore()
   callStore.startStatusPolling()
   checkAttempt()
+  let leftoverNativePush = true
+  // #ifdef H5
+  leftoverNativePush = !isHaloShell()
+  // #endif
+  if (leftoverNativePush) setupPushClient()
+  checkAttempt()
   if (!guarded) {
     void startPostAuthBootstrap({ force: true, refreshConfig: false })
-    void flushPendingPushClick().finally(() => callStore.ensureActiveCallPage())
+    if (leftoverNativePush) {
+      void flushPendingPushClick().finally(() => callStore.ensureActiveCallPage())
+    } else {
+      callStore.ensureActiveCallPage()
+    }
     return
   }
   // Keep non-critical work off the login critical path. This guards launching
@@ -155,5 +168,9 @@ export async function completeAppAuthentication(data, { openHome = openInbox, is
   }
   launchOwnedBackground(() => startPostAuthBootstrap({ force: true, refreshConfig: false }))
   checkAttempt()
-  launchOwnedBackground(() => flushPendingPushClick(), () => callStore.ensureActiveCallPage())
+  if (leftoverNativePush) {
+    launchOwnedBackground(() => flushPendingPushClick(), () => callStore.ensureActiveCallPage())
+    return
+  }
+  callStore.ensureActiveCallPage()
 }

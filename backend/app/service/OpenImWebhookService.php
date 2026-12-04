@@ -105,7 +105,7 @@ class OpenImWebhookService
                     break;
 
                 case 'callbackBeforeMembersJoinGroupCommand':
-                    self::handleMembersJoinGroup($payload);
+                    $response = self::handleMembersJoinGroup($payload);
                     break;
 
                 case 'callbackAfterJoinGroupCommand':
@@ -201,6 +201,7 @@ class OpenImWebhookService
     private static function handleBeforeSendMessage(array $payload): array
     {
         $senderImUserId = self::stringValue($payload['sendID'] ?? '');
+        $sender = null;
         if ($senderImUserId !== '') {
             $sender = Db::table('users')->where('user_id', $senderImUserId)->find();
             if ($sender && (int)$sender['status'] !== 1) {
@@ -210,6 +211,12 @@ class OpenImWebhookService
                     'errMsg' => '账号已被封禁',
                     'nextCode' => 1,
                 ];
+            }
+        }
+        if ($sender) {
+            $denied = self::denyCrossProjectMessage($sender, $payload);
+            if ($denied) {
+                return $denied;
             }
         }
 
@@ -268,10 +275,10 @@ class OpenImWebhookService
                 'nextCode' => 1,
             ];
         }
+        if (!ProjectScope::sameProject($fromUser, $toUser)) {
+            return ProjectScope::deny('不同项目的用户无法添加好友');
+        }
 
-        // The OpenIM callback has no trustworthy UI-origin marker. Group and
-        // personal switches are enforced when the server verifies a group
-        // profile request; exact global-ID friend requests remain available.
         return ['errCode' => 0, 'errMsg' => 'ok'];
     }
 
@@ -576,16 +583,20 @@ class OpenImWebhookService
         self::refreshMemberCount($groupId);
     }
 
-    private static function handleMembersJoinGroup(array $payload): void
+    private static function handleMembersJoinGroup(array $payload): array
     {
         $groupId = self::stringValue($payload['groupID'] ?? '');
         if ($groupId === '') {
-            throw new \Exception('groupID is required');
+            return ['errCode' => 0, 'errMsg' => 'ok'];
         }
+
+        $group = Db::table('groups')->where('group_id', $groupId)->find();
+        $owner = self::findLocalUser(self::stringValue($payload['ownerUserID'] ?? ''));
+        $projectAnchor = $group ?: $owner;
 
         $members = $payload['memberList'] ?? ($payload['membersList'] ?? []);
         if (!is_array($members)) {
-            return;
+            return ['errCode' => 0, 'errMsg' => 'ok'];
         }
 
         foreach ($members as $member) {
@@ -593,13 +604,18 @@ class OpenImWebhookService
                 continue;
             }
             $imUserId = self::stringValue($member['userID'] ?? '');
-            if ($imUserId !== '') {
-                $user = self::findLocalUser($imUserId);
-                if (!$user || (int)$user['status'] !== 1) {
-                    throw new \Exception('invalid local group member: ' . $imUserId);
-                }
+            if ($imUserId === '') {
+                continue;
+            }
+            $user = self::findLocalUser($imUserId);
+            if (!$user || (int)$user['status'] !== 1) {
+                return ProjectScope::deny('无效的群成员');
+            }
+            if ($projectAnchor && !ProjectScope::sameProject($user, $projectAnchor)) {
+                return ProjectScope::deny('不能加入其他项目的群');
             }
         }
+        return ['errCode' => 0, 'errMsg' => 'ok'];
     }
 
     private static function handleAfterJoinGroup(array $payload): void
@@ -929,6 +945,7 @@ class OpenImWebhookService
             'name' => self::stringValue($payload['groupName'] ?? $groupId),
             'avatar' => self::stringValue($payload['faceURL'] ?? ''),
             'owner_id' => $owner['id'],
+            'project_id' => (int)($owner['project_id'] ?? 0) ?: null,
             'status' => ((int)($payload['status'] ?? 1) === 2) ? 0 : 1,
             'join_approval' => ((int)($payload['needVerification'] ?? 2) === 2)
                 ? 0
@@ -1023,6 +1040,34 @@ class OpenImWebhookService
                 'member_count' => $count,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
+    }
+
+    private static function denyCrossProjectMessage(array $sender, array $payload): ?array
+    {
+        $groupId = self::stringValue($payload['groupID'] ?? '');
+        $recvId = self::stringValue($payload['recvID'] ?? '');
+        if ($groupId !== '') {
+            $group = Db::table('groups')->where('group_id', $groupId)->find();
+            if ($group && !ProjectScope::sameProject($sender, $group)) {
+                return ProjectScope::deny('不能向其他项目的群发送消息');
+            }
+            return null;
+        }
+        if ($recvId === '') {
+            return null;
+        }
+        $recv = self::findLocalUser($recvId);
+        if ($recv) {
+            if (!ProjectScope::sameProject($sender, $recv)) {
+                return ProjectScope::deny('不同项目的用户无法互通');
+            }
+            return null;
+        }
+        $group = Db::table('groups')->where('group_id', $recvId)->find();
+        if ($group && !ProjectScope::sameProject($sender, $group)) {
+            return ProjectScope::deny('不能向其他项目的群发送消息');
+        }
+        return null;
     }
 
     private static function findLocalUser(string $imUserId): ?array

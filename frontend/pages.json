@@ -164,7 +164,7 @@
     {
       "path": "pages/discover/browser/index",
       "style": {
-        "navigationBarTitleText": "LINKX 浏览器",
+        "navigationBarTitleText": "Halo 浏览器",
         "navigationStyle": "custom"
       }
     },
@@ -193,6 +193,13 @@
       "path": "pages/contact/groupList/index",
       "style": {
         "navigationBarTitleText": "我的群组",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/contact/phoneContacts/index",
+      "style": {
+        "navigationBarTitleText": "手机通讯录",
         "navigationStyle": "custom"
       }
     },
@@ -262,7 +269,7 @@
     {
       "path": "pages/live/watch",
       "style": {
-        "navigationBarTitleText": "LINKX直播",
+        "navigationBarTitleText": "Halo直播",
         "navigationStyle": "custom",
         "pageOrientation": "auto"
       }
@@ -298,7 +305,7 @@
     {
       "path": "pages/desktop/index",
       "style": {
-        "navigationBarTitleText": "linkx",
+        "navigationBarTitleText": "Halo",
         "navigationStyle": "custom",
         "disableScroll": true
       }
@@ -312,20 +319,20 @@
     }
   ],
   "globalStyle": {
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "LINKX",
-    "navigationBarBackgroundColor": "#F8FCFF",
-    "backgroundColor": "#EDF5FF"
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "Halo",
+    "navigationBarBackgroundColor": "#0068FF",
+    "backgroundColor": "#FFFFFF"
   },
   "tabBar": {
-    "color": "#77849B",
-    "selectedColor": "#1558FF",
+    "color": "#8A8A8A",
+    "selectedColor": "#0068FF",
     "borderStyle": "black",
-    "backgroundColor": "#F9FCFF",
-    "height": "64px",
-    "fontSize": "11px",
-    "iconWidth": "24px",
-    "spacing": "4px",
+    "backgroundColor": "#FFFFFF",
+    "height": "52px",
+    "fontSize": "10px",
+    "iconWidth": "26px",
+    "spacing": "3px",
     "list": [
       {
         "pagePath": "pages/conversation/list/index",

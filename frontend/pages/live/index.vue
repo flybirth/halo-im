@@ -4,7 +4,7 @@
     <scroll-view scroll-y class="live-scroll">
       <view class="live-content">
         <view v-if="!desktopMode" class="live-hero">
-          <text class="hero-brand">LINKX LIVE</text>
+          <text class="hero-brand">HALO LIVE</text>
           <text class="hero-title">看直播，也能独立开播</text>
           <text class="hero-copy">手机看直播、发弹幕。电脑浏览器通过权限后可开播、投屏和连麦。</text>
           <view class="hero-tags"><text class="hero-tag">手机观看</text><text class="hero-tag">PC 开播</text><text class="hero-tag">直播 ID 可分享</text></view>
@@ -22,7 +22,7 @@
             <text class="card-title">即将开播</text>
             <view v-for="item in reservations" :key="item.id" class="live-list-item">
               <view class="live-list-copy">
-                <text class="live-list-title">{{ item.title || 'LINKX 直播' }}</text>
+                <text class="live-list-title">{{ item.title || 'Halo 直播' }}</text>
                 <text class="live-list-meta">{{ item.creator_name || '主播' }} · {{ item.starts_at }}</text>
               </view>
               <button v-if="item.mine" class="secondary-button live-open-button" disabled>我的预告</button>
@@ -37,7 +37,7 @@
             <view v-for="stream in liveList" :key="stream.stream_id" class="live-list-item" hover-class="live-list-item-hover" hover-stay-time="80" @click="openLive(stream.stream_id)">
               <view class="live-list-dot"></view>
               <view class="live-list-copy">
-                <text class="live-list-title">{{ stream.title || 'LINKX 直播' }}</text>
+                <text class="live-list-title">{{ stream.title || 'Halo 直播' }}</text>
                 <text class="live-list-meta">{{ stream.creator_name || '主播' }}</text>
               </view>
               <button class="secondary-button live-open-button" @click.stop="openLive(stream.stream_id)">观看</button>
@@ -48,7 +48,7 @@
         <view v-if="loading" class="state-card"><text>正在加载直播权限…</text></view>
         <template v-else>
           <view v-if="!isDesktop" class="permission-card">
-            <view class="permission-heading"><view class="permission-icon">▶</view><view><text class="card-title">手机端观看直播</text><text class="card-copy">开播、投屏和连麦请用电脑浏览器打开 LINKX。</text></view></view>
+            <view class="permission-heading"><view class="permission-icon">▶</view><view><text class="card-title">手机端观看直播</text><text class="card-copy">开播、投屏和连麦请用电脑浏览器打开 Halo。</text></view></view>
             <button class="secondary-button" @click="loadLiveList">刷新直播列表</button>
           </view>
           <view v-else-if="!canStart" class="permission-card">
@@ -500,7 +500,7 @@ async function createReservation() {
   const starts = raw.replace('T', ' ') + ':00'
   reservationBusy.value = true
   try {
-    await createLiveReservation(title.value.trim() || 'LINKX 直播', starts, pushToFarm.value)
+    await createLiveReservation(title.value.trim() || 'Halo 直播', starts, pushToFarm.value)
     reservationDate.value = ''
     reservationHour.value = ''
     reservationMinute.value = ''
@@ -973,13 +973,13 @@ function paintPlaceholder(ctx, canvas) {
     ctx.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
     return
   }
-  ctx.fillStyle = '#2563eb'
+  ctx.fillStyle = '#0068FF'
   ctx.fillRect(0, canvas.height - 8, canvas.width, 8)
   ctx.fillStyle = '#60a5fa'
   ctx.font = '700 72px "Chakra Petch", sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('LINKX LIVE', canvas.width / 2, canvas.height / 2 - 24)
+  ctx.fillText('HALO LIVE', canvas.width / 2, canvas.height / 2 - 24)
   ctx.fillStyle = '#94a3b8'
   ctx.font = '400 28px "Noto Sans SC", sans-serif'
   ctx.fillText('主播画面准备中', canvas.width / 2, canvas.height / 2 + 48)
@@ -1770,7 +1770,7 @@ async function beginLive() {
   starting.value = true; publisherNotice.value = ''; publisherStage = 'create'
   let session = null
   try {
-    const response = await startLive(title.value.trim() || 'LINKX 直播', pushToFarm.value)
+    const response = await startLive(title.value.trim() || 'Halo 直播', pushToFarm.value)
     if (!isPublisherAttempt(attempt)) return
     session = response?.data || response || {}; liveSession.value = session
     await subscribeLiveRealtime(session.stream_id)
@@ -2097,7 +2097,7 @@ onUnmounted(() => {
 .farm-push{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--linkx-text);font-size:14px;line-height:20px;cursor:pointer;user-select:none}
 .farm-push.disabled{opacity:.55;cursor:default}
 .farm-push-box{position:relative;width:16px;height:16px;flex:none;box-sizing:border-box;border:1px solid #c5d0de;border-radius:4px;background:#fff}
-.farm-push-box.on{background:#165dff;border-color:#165dff}
+.farm-push-box.on{background:#0068FF;border-color:#0068FF}
 .farm-push-box.on::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .moderation-card,.host-chat-card{padding:14px;border:1px solid var(--linkx-line);border-radius:16px;background:var(--linkx-paper-soft)}
 .moderation-empty{margin-top:10px;padding:16px 0;color:var(--linkx-muted-soft);font-size:12px;text-align:center}
@@ -2151,7 +2151,7 @@ onUnmounted(() => {
   .live-content{grid-template-columns:minmax(0,1.25fr) minmax(460px,.8fr);gap:24px}
 }
 .live-center.desktop-live-studio{height:100%;min-height:0;flex:1;background:#f7f9fc;overflow:hidden;font-family:var(--linkx-font-sans)}.desktop-live-studio .live-content{padding:20px;gap:16px}.desktop-live-studio .live-scroll :deep(.uni-scroll-view-content){padding-bottom:0}.desktop-live-studio .studio-card,.desktop-live-studio .permission-card,.desktop-live-studio .state-card{padding:20px;border-radius:10px;box-shadow:none}.desktop-live-studio .studio-card{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;max-width:none}.desktop-live-studio .studio-top{min-width:0}.desktop-live-studio .studio-panels{display:flex;flex-direction:column;gap:16px;min-width:0}.desktop-live-studio .preview-stage{width:100%;aspect-ratio:16/9;height:auto;min-height:0;border-radius:8px;margin:18px 0;background:#101c2e}.desktop-live-studio .local-video{height:100%;min-height:0;aspect-ratio:auto}.desktop-live-studio .local-video-placeholder{font-size:15px;line-height:1.7}.desktop-live-studio .local-video-placeholder small{font-size:12px}.desktop-live-studio .studio-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.desktop-live-studio .studio-actions button{flex:initial;width:auto;height:36px;min-height:36px;line-height:36px;padding:0 14px;border-radius:6px;font-size:13px}.desktop-live-studio .title-field{max-width:none}.desktop-live-studio .title-input{height:42px;border-radius:7px;font-size:14px}.desktop-live-studio .resume-banner{border-radius:6px;font-size:13px;padding:12px;line-height:1.7}.desktop-live-studio .studio-hint{font-size:12px;line-height:1.7}.desktop-live-studio .moderation-card,.desktop-live-studio .host-chat-card{padding:14px;border-radius:8px;border:1px solid #e5eaf1;box-shadow:none;background:#fff}.desktop-live-studio .moderation-card{max-height:34vh;overflow:auto}.desktop-live-studio .host-chat-card{flex:1;display:flex;flex-direction:column;min-height:300px}.desktop-live-studio .chat-list{height:32vh;min-height:180px}.desktop-live-studio .chat-text{font-size:13px;line-height:1.7}.desktop-live-studio .chat-avatar{width:28px;height:28px;flex:none}.desktop-live-studio .moderation-actions button{height:30px;min-height:30px;line-height:30px;font-size:12px;padding:0 10px}.desktop-device-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:16px}.desktop-device-row label{display:flex;flex-direction:column;gap:6px;flex:1;font-size:12px;color:#65758b;min-width:130px}.desktop-device-row select{height:36px;padding:6px 10px;max-width:260px;border:1px solid #d8e1ee;border-radius:6px;font:inherit;color:#14213a;background:#fff}.desktop-device-row button{height:36px;line-height:36px;padding:0 12px;border:1px solid #e5eaf1;border-radius:6px;font-size:12px;background:#fff;margin:0}@media(max-width:1050px){.desktop-live-studio .studio-card{grid-template-columns:minmax(0,1fr) 280px;gap:14px;padding:14px}.desktop-live-studio .live-content{padding:12px}.desktop-device-row select{max-width:180px}}
-.desktop-live-applications{padding:12px 16px;border:1px solid #e5eaf1;border-radius:8px;background:#fff;color:#14213a;font-size:13px}.desktop-live-applications summary{cursor:pointer;line-height:1.7}.desktop-live-applications ul{list-style:none;padding:0;max-height:240px;overflow:auto}.desktop-live-applications li{padding:12px 0;border-bottom:1px solid #e5eaf1}.desktop-live-applications time{float:right;color:#65758b;font-size:12px}.desktop-live-applications p{line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:#65758b}.desktop-live-applications button{display:inline-block;margin:10px 10px 0 0;padding:6px 12px;font:inherit;line-height:1.5;min-height:30px;border:1px solid #e5eaf1;border-radius:6px;background:#fff;color:#165dff}.desktop-live-applications small{color:#a43543}
+.desktop-live-applications{padding:12px 16px;border:1px solid #e5eaf1;border-radius:8px;background:#fff;color:#14213a;font-size:13px}.desktop-live-applications summary{cursor:pointer;line-height:1.7}.desktop-live-applications ul{list-style:none;padding:0;max-height:240px;overflow:auto}.desktop-live-applications li{padding:12px 0;border-bottom:1px solid #e5eaf1}.desktop-live-applications time{float:right;color:#65758b;font-size:12px}.desktop-live-applications p{line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:#65758b}.desktop-live-applications button{display:inline-block;margin:10px 10px 0 0;padding:6px 12px;font:inherit;line-height:1.5;min-height:30px;border:1px solid #e5eaf1;border-radius:6px;background:#fff;color:#0068FF}.desktop-live-applications small{color:#a43543}
 </style>
 <style scoped>
 .desktop-live-studio .live-content {
@@ -2192,7 +2192,7 @@ onUnmounted(() => {
 .desktop-live-studio .studio-actions .media-toggle { flex: 0 0 auto; width: auto; height: 36px; min-height: 36px; margin-top: 0; padding: 0 14px; border-radius: 6px; line-height: 36px; text-align: center; white-space: nowrap; }
 .desktop-live-studio .studio-actions .secondary-button,
 .desktop-live-studio .studio-actions .danger-button { border: 1px solid #e5eaf1; background: #fff; font-weight: 600; }
-.desktop-live-studio .studio-actions .secondary-button { color: #165dff; }
+.desktop-live-studio .studio-actions .secondary-button { color: #0068FF; }
 .desktop-live-studio .studio-actions .danger-button { color: #e11d48; border-color: #fecdd3; background: #fff; }
 @media (max-width: 1050px) {
   .desktop-live-studio .studio-card.has-live-session { grid-template-columns: minmax(0, 1fr) 280px; }
@@ -2203,10 +2203,10 @@ onUnmounted(() => {
 .desktop-host-discussion{flex:1;min-height:340px;height:48vh}
 .program-player{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--linkx-line)}
 .program-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.program-row button{height:36px;padding:0 14px;border:1px solid #e5eaf1;border-radius:6px;background:#fff;color:#165dff;font-size:13px;font-weight:600}
+.program-row button{height:36px;padding:0 14px;border:1px solid #e5eaf1;border-radius:6px;background:#fff;color:#0068FF;font-size:13px;font-weight:600}
 .program-row button[disabled]{opacity:.55}
 .program-name,.program-clock{color:#5b6b82;font-size:13px}
 .program-name{min-width:0;overflow-wrap:anywhere}
-.program-range{width:140px;accent-color:#165dff}
+.program-range{width:140px;accent-color:#0068FF}
 .program-volume{display:inline-flex;align-items:center;gap:6px;color:#5b6b82;font-size:13px}
 </style>

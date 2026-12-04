@@ -6,12 +6,12 @@ use think\facade\Db;
 
 class AdminGroupService
 {
-    public static function getList($filters, $page = 1, $pageSize = 20)
+    public static function getList($filters, $page = 1, $pageSize = 20, ?int $projectId = null)
     {
-        $query = Db::table('groups')
+        $query = ProjectScope::restrict(Db::table('groups')
             ->alias('g')
             ->join('users u', 'g.owner_id = u.id', 'left')
-            ->field('g.*, u.username as owner_username, u.nickname as owner_nickname, u.email as owner_email');
+            ->field('g.*, u.username as owner_username, u.nickname as owner_nickname, u.email as owner_email'), $projectId, 'g.project_id');
 
         if (!empty($filters['keyword'])) {
             $keyword = trim((string)$filters['keyword']);
@@ -32,7 +32,7 @@ class AdminGroupService
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public static function getDetail($groupId)
+    public static function getDetail($groupId, ?int $projectId = null)
     {
         $group = Db::table('groups')
             ->alias('g')
@@ -44,12 +44,14 @@ class AdminGroupService
         if (!$group) {
             throw new \Exception('群组不存在');
         }
+        ProjectScope::assertGroupVisible($group, $projectId);
 
         return $group;
     }
 
-    public static function getMembers($groupId, $page = 1, $pageSize = 20)
+    public static function getMembers($groupId, $page = 1, $pageSize = 20, ?int $projectId = null)
     {
+        self::getDetail($groupId, $projectId);
         return Db::table('group_members')
             ->alias('gm')
             ->join('users u', 'gm.user_id = u.id')
@@ -59,21 +61,23 @@ class AdminGroupService
             ->paginate($pageSize, false, ['page' => $page]);
     }
 
-    public static function removeMember($groupId, $userId, string $reason = '', int $adminId = 0)
+    public static function removeMember($groupId, $userId, string $reason = '', int $adminId = 0, ?int $projectId = null)
     {
+        self::getDetail($groupId, $projectId);
         GroupService::removeMemberAsAdmin($groupId, $userId);
         self::recordModeration($groupId, (int)$userId, 'remove_member', $reason, null, $adminId);
     }
 
-    public static function dissolve($groupId, string $reason = '', int $adminId = 0)
+    public static function dissolve($groupId, string $reason = '', int $adminId = 0, ?int $projectId = null)
     {
+        self::getDetail($groupId, $projectId);
         GroupService::dissolveAsAdmin($groupId);
         self::recordModeration($groupId, null, 'dissolve', $reason, null, $adminId);
     }
 
-    public static function muteMember($groupId, $userId, int $seconds, bool $muted, string $reason, int $adminId): void
+    public static function muteMember($groupId, $userId, int $seconds, bool $muted, string $reason, int $adminId, ?int $projectId = null): void
     {
-        self::getDetail($groupId);
+        self::getDetail($groupId, $projectId);
         $user = Db::table('users')->where('id', $userId)->find();
         $member = Db::table('group_members')->where('group_id', $groupId)->where('user_id', $userId)->find();
         if (!$user || !$member) throw new \Exception('群成员不存在');
@@ -90,27 +94,27 @@ class AdminGroupService
         self::recordModeration($groupId, (int)$userId, $muted ? 'mute_member' : 'unmute_member', $reason, $muted ? $seconds : null, $adminId);
     }
 
-    public static function muteAll($groupId, bool $muted, string $reason, int $adminId): void
+    public static function muteAll($groupId, bool $muted, string $reason, int $adminId, ?int $projectId = null): void
     {
-        self::getDetail($groupId);
+        self::getDetail($groupId, $projectId);
         if ($muted) OpenImService::muteGroup($groupId);
         else OpenImService::cancelMuteGroup($groupId);
         Db::table('groups')->where('group_id', $groupId)->update(['is_all_muted' => $muted ? 1 : 0]);
         self::recordModeration($groupId, null, $muted ? 'mute_all' : 'unmute_all', $reason, null, $adminId);
     }
 
-    public static function getStats()
+    public static function getStats(?int $projectId = null)
     {
         $today = date('Y-m-d');
         $stats = [
-            'total' => Db::table('groups')->count(),
-            'active' => Db::table('groups')->where('status', 1)->count(),
-            'dissolved' => Db::table('groups')->where('status', 0)->count(),
-            'today_new' => Db::table('groups')->where('created_at', '>=', $today)->count(),
-            'avg_members' => round(Db::table('groups')->where('status', 1)->avg('member_count'), 1),
+            'total' => ProjectScope::restrict(Db::table('groups'), $projectId)->count(),
+            'active' => ProjectScope::restrict(Db::table('groups'), $projectId)->where('status', 1)->count(),
+            'dissolved' => ProjectScope::restrict(Db::table('groups'), $projectId)->where('status', 0)->count(),
+            'today_new' => ProjectScope::restrict(Db::table('groups'), $projectId)->where('created_at', '>=', $today)->count(),
+            'avg_members' => round(ProjectScope::restrict(Db::table('groups'), $projectId)->where('status', 1)->avg('member_count'), 1),
         ];
 
-        $stats['trend'] = Db::table('groups')
+        $stats['trend'] = ProjectScope::restrict(Db::table('groups'), $projectId)
             ->where('created_at', '>=', date('Y-m-d', strtotime('-30 days')))
             ->field("DATE(created_at) as date, COUNT(*) as count")
             ->group('date')

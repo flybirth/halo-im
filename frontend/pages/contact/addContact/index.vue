@@ -15,7 +15,7 @@
             v-model="keyword"
             class="search-input"
             :maxlength="activeTab === 'group' ? 6 : 64"
-            :placeholder="activeTab === 'user' ? '输入完整 LINKX号 / 账号' : '输入 6 位群邀请码'"
+            :placeholder="activeTab === 'user' ? '输入完整 Halo号 / 账号' : '输入 6 位群邀请码'"
             confirm-type="search"
             @confirm="handleSearch"
           />
@@ -26,7 +26,7 @@
 
         <view class="search-privacy">
           <image src="/static/icons/reference-shield-blue.png" mode="aspectFit" />
-          <text>{{ activeTab === 'user' ? '仅支持完整 LINKX号或账号，不按昵称或手机号匹配' : '群邀请码仅用于本次群聊查询' }}</text>
+          <text>{{ activeTab === 'user' ? '仅支持完整 Halo号或账号，不按昵称或手机号匹配' : '群邀请码仅用于本次群聊查询' }}</text>
         </view>
 
         <view v-if="loading" class="status-card">
@@ -44,7 +44,7 @@
           <view class="guide-row">
             <view class="guide-step">1</view>
             <view class="guide-copy">
-              <text>{{ activeTab === 'user' ? '输入完整的 LINKX号或账号' : '输入管理员提供的 6 位邀请码' }}</text>
+              <text>{{ activeTab === 'user' ? '输入完整的 Halo号或账号' : '输入管理员提供的 6 位邀请码' }}</text>
               <text>{{ activeTab === 'user' ? '只有准确信息才会返回对应用户' : '邀请码由群管理员创建并分享' }}</text>
             </view>
           </view>
@@ -70,10 +70,10 @@
             <MyAvatar :src="user.avatar" :name="user.nickname || user.username" :user-id="user.user_id" :size="96" :round="false" />
             <view class="user-info">
               <view class="user-name-row">
-                <text class="user-name text-ellipsis">{{ isOfficialCustomerService(user.user_id) ? 'LINKX 官方客服' : (user.nickname || user.username) }}</text>
+                <text class="user-name text-ellipsis">{{ isOfficialCustomerService(user.user_id) ? 'Halo 官方客服' : (user.nickname || user.username) }}</text>
                 <OfficialBadge v-if="isOfficialCustomerService(user.user_id)" compact />
               </view>
-              <text class="user-id text-ellipsis">LINKX号：{{ user.registration_no_masked || '—' }}</text>
+              <text class="user-id text-ellipsis">Halo号：{{ user.registration_no_masked || '—' }}</text>
             </view>
             <button class="result-action" @click.stop="goUserCard(user)">查看</button>
           </view>
@@ -99,7 +99,7 @@
         </view>
 
         <view v-if="searched && activeTab === 'user' && searchResults.length === 0 && !loading && !searchError" class="empty-card">
-          <EmptyState text="未找到用户" hint="请检查是否输入了完整、准确的 LINKX号或账号" />
+          <EmptyState text="未找到用户" hint="请检查是否输入了完整、准确的 Halo号或账号" />
         </view>
         <view v-if="searched && activeTab === 'group' && !groupResult && !loading && !searchError" class="empty-card">
           <EmptyState text="未找到群聊" hint="请检查 6 位群邀请码" />
@@ -281,7 +281,7 @@ function goUserCard(user) {
   transition: color .15s ease, background-color .15s ease, transform .15s ease;
 }
 
-.tab-item.active { color: #2563eb; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
+.tab-item.active { color: #0068FF; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
 .tab-hover { transform: scale(.99); }
 
 .search-card {
@@ -321,7 +321,7 @@ function goUserCard(user) {
   border: 0;
   border-radius: 12px;
   color: #fff;
-  background: #2563eb;
+  background: #0068FF;
   box-shadow: 0 1px 2px rgba(37, 99, 235, .2);
   font-size: 12px;
   font-weight: 600;
@@ -361,7 +361,7 @@ function goUserCard(user) {
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  color: #2563eb;
+  color: #0068FF;
   background: #eff6ff;
   font-size: 14px;
   font-weight: 600;
@@ -399,7 +399,7 @@ function goUserCard(user) {
   border: 0;
   border-radius: 12px;
   color: #fff;
-  background: #2563eb;
+  background: #0068FF;
   font-size: 12px;
   font-weight: 600;
   line-height: 36px;
@@ -412,8 +412,8 @@ function goUserCard(user) {
 .join-action { max-width: 88px; padding: 0 10px; }
 
 .status-card { min-height: 132px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #64748b; font-size: 13px; }
-.status-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #2563eb; border-radius: 50%; animation: spin .8s linear infinite; }
-.status-error button { min-width: 92px; min-height: 40px; margin: 0; border: 0; border-radius: 12px; color: #fff; background: #2563eb; font-size: 12px; }
+.status-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0068FF; border-radius: 50%; animation: spin .8s linear infinite; }
+.status-error button { min-width: 92px; min-height: 40px; margin: 0; border: 0; border-radius: 12px; color: #fff; background: #0068FF; font-size: 12px; }
 .empty-card :deep(.empty-state) { padding: 64px 20px; }
 
 @keyframes spin { to { transform: rotate(360deg); } }

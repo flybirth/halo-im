@@ -32,7 +32,7 @@ export function createDesktopNotifications({ getIdentity, getOwner, getConversat
         shown.add(id)
         if (shown.size > 500) shown.delete(shown.values().next().value)
         try {
-          const notification = new environment.Notification('linkx', { body: '你收到了一条新消息', icon: '/static/images/linkx-logo.png', tag: `linkx:${owner}:${id}`, renotify: false })
+          const notification = new environment.Notification('Halo', { body: '你收到了一条新消息', icon: '/static/images/linkx-logo.png', tag: `halo:${owner}:${id}`, renotify: false })
           open.add(notification)
           notification.onclick = () => {
             notification.close(); open.delete(notification)

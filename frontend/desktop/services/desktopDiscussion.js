@@ -23,7 +23,7 @@ export function createDiscussionTracker() {
 }
 
 export function discussionAcknowledgement(response, owner, content) {
-  const fail = () => { throw new Error('发送结果未确认，请先查看讨论，避免重复发送') }
+  const fail = () => { throw new Error('发送失败') }
   if (!response || typeof response !== 'object' || (response.code != null && ![0, 200].includes(Number(response.code)))) return fail()
   const data = response.data ?? response
   const message = data?.message ?? data?.discussion ?? data?.item ?? data

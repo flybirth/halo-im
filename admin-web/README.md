@@ -1,4 +1,4 @@
-# LINKX 管理中心
+# Halo 管理中心
 
 独立的 Vue 3 管理后台，访问路径为 `/admin-web/`。它复用现有 PHP 管理 API，不保存 OpenIM 管理 Token、APNs 私钥、数据库密码或完整设备 Token。
 
