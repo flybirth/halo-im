@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
 
@@ -7,6 +8,7 @@ import 'package:tencent_rtc_sdk/trtc_cloud_listener.dart';
 import 'package:tencent_rtc_sdk/tx_device_manager.dart';
 
 import '../core/api_error.dart';
+import '../notifications/shell_push_channel.dart';
 
 @JS('haloOpenTrtc')
 external JSPromise<JSFunction> _openTrtc(JSFunction onEvent);
@@ -16,6 +18,7 @@ class TRTCCloud {
   final _listeners = <TRTCCloudListener>{};
   late final JSFunction _call;
   late final _devices = _WebDevices(this);
+  bool _hasRoute = false;
 
   static Future<TRTCCloud> sharedInstance() async {
     final cloud = TRTCCloud._();
@@ -62,6 +65,8 @@ class TRTCCloud {
           listener.onScreenCaptureStarted?.call();
         case 'screenStopped':
           listener.onScreenCaptureStopped?.call(code);
+        case 'screenFailed':
+          listener.onScreenCaptureStopped?.call(-1);
         case 'connectionLost':
           listener.onConnectionLost?.call();
         case 'connectionRecovery':
@@ -78,7 +83,22 @@ class TRTCCloud {
     'live': scene == TRTCAppScene.live || scene == TRTCAppScene.voiceChatRoom,
     'audience': params.role == TRTCRoleType.audience,
   });
-  void exitRoom() => _send('exit');
+  void exitRoom() {
+    if (_hasRoute) _speaker(null);
+    _send('exit');
+  }
+
+  void _speaker(bool? speaker) {
+    final shell = shellPushChannel();
+    if (shell == null) return;
+    _hasRoute = speaker != null;
+    unawaited(
+      shell
+          .invokeMethod<void>('shellSpeaker', speaker)
+          .catchError((Object _) {}),
+    );
+  }
+
   void registerListener(TRTCCloudListener listener) => _listeners.add(listener);
   void unRegisterListener(TRTCCloudListener listener) =>
       _listeners.remove(listener);
@@ -134,7 +154,10 @@ class _WebDevices implements TXDeviceManager {
   }
 
   @override
-  int setAudioRoute(TXAudioRoute route) => -1;
+  int setAudioRoute(TXAudioRoute route) {
+    cloud._speaker(route == TXAudioRoute.speakerPhone);
+    return 0;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

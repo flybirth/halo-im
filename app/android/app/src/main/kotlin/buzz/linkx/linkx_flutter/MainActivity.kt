@@ -4,6 +4,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.media.MediaMetadataRetriever
+import android.media.AudioManager
 import android.graphics.Bitmap
 import java.io.File
 import java.util.UUID
@@ -18,6 +19,8 @@ import android.view.WindowManager
 import android.content.pm.PackageManager
 
 class MainActivity : FlutterActivity() {
+    private val shellScreen by lazy { LinkxShellScreen(this) }
+    private var shellAudioMode: Int? = null
     private val mediaWorker = Executors.newSingleThreadExecutor()
     private var callAudio: LinkxCallAudio? = null
     private var pendingSavePath: String? = null
@@ -123,6 +126,29 @@ class MainActivity : FlutterActivity() {
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "linkx/media")
             .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "shellScreenStart" -> {
+                        try { result.success(shellScreen.start()) }
+                        catch (_: Exception) { result.error("screen_unavailable", "无法启动屏幕共享", null) }
+                        return@setMethodCallHandler
+                    }
+                    "shellScreenFrame" -> {
+                        val id = call.arguments as? Int
+                        if (id == null) result.error("screen_invalid", null, null)
+                        else result.success(shellScreen.frame(id))
+                        return@setMethodCallHandler
+                    }
+                    "shellScreenStop" -> {
+                        shellScreen.stop(call.arguments as? Int)
+                        result.success(null)
+                        return@setMethodCallHandler
+                    }
+                    "shellSpeaker" -> {
+                        setShellSpeaker(call.arguments as? Boolean)
+                        result.success(null)
+                        return@setMethodCallHandler
+                    }
+                }
                 if (call.method == "screenSession") {
                     if (call.argument<Boolean>("active") == true) {
                         LinkxScreenService.start(this) { ready ->
@@ -298,7 +324,32 @@ class MainActivity : FlutterActivity() {
             Uri.parse("package:$packageName")))
     }
 
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!shellScreen.activityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun setShellSpeaker(speaker: Boolean?) {
+        val audio = getSystemService(AudioManager::class.java) ?: return
+        if (speaker == null) {
+            val previous = shellAudioMode ?: return
+            shellAudioMode = null
+            if (Build.VERSION.SDK_INT >= 31) audio.clearCommunicationDevice()
+            audio.isSpeakerphoneOn = false
+            audio.mode = previous
+            return
+        }
+        if (shellAudioMode == null) shellAudioMode = audio.mode
+        audio.mode = AudioManager.MODE_IN_COMMUNICATION
+        LinkxCallService.speaker(this, speaker)
+    }
+
     override fun onDestroy() {
+        shellScreen.stop()
+        setShellSpeaker(null)
         callAudio?.dispose(); callAudio = null
         LinkxPush.channel = null
         mediaWorker.shutdown()
@@ -314,9 +365,7 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume(); LinkxPush.foreground = true
         // Transfer a background ringtone to the foreground owner, not two loops.
-        if (LinkxPush.prefs(this).getBoolean("enabled", false)) {
-            try { startService(Intent(this, LinkxPushService::class.java).putExtra("cancel_call", true)) } catch (_: Exception) { }
-        }
+        LinkxPush.start(this, cancelCall = true)
         callAudio?.foreground(true)
     }
     override fun onPause() { LinkxPush.foreground = false; callAudio?.foreground(false); super.onPause() }

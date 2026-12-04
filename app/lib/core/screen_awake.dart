@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../notifications/shell_push_channel.dart';
+
 /// Keeps the phone screen on while a live or a meeting is still open.
 ///
 /// A minimized window counts too. Leaving both lets the phone sleep on its
@@ -35,7 +37,10 @@ class ScreenAwake {
 
   static Future<void> _push(bool on) async {
     try {
-      await _channel.invokeMethod<void>('keepScreenOn', {'on': on});
+      await (kIsWeb ? shellPushChannel() : _channel)?.invokeMethod<void>(
+        'keepScreenOn',
+        {'on': on},
+      );
     } catch (_) {}
   }
 }

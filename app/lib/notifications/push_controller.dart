@@ -435,7 +435,9 @@ class PushController extends ChangeNotifier {
   }
 
   void _onLiveMessage(Message message) {
-    if (_stopped) return;
+    // The Android shell shows foreground messages in Flutter H5. Keep
+    // system message notifications on the native background delivery path.
+    if (_stopped || kIsWeb) return;
     final notice = incomingMessageNotice(
       android: android,
       foreground: _foreground,

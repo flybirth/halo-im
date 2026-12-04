@@ -1626,6 +1626,7 @@ class CallController
         if (!$user) return null;
         return [
             'user_id' => $user->user_id,
+            'project_id' => (int)$user->project_id,
             'nickname' => $user->nickname,
             'face_url' => $user->face_url,
         ];

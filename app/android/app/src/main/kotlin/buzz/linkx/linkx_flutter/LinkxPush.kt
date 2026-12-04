@@ -71,9 +71,10 @@ object LinkxPush {
             .putBoolean("enabled", true).commit()
         start(context, refresh = true)
     }
-    fun start(context: Context, refresh: Boolean = false) {
+    fun start(context: Context, refresh: Boolean = false, cancelCall: Boolean = false) {
         if (!prefs(context).getBoolean("enabled", false)) return
-        val intent = Intent(context, LinkxPushService::class.java).putExtra("refresh", refresh)
+        val intent = Intent(context, LinkxPushService::class.java)
+            .putExtra("refresh", refresh).putExtra("cancel_call", cancelCall)
         val previouslyRequested = serviceRequested
         serviceRequested = true
         try {
@@ -325,8 +326,9 @@ class LinkxPushService : Service() {
                             "event" -> {
                                 if (!ready) return@post
                                 val event = frame.optJSONObject("event") ?: return@post
-                                handleEvent(event)
-                                ws.send(JSONObject().put("type", "ack").put("event_id", event.optString("event_id")).toString())
+                                if (handleEvent(event)) {
+                                    ws.send(JSONObject().put("type", "ack").put("event_id", event.optString("event_id")).toString())
+                                }
                             }
                         }
                     } catch (_: Exception) { state("invalid_event") }
@@ -349,37 +351,37 @@ class LinkxPushService : Service() {
         handler.removeCallbacks(reconnect)
         handler.postDelayed(reconnect, minOf(60000L, 1000L shl minOf(attempt++, 6)))
     }
-    private fun handleEvent(event: JSONObject) {
-        if (event.optString("user_id") != prefs.getString("user_id", "")) return
+    // ACK only after posting a notification or intentionally consuming the event.
+    private fun handleEvent(event: JSONObject): Boolean {
+        if (event.optString("user_id") != prefs.getString("user_id", "")) return false
         val eventId = event.optString("event_id")
-        if (eventId.isEmpty()) return
+        if (eventId.isEmpty()) return false
         val type = event.optString("event_type", "message")
         val conversation = event.optString("conversation_id", eventId)
         if (type == "call_cancelled" || type == "call_update") {
             if (ringingRoom.isEmpty() || ringingRoom == conversation) cancelCall()
             LinkxPush.channel?.invokeMethod("call_event", event.toString())
-            return
+            return true
         }
         val isCall = type == "call_invite"
         val expires = event.optLong("expires_at", event.optLong("expiresAt", 0)).let { if (it in 1..9999999999L) it * 1000 else it }
-        if (isCall && expires > 0 && expires <= System.currentTimeMillis()) return
+        if (isCall && expires > 0 && expires <= System.currentTimeMillis()) return true
         if (LinkxPush.foreground) {
             if (isCall) LinkxPush.channel?.invokeMethod("call_event", event.toString())
-            // The open app posts message banners itself, and only when that
-            // chat is not on screen. Leave this event unprocessed so a replay
-            // can still notify after the app moves to the background.
-            return
+            // OpenIM delivers messages to the active UI. Consume the push
+            // so a later reconnect does not notify for the same message.
+            return true
         }
         val recent = (prefs.getString("processed", "") ?: "").split('\n').filter { it.isNotEmpty() }
-        if (recent.contains(eventId)) return
+        if (recent.contains(eventId)) return true
         // Covers Android 7-12's app switch as well as Android 13+'s runtime
         // permission. Never play our own ringtone for a blocked notification.
         if (!notifications.areNotificationsEnabled() ||
             (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)) {
-            state("notifications_denied"); return
+            state("notifications_denied"); return false
         }
         val channelId = if (isCall) "linkx_calls" else "linkx_messages"
-        if (Build.VERSION.SDK_INT >= 26 && notifications.getNotificationChannel(channelId)?.importance == NotificationManager.IMPORTANCE_NONE) return
+        if (Build.VERSION.SDK_INT >= 26 && notifications.getNotificationChannel(channelId)?.importance == NotificationManager.IMPORTANCE_NONE) return false
         val id = if (isCall) ("call:$conversation").hashCode() and 0x7fffffff else LinkxPush.messageNotificationId(conversation)
         val intent = Intent(this, MainActivity::class.java).setData(Uri.parse("linkx://$packageName/push/$id"))
             .putExtra("linkx_push_payload", event.toString()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -414,10 +416,12 @@ class LinkxPushService : Service() {
         } catch (_: SecurityException) {
             if (isCall) cancelCall()
             state("notifications_denied")
-            return
+            return false
         }
         if (isCall) startRingtone()
         prefs.edit().putString("processed", (recent + eventId).takeLast(200).joinToString("\n")).apply()
+        state("connected")
+        return true
     }
     private fun startRingtone() {
         // Keep background behaviour consistent with foreground calling. A

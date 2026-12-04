@@ -26,6 +26,7 @@ class AppController extends ChangeNotifier {
     required this.vault,
     required this.im,
     this.pushFactory,
+    this.presentCallUi = false,
     DeviceContactsBook? deviceContacts,
   }) : deviceContacts = deviceContacts ?? DeviceContactsBook() {
     api.onSessionExpired = () {
@@ -53,6 +54,7 @@ class AppController extends ChangeNotifier {
   final SessionVault vault;
   final OpenImService im;
   final PushController Function(AppController)? pushFactory;
+  final bool presentCallUi;
   final DeviceContactsBook deviceContacts;
   late final push = pushFactory?.call(this) ?? PushController(this);
   late final calls = CallController(
@@ -61,7 +63,7 @@ class AppController extends ChangeNotifier {
     media: HybridCallMedia(),
     requestPermissions: requestCallPermissions,
     isMediaBusy: () => meetingActive,
-    presentUi: false,
+    presentUi: presentCallUi,
   );
   late final nativeCalls = NativeCallCoordinator(
     calls: calls,

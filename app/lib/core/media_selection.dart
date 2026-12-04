@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'api_error.dart';
@@ -73,7 +74,7 @@ class InterruptedMediaSelection {
   InterruptedMediaSelection({
     bool? android,
     Future<LostDataResponse> Function()? retrieve,
-  }) : _android = android ?? Platform.isAndroid,
+  }) : _android = android ?? (!kIsWeb && Platform.isAndroid),
        _retrieve = retrieve ?? ImagePicker().retrieveLostData;
 
   static final instance = InterruptedMediaSelection();

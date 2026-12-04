@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_openim_sdk/flutter_openim_sdk.dart';
@@ -568,6 +569,16 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
           );
           if (file == null || !mounted) return;
           _checkMediaSession(owner, epoch);
+          if (kIsWeb) {
+            await chat.sendImage(
+              file.path,
+              onQueued: () {
+                releasePicking();
+                if (mounted) _showQueuedMessage();
+              },
+            );
+            return;
+          }
           setState(() => _mediaStatus = '正在读取图片…');
           await validatePickedMedia(file, label: '图片');
           _checkMediaSession(owner, epoch);
@@ -875,16 +886,22 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
           message.pictureElem?.snapshotPicture?.url ??
           message.pictureElem?.sourcePicture?.url ??
           '';
-      final url = widget.app.api.origins.mediaUrl(raw);
+      final pendingPreview = kIsWeb &&
+          message.sendID == widget.app.im.userId &&
+          message.status != 2 &&
+          raw.startsWith('blob:');
+      final url = pendingPreview ? raw : widget.app.api.origins.mediaUrl(raw);
       if (url.isNotEmpty) {
         return GestureDetector(
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute<void>(
               builder: (_) => ImageMessagePage(
-                url: widget.app.api.origins.mediaUrl(
-                  message.pictureElem?.sourcePicture?.url ?? raw,
-                ),
+                url: pendingPreview
+                    ? raw
+                    : widget.app.api.origins.mediaUrl(
+                        message.pictureElem?.sourcePicture?.url ?? raw,
+                      ),
                 userId: widget.app.im.userId,
               ),
             ),

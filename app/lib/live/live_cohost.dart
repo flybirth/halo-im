@@ -219,7 +219,7 @@ class LiveCohostSession extends ChangeNotifier {
     var publishing = false;
     var holding = false;
     try {
-      if (!await Permission.microphone.request().isGranted) {
+      if (!kIsWeb && !await Permission.microphone.request().isGranted) {
         throw const ApiError('请在系统设置中允许麦克风权限后重试');
       }
       if (_closed || mediaBusy()) throw const ApiError('请先结束通话或会议');

@@ -75,6 +75,7 @@ Future<void> main() async {
     vault: vault,
     im: OpenImService(origins, platform),
     pushFactory: _shellPushController,
+    presentCallUi: kIsWeb,
   );
   runApp(LinkxApp(app: app, checkUpdates: !kIsWeb));
   unawaited(app.initialize());

@@ -1,19 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'business_api.dart';
+import 'realtime_socket.dart';
+import 'realtime_socket_io.dart'
+    if (dart.library.js_interop) 'realtime_socket_web.dart';
+
+export 'realtime_socket.dart';
 
 /// The existing gateway authorizes live subscriptions through the existing
 /// /front/api/live/realtime/authorize endpoint. It is not a second client API.
-abstract interface class RealtimeSocket {
-  Stream<dynamic> get messages;
-  void send(String message);
-  Future<void> close();
-}
-
-typedef RealtimeSocketFactory = Future<RealtimeSocket> Function(Uri uri);
-
 class SystemRealtimeSubscription {
   SystemRealtimeSubscription._(
     this._client,
@@ -54,7 +50,7 @@ class SystemRealtimeClient {
       Duration(seconds: 15),
       Duration(seconds: 30),
     ],
-  }) : _socketFactory = socketFactory ?? _openSocket;
+  }) : _socketFactory = socketFactory ?? openRealtimeSocket;
 
   final BusinessApi api;
   final RealtimeSocketFactory _socketFactory;
@@ -470,61 +466,4 @@ class SystemRealtimeClient {
       await socket.close();
     } catch (_) {}
   }
-}
-
-class _IoRealtimeSocket implements RealtimeSocket {
-  _IoRealtimeSocket(this.socket);
-  final WebSocket socket;
-  @override
-  Stream<dynamic> get messages => socket;
-  @override
-  void send(String message) => socket.add(message);
-  @override
-  Future<void> close() async => socket.close();
-}
-
-Future<RealtimeSocket> _openSocket(Uri uri) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
-  var accepting = true;
-  try {
-    final pending =
-        WebSocket.connect(
-          // Uri.port for wss is 0 in this pinned Dart runtime. Its WebSocket
-          // upgrader copies that to HTTPS, so make the TLS port explicit.
-          uri.replace(port: 443).toString(),
-          customClient: _NoRedirectClient(client),
-          compression: CompressionOptions.compressionOff,
-          maxPayloadLength: 128 * 1024,
-        ).then((socket) {
-          if (!accepting) {
-            unawaited(
-              SystemRealtimeClient._closeSocket(_IoRealtimeSocket(socket)),
-            );
-            throw TimeoutException('实时连接超时');
-          }
-          return socket;
-        });
-    final socket = await pending.timeout(const Duration(seconds: 10));
-    return _IoRealtimeSocket(socket);
-  } finally {
-    accepting = false;
-    // An upgraded socket is detached from HttpClient and owned by our wrapper.
-    client.close(force: true);
-  }
-}
-
-/// WebSocket.connect uses only openUrl. Disable HTTP redirect following before
-/// the upgrade so a redirect can never move the later auth frame to another host.
-class _NoRedirectClient implements HttpClient {
-  _NoRedirectClient(this.inner);
-  final HttpClient inner;
-  @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) async {
-    final request = await inner.openUrl(method, url);
-    request.followRedirects = false;
-    return request;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

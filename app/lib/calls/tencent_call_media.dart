@@ -660,7 +660,9 @@ class TencentCallMedia implements CallMedia, ScreenShareMedia {
   @override
   Future<void> startScreenShare() async {
     if (!_ready) throw const ApiError('媒体连接尚未建立');
-    if (!_isAndroid && !_isIOS) throw const ApiError('此平台不支持原生屏幕共享');
+    if (!kIsWeb && !_isAndroid && !_isIOS) {
+      throw const ApiError('此平台不支持屏幕共享');
+    }
     if (_sharing || _preparingScreen) throw const ApiError('屏幕共享正在启动');
     final generation = ++_screenGeneration;
     _preparingScreen = true;

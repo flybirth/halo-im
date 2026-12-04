@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -160,7 +161,7 @@ class _CachedMediaViewState extends State<CachedMediaView> {
   Future<void> _load() async {
     final userId = widget.userId ?? '';
     final url = widget.url;
-    if (userId.isEmpty) {
+    if (kIsWeb || userId.isEmpty) {
       if (mounted) setState(() => _ready = true);
       return;
     }
@@ -203,6 +204,7 @@ class _CachedMediaViewState extends State<CachedMediaView> {
       fit: widget.fit,
       cacheWidth: widget.cacheWidth,
       gaplessPlayback: true,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       loadingBuilder: (_, image, progress) => progress == null
           ? image
           : const CircularProgressIndicator(color: Colors.white),

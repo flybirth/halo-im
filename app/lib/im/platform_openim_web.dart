@@ -30,9 +30,15 @@ class _BrowserChannel extends MethodChannel {
       throw PlatformException(code: 'web_im_unavailable', message: '消息服务暂不可用');
     }
     if (result['ok'] != true) {
+      final code = '${result['code'] ?? 'web_im_error'}';
       throw PlatformException(
-        code: '${result['code'] ?? 'web_im_error'}',
-        message: '消息服务操作未完成',
+        code: code,
+        message: switch (code) {
+          'web_im_image_invalid' => '无法读取图片，请重新选择 90 MB 以内的图片',
+          'web_im_image_upload_failed' => '图片上传失败，请检查网络后重试',
+          'web_im_image_missing' => '原图已失效，请重新选择图片',
+          _ => '消息服务操作未完成',
+        },
       );
     }
     return result['value'] as T?;

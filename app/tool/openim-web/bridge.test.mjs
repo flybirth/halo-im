@@ -5,7 +5,7 @@ import { createBridge } from './bridge.mjs'
 
 const success = data => ({ errCode: 0, data })
 
-function fixture() {
+function fixture(options = {}) {
   const sdk = new EventEmitter()
   const output = []
   const events = new Proxy({}, { get: (_, name) => name })
@@ -14,6 +14,7 @@ function fixture() {
     events,
     loggedOut: 1,
     emit: event => output.push(event),
+    ...options,
   })
   const call = async (method, args = {}) => JSON.parse(await request(method, JSON.stringify(args)))
   sdk.logout = async () => success(null)
@@ -102,4 +103,50 @@ test('logout cancels a pending login and filters out old socket callbacks', asyn
   sdk.emit('OnConnectSuccess', {})
   assert.deepEqual(output, [])
   assert.deepEqual(await call('getLoginStatus'), { ok: true, value: 1 })
+})
+
+test('image send uses an uploaded URL and retries without uploading again', async () => {
+  const preview = 'blob:https://im.example/fixture'
+  const file = { name: 'fixture.png' }
+  const picture = { url: preview, uuid: 'image', width: 16, height: 16 }
+  const released = []
+  const { sdk, call } = fixture({
+    preparePicture: async path => {
+      assert.equal(path, preview)
+      return { file, picture, preview }
+    },
+    releasePreview: path => released.push(path),
+  })
+  sdk.login = async () => {
+    sdk.emit('OnConnectSuccess', {})
+    return success(null)
+  }
+  await call('login', { userID: 'alice', token: 'test' })
+  sdk.createImageMessageByURL = async pictureElem =>
+    success({ clientMsgID: 'img1', contentType: 102, pictureElem })
+  let uploads = 0
+  sdk.uploadFile = async request => {
+    assert.equal(request.file, file)
+    uploads++
+    return success({ url: 'https://im.example/object/image.png' })
+  }
+  let sends = 0
+  sdk.sendMessageNotOss = async params => {
+    assert.equal(params.recvID, 'bob')
+    assert.equal(params.message.clientMsgID, 'img1')
+    assert.equal(params.message.pictureElem.sourcePath, '')
+    assert.equal(params.message.pictureElem.snapshotPicture.url, 'https://im.example/object/image.png')
+    if (++sends === 1) return { errCode: 10000 }
+    return success({ ...params.message, status: 2 })
+  }
+  const created = await call('createImageMessageFromFullPath', { imagePath: preview })
+  const message = JSON.parse(created.value)
+  assert.equal(message.pictureElem.sourcePicture.url, preview)
+  const args = { message, userID: 'bob' }
+  assert.equal((await call('sendMessage', args)).ok, false)
+  assert.deepEqual(released, [])
+  const ack = await call('sendMessage', args)
+  assert.equal(JSON.parse(ack.value).status, 2)
+  assert.equal(uploads, 1)
+  assert.deepEqual(released, [preview])
 })

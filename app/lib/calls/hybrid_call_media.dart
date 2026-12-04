@@ -15,8 +15,10 @@ import 'package:livekit_client/src/managers/broadcast_manager.dart'
 import '../core/api_error.dart';
 import '../core/business_api.dart';
 import '../core/media_audio_coordinator.dart';
+import '../notifications/shell_push_channel.dart';
 import 'call_controller.dart';
 import 'media_policy.dart';
+import 'shell_screen_share.dart';
 import 'tencent_call_media.dart';
 
 /// Uses only credentials returned by the unchanged business API. This is the
@@ -40,6 +42,7 @@ class HybridCallMedia extends ChangeNotifier
   MediaAudioLease? _audioLease;
   Future<MediaAudioLease>? _audioAcquisition;
   final TencentCallMedia tencent;
+  final _shellScreenShare = ShellScreenShare();
   final _events = StreamController<CallMediaEvent>.broadcast();
   late final StreamSubscription<CallMediaEvent> _tencentEvents;
   @override
@@ -321,7 +324,13 @@ class HybridCallMedia extends ChangeNotifier
       tencent.speaker(value);
       return;
     }
-    _command((_) => lk.AudioManager.instance.setSpeakerOutputPreferred(value));
+    _command((_) async {
+      if (kIsWeb) {
+        await shellPushChannel()?.invokeMethod<void>('shellSpeaker', value);
+      } else {
+        await lk.AudioManager.instance.setSpeakerOutputPreferred(value);
+      }
+    });
   }
 
   @override
@@ -379,6 +388,19 @@ class HybridCallMedia extends ChangeNotifier
     }
 
     try {
+      if (kIsWeb && shellPushChannel() != null) {
+        await _shellScreenShare.start(room!.localParticipant!, () {
+          if (generation != _screenGeneration || epoch != _epoch) return;
+          ++_screenGeneration;
+          _sharing = false;
+          unawaited(_shellScreenShare.stop().catchError((Object _) {}));
+          _events.add(const CallMediaEvent('screen-stopped'));
+        });
+        checkCurrent();
+        _sharing = true;
+        _sync();
+        return;
+      }
       if (!kIsWeb && Platform.isIOS) {
         await const MethodChannel('linkx/screen-share')
             .invokeMethod<void>('prepare', {'provider': 'livekit'});
@@ -410,7 +432,7 @@ class HybridCallMedia extends ChangeNotifier
         await const MethodChannel('linkx/media')
             .invokeMethod<void>('screenSession', {'active': true})
             .timeout(const Duration(seconds: 10));
-      } else {
+      } else if (!kIsWeb) {
         throw const ApiError('此平台不支持原生屏幕共享');
       }
       checkCurrent();
@@ -462,7 +484,9 @@ class HybridCallMedia extends ChangeNotifier
   }
 
   Future<void> _stopScreenPlatform() async {
-    if (!kIsWeb && Platform.isIOS) {
+    if (kIsWeb) {
+      await _shellScreenShare.stop();
+    } else if (Platform.isIOS) {
       try {
         await const MethodChannel('linkx/screen-share')
             .invokeMethod<void>('cancel');
@@ -524,6 +548,10 @@ class HybridCallMedia extends ChangeNotifier
                 await room.dispose();
               },
               _stopScreenPlatform,
+              if (kIsWeb)
+                () async {
+                  await shellPushChannel()?.invokeMethod<void>('shellSpeaker');
+                },
               if (!kIsWeb && Platform.isAndroid)
                 () =>
                     const MethodChannel('linkx/media')

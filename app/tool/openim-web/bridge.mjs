@@ -1,3 +1,5 @@
+import { prepareImage } from './image.mjs'
+
 const listeners = new Set([
   'setConversationListener', 'setAdvancedMsgListener', 'setFriendListener',
   'setGroupListener', 'setUserListener', 'setCustomBusinessListener',
@@ -23,7 +25,10 @@ function requireSuccess(response) {
   return response.data
 }
 
-export function createBridge({ makeSdk, events, loggedOut, emit, storage }) {
+export function createBridge({
+  makeSdk, events, loggedOut, emit, storage,
+  preparePicture = prepareImage, releasePreview = value => URL.revokeObjectURL(value),
+}) {
   let config
   let active
   let teardown = Promise.resolve()
@@ -42,6 +47,8 @@ export function createBridge({ makeSdk, events, loggedOut, emit, storage }) {
     active = undefined
     if (previous) {
       previous.cancelLogin({ errCode: 'session_closed' })
+      for (const image of previous.images.values()) releasePreview(image.preview)
+      previous.images.clear()
       teardown = teardown.then(async () => {
         // The SDK only closes a socket once its WebSocket handshake finishes.
         // Wait for the in-flight open so switching accounts also closes it.
@@ -110,7 +117,7 @@ export function createBridge({ makeSdk, events, loggedOut, emit, storage }) {
       connected = resolve
       cancelLogin = reject
     })
-    const session = { sdk, cancelLogin, userID }
+    const session = { sdk, cancelLogin, userID, images: new Map() }
     active = session
     listen(session)
     sdk.on(events.OnConnectSuccess, connected)
@@ -149,6 +156,82 @@ export function createBridge({ makeSdk, events, loggedOut, emit, storage }) {
       result.push(...page)
       if (page.length < count) return result
     }
+  }
+
+  function forgetImage(session, id) {
+    const image = session.images.get(id)
+    if (image) releasePreview(image.preview)
+    session.images.delete(id)
+  }
+
+  async function createImage(session, path) {
+    const image = await preparePicture(path)
+    try {
+      if (active !== session) throw { errCode: 'session_closed' }
+      const { picture, preview } = image
+      const message = requireSuccess(await session.sdk.createImageMessageByURL({
+        sourcePath: preview,
+        sourcePicture: { ...picture },
+        bigPicture: { ...picture },
+        snapshotPicture: { ...picture },
+      }))
+      if (active !== session) throw { errCode: 'session_closed' }
+      session.images.set(message.clientMsgID, image)
+      return message
+    } catch (error) {
+      releasePreview(image.preview)
+      throw error
+    }
+  }
+
+  async function sendMessage(session, args) {
+    const { sdk } = session
+    const message = {
+      ...args.message,
+      senderNickname: args.message.senderNickname ?? '',
+      senderFaceUrl: args.message.senderFaceUrl ?? '',
+    }
+    const payload = {
+      recvID: args.userID ?? '',
+      groupID: args.groupID ?? '',
+      isOnlineOnly: args.isOnlineOnly ?? false,
+      message,
+      offlinePushInfo: args.offlinePushInfo && {
+        title: args.offlinePushInfo.title ?? '',
+        desc: args.offlinePushInfo.desc ?? '',
+        ex: args.offlinePushInfo.ex ?? '',
+        iOSPushSound: args.offlinePushInfo.iOSPushSound ?? '',
+        iOSBadgeCount: args.offlinePushInfo.iOSBadgeCount ?? false,
+        signalInfo: '',
+      },
+    }
+    if (message.contentType !== 102) return requireSuccess(await sdk.sendMessage(payload))
+
+    const id = message.clientMsgID
+    const image = session.images.get(id)
+    const picture = message.pictureElem
+    if (image && !image.url) {
+      try {
+        const { url } = requireSuccess(await sdk.uploadFile({ file: image.file }))
+        if (!url) throw new Error('Missing upload URL')
+        image.url = url
+        image.file = undefined
+      } catch (_) {
+        throw { errCode: 'web_im_image_upload_failed' }
+      }
+    }
+    if (active !== session) throw { errCode: 'session_closed' }
+    const url = image?.url ?? picture?.sourcePicture?.url ?? ''
+    if (!/^https?:\/\//i.test(url)) throw { errCode: 'web_im_image_missing' }
+    message.pictureElem = {
+      ...picture, sourcePath: '',
+      sourcePicture: { ...picture.sourcePicture, url },
+      bigPicture: { ...picture.bigPicture, url: image ? url : (picture.bigPicture?.url || url) },
+      snapshotPicture: { ...picture.snapshotPicture, url: image ? url : (picture.snapshotPicture?.url || url) },
+    }
+    const sent = requireSuccess(await sdk.sendMessageNotOss(payload))
+    forgetImage(session, id)
+    return sent
   }
 
   async function invoke(method, { operationID, ...args }) {
@@ -190,6 +273,9 @@ export function createBridge({ makeSdk, events, loggedOut, emit, storage }) {
       case 'createForwardMessage':
         result = await call(method, args.message)
         break
+      case 'createImageMessageFromFullPath':
+        result = await createImage(session, args.imagePath)
+        break
       case 'getConversationListSplit':
         result = ((await call(method, args)) ?? []).map(item => withDraft(session, item))
         break
@@ -202,27 +288,11 @@ export function createBridge({ makeSdk, events, loggedOut, emit, storage }) {
         else storage?.removeItem(draftKey(session, args.conversationID))
         break
       case 'sendMessage':
-        result = await call(method, {
-          recvID: args.userID ?? '',
-          groupID: args.groupID ?? '',
-          isOnlineOnly: args.isOnlineOnly ?? false,
-          message: {
-            ...args.message,
-            senderNickname: args.message.senderNickname ?? '',
-            senderFaceUrl: args.message.senderFaceUrl ?? '',
-          },
-          offlinePushInfo: args.offlinePushInfo && {
-            title: args.offlinePushInfo.title ?? '',
-            desc: args.offlinePushInfo.desc ?? '',
-            ex: args.offlinePushInfo.ex ?? '',
-            iOSPushSound: args.offlinePushInfo.iOSPushSound ?? '',
-            iOSBadgeCount: args.offlinePushInfo.iOSBadgeCount ?? false,
-            signalInfo: '',
-          },
-        })
+        result = await sendMessage(session, args)
         break
       case 'deleteMessageFromLocalAndSvr':
         result = await call('deleteMessage', args)
+        forgetImage(session, args.clientMsgID)
         break
       case 'markConversationMessageAsRead':
       case 'deleteConversationAndDeleteAllMsg':

@@ -8,7 +8,19 @@ function load(name, context) {
 
 const sent = []
 const window = { HaloPush: { postMessage: raw => sent.push(JSON.parse(raw)) } }
-load('halo_shell.js', { window, setTimeout, clearTimeout })
+const track = { stop: () => { track.stopped = true } }
+const canvas = {
+  getContext: () => ({ drawImage() {} }),
+  captureStream: () => ({ getVideoTracks: () => [track], getTracks: () => [track] }),
+}
+class FixtureImage {
+  width = 480
+  height = 960
+  async decode() {}
+}
+load('halo_shell.js', {
+  window, setTimeout, clearTimeout, document: { createElement: () => canvas }, Image: FixtureImage,
+})
 const pending = window.haloPushInvoke(JSON.stringify({ method: 'status' }))
 window.haloPushConnect('test-nonce')
 await new Promise(resolve => setImmediate(resolve))
@@ -27,6 +39,8 @@ const client = {
   startLocalAudio: async () => calls.push(['audio']),
   startLocalVideo: async value => calls.push(['video', value]),
   startRemoteVideo: async value => calls.push(['remote', value]),
+  startScreenShare: async value => calls.push(['screen', value]),
+  stopScreenShare: async () => calls.push(['stop-screen']),
   exitRoom: async () => calls.push(['exit']),
   destroy: () => calls.push(['destroy']),
 }
@@ -50,9 +64,35 @@ assert.equal(calls[2][1].view, view)
 assert.equal(calls[3][1].streamType, 'main')
 handlers.get('REMOTE_VIDEO_AVAILABLE')({ userId: 'peer', streamType: 'main' })
 assert.deepEqual(events.map(event => event.name), ['entered', 'micReady', 'video'])
+
+const screenMethods = []
+window.HaloPush.postMessage = raw => {
+  const { nonce, id, method, args } = JSON.parse(raw)
+  screenMethods.push([method, args])
+  const replies = {
+    shellScreenStart: 17,
+    shellScreenFrame: { state: 'active', image: 'fixture' },
+    shellScreenStop: null,
+  }
+  queueMicrotask(() => window.haloPushReply(nonce, id, { ok: true, value: replies[method] }))
+}
+rtc('startScreen', '{"id":3}')
+await new Promise(resolve => setImmediate(resolve))
+assert.equal(calls.at(-1)[0], 'screen')
+assert.equal(calls.at(-1)[1].option.videoTrack, track)
+assert.equal(events.at(-1).name, 'screenStarted')
+rtc('stopScreen', '{}')
+await new Promise(resolve => setImmediate(resolve))
+assert.deepEqual(screenMethods.map(([method]) => method), [
+  'shellScreenStart', 'shellScreenFrame', 'shellScreenStop',
+])
+assert.equal(screenMethods.at(-1)[1], 17)
+assert.equal(track.stopped, true)
+assert.equal(events.at(-1).name, 'screenStopped')
+
 rtc('exit', '{}')
 await new Promise(resolve => setImmediate(resolve))
 assert.deepEqual(calls.slice(-2).map(([name]) => name), ['exit', 'destroy'])
 assert.equal(events.at(-1).name, 'exited')
 
-console.log('Android push bridge and Web TRTC command flow passed')
+console.log('Android push bridge, Web TRTC commands, and custom screen track passed')

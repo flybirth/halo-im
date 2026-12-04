@@ -15,7 +15,7 @@ function Copy-ShellFile([string]$RelativePath) {
     Copy-Item -LiteralPath (Join-Path $appRoot $RelativePath) -Destination $destination
 }
 
-$androidFiles = git -C $appRoot ls-files -- android
+$androidFiles = git -C $appRoot ls-files --cached --others --exclude-standard -- android
 if ($LASTEXITCODE -ne 0 -or -not $androidFiles) { throw 'Could not list the shared Android sources.' }
 $dartFiles = @(
     'lib/remote_shell.dart',
@@ -32,7 +32,7 @@ foreach ($relativePath in $androidFiles + $dartFiles + @('pubspec.lock')) {
 # Keep the shell on the same versions as the application without registering
 # the application's native IM, media, and other business plugins.
 $manifest = Get-Content -LiteralPath (Join-Path $appRoot 'pubspec.yaml')
-$shared = foreach ($dependency in 'dio', 'flutter_secure_storage', 'webview_flutter', 'permission_handler') {
+$shared = foreach ($dependency in 'dio', 'flutter_secure_storage', 'webview_flutter', 'webview_flutter_android', 'permission_handler', 'image_picker') {
     $line = $manifest | Where-Object { $_ -match "^  ${dependency}:" }
     if (-not $line) { throw "Missing shell dependency $dependency." }
     $line
@@ -87,6 +87,10 @@ try {
     $previewDir = Join-Path $appRoot 'build/preview'
     New-Item -ItemType Directory -Force $previewDir | Out-Null
     $tag = ($version -replace '^version:\s*', '') -replace '\+', '-'
+    $buildNumber = $BuildArguments | Where-Object { $_ -match '^--build-number=\d+$' } | Select-Object -Last 1
+    if ($buildNumber) {
+        $tag = ($tag -replace '-\d+$', '') + '-' + ($buildNumber -replace '^--build-number=', '')
+    }
     foreach ($artifact in $outputs) {
         $destination = Join-Path $previewDir "Halo-H5-Lite-$tag-$($artifact.Name)"
         Copy-Item -LiteralPath $artifact.FullName -Destination $destination -Force

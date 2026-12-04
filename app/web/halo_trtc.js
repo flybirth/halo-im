@@ -26,6 +26,8 @@
     let audio = false;
     let video = false;
     let screen = false;
+    let shellCapture;
+    let screenEpoch = 0;
     let reconnecting = false;
     let outputVolume = 100;
     const audioUsers = new Set();
@@ -65,6 +67,8 @@
     client.on(TRTC.EVENT.SCREEN_SHARE_STOPPED, () => {
       if (!screen) return;
       screen = false;
+      void shellCapture?.stop();
+      shellCapture = undefined;
       emit('screenStopped');
     });
     client.on(TRTC.EVENT.ERROR, error => emit('error', {code: Number(error?.code) || -1}));
@@ -132,24 +136,48 @@
         outputVolume = value;
         for (const userId of audioUsers) client.setRemoteAudioVolume(userId, value);
       },
-      async startScreen({id}) {
-        await client.startScreenShare({view: element(id)});
-        screen = true;
-        emit('screenStarted');
+      async startScreen({id}, epoch) {
+        if (epoch !== screenEpoch) return;
+        try {
+          const options = {view: element(id)};
+          if (window.HaloPush) {
+            shellCapture = window.haloCreateScreenCapture(() => {
+              if (epoch === screenEpoch && !leaving) dispatch('stopScreen', '{}');
+            });
+            const capture = await shellCapture.ready;
+            if (epoch !== screenEpoch) return;
+            options.option = {videoTrack: capture.getVideoTracks()[0]};
+          }
+          await client.startScreenShare(options);
+          screen = true;
+          if (epoch === screenEpoch) emit('screenStarted');
+        } catch (error) {
+          await shellCapture?.stop();
+          shellCapture = undefined;
+          if (epoch === screenEpoch) emit('screenFailed', {message: error?.message || '屏幕共享未能启动'});
+        }
       },
       async stopScreen() {
+        await shellCapture?.stop();
+        shellCapture = undefined;
         if (!screen) return;
         screen = false;
         await client.stopScreenShare();
         emit('screenStopped');
       },
     };
-    return (name, raw) => {
+    function dispatch(name, raw) {
       if (leaving || !Object.hasOwn(actions, name)) return;
       if (name === 'exit') leaving = true;
+      if (name === 'exit' || name === 'stopScreen') {
+        ++screenEpoch;
+        void shellCapture?.stop();
+      }
+      const epoch = screenEpoch;
       queue = queue.then(async () => {
-        if (!leaving || name === 'exit') await actions[name](JSON.parse(raw));
+        if (!leaving || name === 'exit') await actions[name](JSON.parse(raw), epoch);
       }).catch(error => emit('error', {code: Number(error?.code) || -1}));
-    };
+    }
+    return dispatch;
   };
 })();

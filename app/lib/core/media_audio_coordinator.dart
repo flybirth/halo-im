@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import 'api_error.dart';
+import '../notifications/shell_push_channel.dart';
 
 /// Serializes the process-wide audio session shared by live viewing and calls.
 ///
@@ -249,7 +250,13 @@ final lk.AudioSessionOptions _androidLivePlayback =
     );
 
 Future<void> _setLiveSpeakerLock(bool locked) async {
-  if (kIsWeb || (!Platform.isIOS && !Platform.isAndroid)) return;
+  if (kIsWeb) {
+    try {
+      await shellPushChannel()?.invokeMethod<void>('liveSpeaker', locked);
+    } catch (_) {}
+    return;
+  }
+  if (!Platform.isIOS && !Platform.isAndroid) return;
   try {
     await _liveSpeakerChannel.invokeMethod<void>('liveSpeaker', {
       'locked': locked,
@@ -264,7 +271,7 @@ class _LiveKitPlaybackAudio {
   lk.AudioSessionManagementMode? _callManagementMode;
 
   Future<void> start() async {
-    if (kIsWeb) return;
+    if (kIsWeb) return _setLiveSpeakerLock(true);
     final manager = lk.AudioManager.instance;
     if (manager.managementMode ==
         lk.AudioSessionManagementMode.externalCallSystem) {
@@ -303,7 +310,7 @@ class _LiveKitPlaybackAudio {
   }
 
   Future<void> stop() async {
-    if (kIsWeb) return;
+    if (kIsWeb) return _setLiveSpeakerLock(false);
     // Release the watch lock before deactivating. Do not select the receiver.
     // 连麦 and the next playback set their own route.
     await _setLiveSpeakerLock(false);
