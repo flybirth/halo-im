@@ -121,7 +121,7 @@ uni-tabbar .uni-tabbar {
 uni-tabbar .uni-tabbar__item {
   min-height: 50px !important;
   padding: 4px 8px 2px !important;
-  transition: opacity var(--linkx-fast) var(--linkx-ease) !important;
+  transition: opacity var(--linkx-fast) var(--linkx-ease), background-color var(--linkx-fast) var(--linkx-ease) !important;
 }
 
 uni-tabbar .uni-tabbar__item:active {
@@ -153,4 +153,76 @@ uni-tabbar + .uni-placeholder,
 uni-tabbar .uni-placeholder,
 .uni-placeholder[style*="height: 50px"] {
   height: calc(52px + env(safe-area-inset-bottom)) !important;
+}
+
+/* The shared press rule scales every control. Keep the finger response as color only. */
+#app :is(
+  button,
+  uni-button,
+  [role="button"],
+  .link,
+  .tab,
+  .tab-item,
+  .filter-item,
+  .direction-item,
+  .type-option,
+  .amount-item,
+  .action-item,
+  .grid-item,
+  .quick-item,
+  .ad-card,
+  .news-item,
+  .faq
+):active {
+  transform: none;
+  filter: none;
+  opacity: 1;
+}
+
+#app :is(
+  .conversation-item,
+  .friend-item,
+  .group-item,
+  .member-item,
+  .application-item,
+  .menu-item,
+  .setting-item,
+  .security-row,
+  .record-item,
+  .row,
+  .contact-item,
+  .list-item
+):active {
+  transform: none;
+  filter: none;
+  background-color: #F3F9FF;
+}
+
+#app :is(
+  .primary-btn,
+  .btn-primary,
+  .confirm-btn,
+  .submit-btn,
+  .save-btn,
+  .create-btn,
+  .submit,
+  .login-btn,
+  .send-btn,
+  .state-retry,
+  .composer-send
+):active {
+  background: #0078D4;
+  transform: none;
+  filter: none;
+  opacity: 1;
+}
+
+uni-tabbar .uni-tabbar__item[aria-selected="true"],
+uni-tabbar .uni-tabbar__item.uni-tabbar__item--active {
+  background: #E5F4FF !important;
+  border-radius: 14px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app .page-container { animation: none; }
 }

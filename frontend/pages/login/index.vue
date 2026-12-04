@@ -7,6 +7,8 @@
           <image class="brand-logo" src="/static/images/halo-mark.png" mode="aspectFit" alt="Halo" />
           <text class="brand-accessible">Halo</text>
         </view>
+        <text class="brand-name">Halo</text>
+        <text class="app-name">随时连接，沟通更自然</text>
       </view>
 
       <view class="form-section">
@@ -114,15 +116,16 @@ function goForgotPassword() {
 }
 .logo-section {
   position: relative;
-  padding: 0 12px 20px;
+  padding: 0 12px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.brand-row { position: relative; width: 72px; height: 72px; margin-bottom: 12rpx; }
+.brand-row { position: relative; width: 72px; height: 72px; }
 .brand-logo { width: 72px; height: 72px; border-radius: 18px; }
 .brand-accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.app-name { margin-top: 10rpx; color: #8A8A8A; font-size: 28rpx; line-height: 1.4; font-weight: 400; text-align: center; }
+.brand-name { margin-top: 14px; color: #1A1A1A; font-size: 28px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.app-name { margin-top: 8px; color: #8A8A8A; font-size: 14px; line-height: 1.4; font-weight: 400; text-align: center; }
 .form-section {
   position: relative;
   padding: 8px 8px 0;
@@ -132,44 +135,45 @@ function goForgotPassword() {
   box-shadow: none;
 }
 .form-heading { margin-bottom: 22px; }
-.form-title { display: block; color: #1A1A1A; font-size: 40rpx; font-weight: 600; line-height: 1.25; }
-.form-subtitle { display: block; margin-top: 6rpx; color: #8A8A8A; font-size: 26rpx; line-height: 1.45; }
+.form-title { display: block; color: #1A1A1A; font-size: 22px; font-weight: 600; line-height: 1.25; }
+.form-subtitle { display: block; margin-top: 6px; color: #8A8A8A; font-size: 14px; line-height: 1.45; }
 .input-item { margin-bottom: 14px; border: 0; background: transparent; box-shadow: none; }
 .label-row { min-height: 36rpx; display: flex; align-items: flex-start; justify-content: space-between; }
 .input-label { width:max-content; margin:0 0 8px; padding:0; display:flex; border:0; color:#1A1A1A; font-size:14px; font-weight:500; line-height:18px; }
-.forgot-link { min-height: 32px; margin: -8rpx -8rpx 0 0; padding: 8rpx; display: flex; align-items: flex-start; color: #0090FC; font-size: 24rpx; line-height: 1.2; }
-.input-control { position:relative; height:48px; border:0; border-radius:8px; background:#F3F8FC; box-sizing:border-box; transition:background-color .12s ease, box-shadow .12s ease; }
+.forgot-link { min-height: 32px; margin: -8rpx -8rpx 0 0; padding: 8rpx; display: flex; align-items: flex-start; color: #0090FC; font-size: 13px; line-height: 1.2; }
+.input-control { position:relative; height:48px; border:0; border-radius:10px; background:#F3F8FC; box-sizing:border-box; transition:background-color .12s ease, box-shadow .12s ease; }
 .input-control:focus-within { background:#fff; box-shadow:0 0 0 1.5px #0090FC; }
 .input-icon { position: absolute; z-index: 2; top: 50%; left: 14px; width: 18px; height: 18px; transform: translateY(-50%); opacity: .55; pointer-events: none; }
-.input-field { width:100%; height:48px; min-height:48px; padding:0 16px 0 44px; border:0!important; border-radius:8px!important; background:transparent!important; box-shadow:none!important; box-sizing:border-box; font-size:16px; }
-.primary-btn { height:48px; min-height:48px; margin-top:8px; border-radius:8px!important; background:#0090FC!important; font-size:16px; font-weight:600; line-height:48px; box-shadow:none; }
+.input-field { width:100%; height:48px; min-height:48px; padding:0 16px 0 44px; border:0!important; border-radius:10px!important; background:transparent!important; box-shadow:none!important; box-sizing:border-box; font-size:16px; }
+.primary-btn { height:48px; min-height:48px; margin-top:8px; border-radius:10px!important; background:#0090FC!important; font-size:16px; font-weight:600; line-height:48px; box-shadow:none; }
 .primary-btn:active { background:#0078D4!important; }
-.register-row { min-height: 44px; margin-top: 18rpx; display: flex; align-items: center; justify-content: center; }
-.register-copy { color: var(--im-muted); font-size: 22rpx; }
-.link { min-height: 44px; padding: 0 10rpx; display: flex; align-items: center; color: var(--im-primary); font-size: 22rpx; font-weight: 600; }
+.register-row { min-height: 44px; margin-top: 18px; display: flex; align-items: center; justify-content: center; }
+.register-copy { color: var(--im-muted); font-size: 14px; }
+.link { min-height: 44px; padding: 0 10px; display: flex; align-items: center; color: var(--im-primary); font-size: 14px; font-weight: 600; }
 @media (max-width: 600px) {
   .login-shell { width: auto; max-width: none; margin-right: 0; margin-left: 0; }
 }
 @media (max-width: 340px),(max-height: 650px) {
-  .login-shell { margin-top: 0; padding-top: 18rpx; padding-bottom: 20rpx; }
-  .logo-section { padding-bottom: 22rpx; }
-  .brand-row { width: 64px; height: 64px; margin-bottom: 8rpx; }
+  .login-shell { margin-top: 0; padding-top: 18px; padding-bottom: 20px; }
+  .logo-section { padding-bottom: 18px; }
+  .brand-row { width: 64px; height: 64px; }
   .brand-logo { width: 64px; height: 64px; }
-  .app-name { margin-top: 6rpx; font-size: 24rpx; }
+  .brand-name { margin-top: 10px; font-size: 24px; }
+  .app-name { margin-top: 6px; font-size: 13px; }
   .form-section { padding: 4px 0 0; }
-  .form-heading { margin-bottom: 14rpx; }
-  .form-title { font-size: 34rpx; }
-  .input-item { margin-bottom: 13rpx; }
+  .form-heading { margin-bottom: 14px; }
+  .form-title { font-size: 20px; }
+  .input-item { margin-bottom: 13px; }
   .input-control,.input-field { height: 46px; min-height: 46px; }
   .primary-btn { height: 46px; min-height: 46px; line-height: 46px; }
-  .register-row { margin-top: 6rpx; }
+  .register-row { margin-top: 6px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .login-page { display: block; padding: 12px; }
   .status-bar { display: none; }
   .login-shell { width: min(100%, 920px); min-height: calc(100vh - 24px); min-height: calc(100dvh - 24px); padding: 0; display: grid; grid-template-columns: minmax(250px,.8fr) minmax(390px,1.2fr); align-items: center; gap: 24px; }
   .logo-section { min-height: calc(100vh - 24px); min-height: calc(100dvh - 24px); padding: 20px; }
-  .brand-row { width: 72px; height: 72px; margin-bottom: 8px; }
+  .brand-row { width: 72px; height: 72px; }
   .app-name { margin-top: 6px; font-size: 14px; }
   .form-section { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: 0; padding: 14px 20px 6px; overflow: hidden; border-radius: 24px; }
   .form-heading { margin-bottom: 5px; }
