@@ -321,12 +321,12 @@
   "globalStyle": {
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "Halo",
-    "navigationBarBackgroundColor": "#0068FF",
+    "navigationBarBackgroundColor": "#0090FC",
     "backgroundColor": "#FFFFFF"
   },
   "tabBar": {
     "color": "#8A8A8A",
-    "selectedColor": "#0068FF",
+    "selectedColor": "#0090FC",
     "borderStyle": "black",
     "backgroundColor": "#FFFFFF",
     "height": "52px",

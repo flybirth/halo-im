@@ -9,7 +9,7 @@ List<String> get linkxHanFallback =>
     Platform.isAndroid ? const <String>[] : const <String>['Noto Sans SC'];
 
 class LinkxTheme {
-  static const blue = Color(0xFF0068FF);
+  static const blue = Color(0xFF0090FC);
   static const ink = Color(0xFF142033);
   static const muted = Color(0xFF7A8699);
   static const canvas = Color(0xFFF5F7FB);
@@ -26,10 +26,10 @@ class LinkxTheme {
     colorScheme: ColorScheme.fromSeed(
       seedColor: blue,
       primary: blue,
-      primaryContainer: const Color(0xFFE6EEFF),
+      primaryContainer: const Color(0xFFE5F4FF),
       secondary: blue,
       onSecondary: Colors.white,
-      secondaryContainer: const Color(0xFFEAF0FF),
+      secondaryContainer: const Color(0xFFEAF6FF),
       onSecondaryContainer: blue,
       surface: Colors.white,
       onSurface: ink,
@@ -204,7 +204,7 @@ class LinkxTheme {
       trackColor: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         if (states.contains(WidgetState.disabled)) {
-          return selected ? const Color(0xFFB8CDFD) : const Color(0xFFE7EBF1);
+          return selected ? const Color(0xFFB7DCFF) : const Color(0xFFE7EBF1);
         }
         return selected ? blue : const Color(0xFFCBD3DF);
       }),

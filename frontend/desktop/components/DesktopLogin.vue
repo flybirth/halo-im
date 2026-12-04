@@ -1,7 +1,7 @@
 <template>
   <main class="pc-login">
     <section class="pc-login-brand">
-      <img class="brand" src="/static/images/linkx-logo.png" alt="Halo" />
+      <img class="brand" src="/static/images/halo-mark.png" alt="Halo" />
       <div><h1>随时连接，<br />沟通更自然</h1><p>消息、会议与直播，<br />都在 Halo 里完成。</p></div>
     </section>
     <section class="pc-login-form">
@@ -105,8 +105,8 @@ async function submit() {
 
 <style scoped>
 .pc-login { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(420px, 1fr); min-height: 100vh; min-height: 100dvh; }
-.pc-login-brand { background: #f1f5fc; padding: 52px clamp(32px, 6vw, 100px); display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 54px; border-right: 1px solid var(--pc-line); }
-.brand { width: 164px; height: auto; object-fit: contain; }
+.pc-login-brand { background: #eef7ff; padding: 52px clamp(32px, 6vw, 100px); display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 54px; border-right: 1px solid var(--pc-line); }
+.brand { width: 72px; height: 72px; object-fit: contain; border-radius: 18px; }
 .pc-login-brand h1 { font-size: clamp(36px, 4vw, 60px); line-height: 1.35; letter-spacing: -1px; }
 .pc-login-brand p { color: var(--pc-muted); font-size: 17px; margin-top: 24px; line-height: 1.9; }
 

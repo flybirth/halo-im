@@ -1,10 +1,10 @@
 :root,
 uni-page-body {
-  --linkx-blue: #0068FF;
-  --linkx-blue-deep: #0047B3;
-  --linkx-blue-bright: #3385FF;
-  --linkx-blue-soft: #E8F1FF;
-  --linkx-cyan: #4DA3FF;
+  --linkx-blue: #0090FC;
+  --linkx-blue-deep: #0074D0;
+  --linkx-blue-bright: #3AABFF;
+  --linkx-blue-soft: #E5F4FF;
+  --linkx-cyan: #5CB6FF;
   --linkx-ink: #1A1A1A;
   --linkx-ink-soft: #4A4A4A;
   --linkx-muted: #8A8A8A;
@@ -19,7 +19,7 @@ uni-page-body {
   --linkx-warning: #c6872b;
   --linkx-warning-soft: #fff7e8;
   --linkx-chat-bg: #E8ECF1;
-  --linkx-bubble-out: #DBEBFF;
+  --linkx-bubble-out: #D7F0FF;
   --linkx-badge: #F5325B;
   --linkx-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', Roboto, 'Helvetica Neue', sans-serif;
   --linkx-font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', Roboto, sans-serif;
@@ -59,7 +59,7 @@ uni-page-body {
   --im-radius-lg: 36rpx;
   --im-shadow-soft: 0 8rpx 24rpx rgba(0, 0, 0, .04);
   --im-shadow-card: 0 12rpx 36rpx rgba(0, 0, 0, .06);
-  --im-shadow-focus: 0 0 0 6rpx rgba(0, 104, 255, .12);
+  --im-shadow-focus: 0 0 0 6rpx rgba(0, 144, 252, .16);
 
   /* Compatibility aliases for pages that still use the old token names. */
   --wm-black: var(--linkx-ink);
@@ -159,7 +159,7 @@ uni-image { display: block; }
 #app .nav-bar--primary {
   border-bottom: 0;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-shadow: none;
 }
 
@@ -212,7 +212,7 @@ uni-image { display: block; }
 #app .input-field:focus,
 #app .form-input:focus,
 #app .chat-input:focus {
-  border-color: rgba(0, 104, 255, .58);
+  border-color: rgba(0, 144, 252, .58);
   background: #fff;
   box-shadow: var(--im-shadow-focus);
   outline: 0;
@@ -226,7 +226,7 @@ uni-image { display: block; }
 /* MobileMainScreen uses a filled, borderless search affordance on the inbox. */
 #app .conversation-page .search-bar {
   border-color: transparent;
-  background: rgba(241, 245, 249, .9);
+  background: #F3F8FC;
   box-shadow: none;
 }
 
@@ -251,7 +251,7 @@ uni-image { display: block; }
   border-radius: 22rpx;
   clip-path: none;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-shadow: none;
   font-weight: 500;
   transition: transform .14s ease, filter .14s ease;
@@ -331,13 +331,13 @@ uni-image { display: block; }
 #app .member-item:active,
 #app .setting-item:active,
 #app .menu-item:active,
-#app .list-item:active { background: #F5F6F8; }
+#app .list-item:active { background: #F3F9FF; }
 
 #app .menu-icon,
 #app .action-icon,
 #app .feature-icon,
 #app .icon-box {
-  border-color: rgba(0, 104, 255, .09);
+  border-color: rgba(0, 144, 252, .10);
   clip-path: none;
   color: var(--linkx-blue);
   background: var(--linkx-blue-soft);
@@ -406,7 +406,7 @@ uni-image { display: block; }
 
 #app .call-page {
   color: #fff;
-  background: radial-gradient(circle at 20% 10%, rgba(44, 101, 255, .32), transparent 34%), #07142e;
+  background: radial-gradient(circle at 20% 10%, rgba(0, 144, 252, .32), transparent 34%), #07142e;
 }
 
 uni-tabbar .uni-tabbar {
@@ -536,7 +536,7 @@ uni-actionsheet .uni-actionsheet__action {
 ):not([aria-disabled="true"]):active {
   transform: translateY(1px) scale(.992);
   filter: brightness(.975);
-  background-color: #F5F6F8;
+  background-color: #F3F9FF;
 }
 
 #app :is(button, uni-button, [role="button"])[disabled],

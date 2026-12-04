@@ -4,7 +4,7 @@
     <view class="login-shell">
       <view class="logo-section">
         <view class="brand-row" aria-label="Halo">
-          <image class="brand-logo" src="/static/images/linkx-logo.png" mode="widthFix" alt="Halo" />
+          <image class="brand-logo" src="/static/images/halo-mark.png" mode="aspectFit" alt="Halo" />
           <text class="brand-accessible">Halo</text>
         </view>
         <text class="app-name">随时连接，沟通更自然</text>
@@ -120,8 +120,8 @@ function goForgotPassword() {
   flex-direction: column;
   align-items: center;
 }
-.brand-row { position: relative; width: 280rpx; margin-bottom: 12rpx; }
-.brand-logo { width: 100%; height: auto; }
+.brand-row { position: relative; width: 72px; height: 72px; margin-bottom: 12rpx; }
+.brand-logo { width: 72px; height: 72px; border-radius: 18px; }
 .brand-accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .app-name { margin-top: 10rpx; color: #8A8A8A; font-size: 28rpx; line-height: 1.4; font-weight: 400; text-align: center; }
 .form-section {
@@ -138,13 +138,13 @@ function goForgotPassword() {
 .input-item { margin-bottom: 14px; border: 0; background: transparent; box-shadow: none; }
 .label-row { min-height: 36rpx; display: flex; align-items: flex-start; justify-content: space-between; }
 .input-label { width:max-content; margin:0 0 8px; padding:0; display:flex; border:0; color:#1A1A1A; font-size:14px; font-weight:500; line-height:18px; }
-.forgot-link { min-height: 32px; margin: -8rpx -8rpx 0 0; padding: 8rpx; display: flex; align-items: flex-start; color: #0068FF; font-size: 24rpx; line-height: 1.2; }
-.input-control { position:relative; height:48px; border:0; border-radius:8px; background:#F5F6F8; box-sizing:border-box; transition:background-color .12s ease, box-shadow .12s ease; }
-.input-control:focus-within { background:#fff; box-shadow:0 0 0 1.5px #0068FF; }
+.forgot-link { min-height: 32px; margin: -8rpx -8rpx 0 0; padding: 8rpx; display: flex; align-items: flex-start; color: #0090FC; font-size: 24rpx; line-height: 1.2; }
+.input-control { position:relative; height:48px; border:0; border-radius:8px; background:#F3F8FC; box-sizing:border-box; transition:background-color .12s ease, box-shadow .12s ease; }
+.input-control:focus-within { background:#fff; box-shadow:0 0 0 1.5px #0090FC; }
 .input-icon { position: absolute; z-index: 2; top: 50%; left: 14px; width: 18px; height: 18px; transform: translateY(-50%); opacity: .55; pointer-events: none; }
 .input-field { width:100%; height:48px; min-height:48px; padding:0 16px 0 44px; border:0!important; border-radius:8px!important; background:transparent!important; box-shadow:none!important; box-sizing:border-box; font-size:16px; }
-.primary-btn { height:48px; min-height:48px; margin-top:8px; border-radius:8px!important; background:#0068FF!important; font-size:16px; font-weight:600; line-height:48px; box-shadow:none; }
-.primary-btn:active { background:#0052CC!important; }
+.primary-btn { height:48px; min-height:48px; margin-top:8px; border-radius:8px!important; background:#0090FC!important; font-size:16px; font-weight:600; line-height:48px; box-shadow:none; }
+.primary-btn:active { background:#0078D4!important; }
 .register-row { min-height: 44px; margin-top: 18rpx; display: flex; align-items: center; justify-content: center; }
 .register-copy { color: var(--im-muted); font-size: 22rpx; }
 .link { min-height: 44px; padding: 0 10rpx; display: flex; align-items: center; color: var(--im-primary); font-size: 22rpx; font-weight: 600; }
@@ -154,7 +154,8 @@ function goForgotPassword() {
 @media (max-width: 340px),(max-height: 650px) {
   .login-shell { margin-top: 0; padding-top: 18rpx; padding-bottom: 20rpx; }
   .logo-section { padding-bottom: 22rpx; }
-  .brand-row { width: 246rpx; margin-bottom: 8rpx; }
+  .brand-row { width: 64px; height: 64px; margin-bottom: 8rpx; }
+  .brand-logo { width: 64px; height: 64px; }
   .app-name { margin-top: 6rpx; font-size: 24rpx; }
   .form-section { padding: 4px 0 0; }
   .form-heading { margin-bottom: 14rpx; }
@@ -169,7 +170,7 @@ function goForgotPassword() {
   .status-bar { display: none; }
   .login-shell { width: min(100%, 920px); min-height: calc(100vh - 24px); min-height: calc(100dvh - 24px); padding: 0; display: grid; grid-template-columns: minmax(250px,.8fr) minmax(390px,1.2fr); align-items: center; gap: 24px; }
   .logo-section { min-height: calc(100vh - 24px); min-height: calc(100dvh - 24px); padding: 20px; }
-  .brand-row { width: min(250px,72%); margin-bottom: 8px; }
+  .brand-row { width: 72px; height: 72px; margin-bottom: 8px; }
   .app-name { margin-top: 6px; font-size: 14px; }
   .form-section { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: 0; padding: 14px 20px 6px; overflow: hidden; border-radius: 24px; }
   .form-heading { margin-bottom: 5px; }
