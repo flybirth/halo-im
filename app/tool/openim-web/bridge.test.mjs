@@ -105,6 +105,36 @@ test('logout cancels a pending login and filters out old socket callbacks', asyn
   assert.deepEqual(await call('getLoginStatus'), { ok: true, value: 1 })
 })
 
+test('chat settings load the requested conversation and update only selected flags', async () => {
+  const { sdk, call } = fixture()
+  sdk.login = async () => {
+    sdk.emit('OnConnectSuccess', {})
+    return success(null)
+  }
+  await call('login', { userID: 'alice', token: 'test' })
+  const chat = { conversationID: 'si_alice_bob', isPinned: true, recvMsgOpt: 2 }
+  const other = { conversationID: 'sg_team' }
+  const offsets = []
+  sdk.getConversationListSplit = async ({ offset, count }) => {
+    offsets.push(offset)
+    return success(offset === 0
+      ? [other, ...Array.from({ length: count - 1 }, (_, i) => ({ conversationID: `other-${i}` }))]
+      : [chat])
+  }
+  const loaded = await call('getMultipleConversation', {
+    conversationIDList: [chat.conversationID, other.conversationID],
+  })
+  assert.deepEqual(offsets, [0, 100])
+  assert.deepEqual(JSON.parse(loaded.value), [chat, other])
+  sdk.setConversation = async args => {
+    assert.deepEqual(args, { conversationID: chat.conversationID, isPinned: false })
+    return success(null)
+  }
+  assert.equal((await call('setConversation', {
+    conversationID: chat.conversationID, req: { isPinned: false, recvMsgOpt: null },
+  })).ok, true)
+})
+
 test('image send uses an uploaded URL and retries without uploading again', async () => {
   const preview = 'blob:https://im.example/fixture'
   const file = { name: 'fixture.png' }

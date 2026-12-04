@@ -14,12 +14,14 @@ class DataPage<T> extends StatefulWidget {
     required this.title,
     required this.load,
     required this.content,
+    this.initialData,
     this.changes,
     this.actions = const [],
     this.showRefresh = true,
   });
   final String title;
   final Future<T> Function() load;
+  final T? initialData;
   final Widget Function(BuildContext context, T data, DataPageState<T> state)
   content;
   final Stream<void>? changes;
@@ -40,6 +42,8 @@ class DataPageState<T> extends State<DataPage<T>> {
   @override
   void initState() {
     super.initState();
+    data = widget.initialData;
+    loading = data == null;
     _subscription = widget.changes?.listen((_) => reload());
     reload();
   }

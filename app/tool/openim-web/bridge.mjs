@@ -279,9 +279,32 @@ export function createBridge({
       case 'getConversationListSplit':
         result = ((await call(method, args)) ?? []).map(item => withDraft(session, item))
         break
+      case 'getMultipleConversation': {
+        const ids = new Set(args.conversationIDList)
+        const found = new Map()
+        const count = 100
+        for (let offset = 0; ids.size; offset += count) {
+          if (active !== session) throw { errCode: 'session_closed' }
+          const page = (await call('getConversationListSplit', { offset, count })) ?? []
+          for (const item of page) {
+            if (ids.delete(item.conversationID)) {
+              found.set(item.conversationID, withDraft(session, item))
+            }
+          }
+          if (page.length < count) break
+        }
+        result = args.conversationIDList.flatMap(id => found.has(id) ? [found.get(id)] : [])
+        break
+      }
       case 'getOneConversation':
         result = await call(method, args)
         if (result) result = withDraft(session, result)
+        break
+      case 'setConversation':
+        result = await call(method, {
+          ...Object.fromEntries(Object.entries(args.req).filter(([, value]) => value != null)),
+          conversationID: args.conversationID,
+        })
         break
       case 'setConversationDraft':
         if (args.draftText) storage?.setItem(draftKey(session, args.conversationID), args.draftText)

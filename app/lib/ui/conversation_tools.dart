@@ -22,13 +22,14 @@ class ConversationSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DataPage<ConversationInfo>(
     title: '聊天设置',
+    initialData: conversation,
     load: () async {
       final results = await app.im.sdk.conversationManager
           .getMultipleConversation(
             conversationIDList: [conversation.conversationID],
           );
       final current = results.isEmpty ? conversation : results.first;
-      final groupId = current.groupID ?? '';
+      final groupId = current.groupID ?? conversation.groupID ?? '';
       if (groupId.isNotEmpty) {
         try {
           await app.im.checkGroupAccess(groupId);
@@ -37,7 +38,8 @@ class ConversationSettingsPage extends StatelessWidget {
       return current;
     },
     content: (context, current, state) {
-      final groupId = current.groupID ?? '';
+      final groupId = current.groupID ?? conversation.groupID ?? '';
+      final userId = current.userID ?? conversation.userID ?? '';
       final group = groupId.isNotEmpty;
       final access = group ? app.im.groupAccess(groupId) : null;
       final departed =
@@ -52,12 +54,14 @@ class ConversationSettingsPage extends StatelessWidget {
               name: current.showName ?? '',
               url: app.api.origins.mediaUrl(current.faceURL ?? ''),
             ),
-            onTap: () => openPage(
-              context,
-              group
-                  ? GroupDetailPage(app: app, groupId: current.groupID!)
-                  : UserDetailPage(app: app, userId: current.userID!),
-            ),
+            onTap: !group && userId.isEmpty
+                ? null
+                : () => openPage(
+                    context,
+                    group
+                        ? GroupDetailPage(app: app, groupId: groupId)
+                        : UserDetailPage(app: app, userId: userId),
+                  ),
           ),
           SwitchListTile(
             title: const Text('置顶聊天'),
