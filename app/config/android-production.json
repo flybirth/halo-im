@@ -1,0 +1,5 @@
+{
+  "LINKX_ENVIRONMENT": "production",
+  "LINKX_ANDROID_PRODUCTION_RELEASE": "true",
+  "LINKX_REMOTE_CONFIG_URL": "https://haloim-cfg-1467009550.cos.ap-singapore.myqcloud.com/ga.json"
+}

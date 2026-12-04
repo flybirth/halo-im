@@ -1,0 +1,60 @@
+PODS:
+  - Flutter (1.0.0)
+  - flutter_openim_sdk (0.0.1):
+    - Flutter
+    - OpenIMSDKCore (= 3.8.3-hotfix.15)
+  - OpenIMSDKCore (3.8.3-hotfix.15)
+  - super_player (13.5.0):
+    - Flutter
+    - super_player/bare (= 13.5.0)
+  - super_player/bare (13.5.0):
+    - Flutter
+  - super_player/professional (13.5.0):
+    - Flutter
+    - TXLiteAVSDK_Professional
+  - tencent_rtc_sdk (0.0.1):
+    - Flutter
+    - super_player/professional
+    - TXCustomBeautyProcesserPlugin (= 1.0.2)
+    - TXLiteAVSDK_Professional (= 13.5.21355)
+  - TXCustomBeautyProcesserPlugin (1.0.2)
+  - TXLiteAVSDK_Professional (13.5.21355):
+    - TXLiteAVSDK_Professional/Professional (= 13.5.21355)
+  - TXLiteAVSDK_Professional/Professional (13.5.21355)
+  - TXLiteAVSDK_Professional/ReplayKitExt (13.5.21355)
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - flutter_openim_sdk (from `.symlinks/plugins/flutter_openim_sdk/ios`)
+  - super_player (from `.symlinks/plugins/super_player/ios`)
+  - tencent_rtc_sdk (from `.symlinks/plugins/tencent_rtc_sdk/ios`)
+  - TXLiteAVSDK_Professional/ReplayKitExt (= 13.5.21355)
+
+SPEC REPOS:
+  trunk:
+    - OpenIMSDKCore
+    - TXCustomBeautyProcesserPlugin
+    - TXLiteAVSDK_Professional
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  flutter_openim_sdk:
+    :path: ".symlinks/plugins/flutter_openim_sdk/ios"
+  super_player:
+    :path: ".symlinks/plugins/super_player/ios"
+  tencent_rtc_sdk:
+    :path: ".symlinks/plugins/tencent_rtc_sdk/ios"
+
+SPEC CHECKSUMS:
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  flutter_openim_sdk: e9e801e94bee63fd79ef1806cd9fe84d5cf7fced
+  OpenIMSDKCore: dfd50302d7a89eee148a4873f60bc26569e98008
+  super_player: 5b67e62fcd645dbdf56e60cfcede2fe5c88730fb
+  tencent_rtc_sdk: dd631342a2cb50eb897ab6bff1bae351d863e040
+  TXCustomBeautyProcesserPlugin: 099393b941cb40eda12b3a80bf6c0319957b1cfd
+  TXLiteAVSDK_Professional: 914aa2e59545c8cdff80ab70c1bc8191c683ecfc
+
+PODFILE CHECKSUM: abc34f1f72d539252a0dd6025663016dd2a778fe
+
+COCOAPODS: 1.16.2

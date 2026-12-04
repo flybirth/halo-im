@@ -1,0 +1,14 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const source = await readFile(path.join(root, '../config/discover.js'), 'utf8');
+const { discoverArticles } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+if (!Array.isArray(discoverArticles) || discoverArticles.some(article => !article.id || !Array.isArray(article.paragraphs))) throw new Error('Invalid legacy articles');
+await mkdir(path.join(root, 'assets/content'), { recursive: true });
+await writeFile(path.join(root, 'assets/content/discover.json'), JSON.stringify(discoverArticles, null, 2) + '\n');
+console.log(`Copied ${discoverArticles.length} legacy articles without modifying source content.`);
+const stickerSource = await readFile(path.join(root, '../config/stickers.js'), 'utf8');
+const { stickerList, createStickerPayload } = await import(`data:text/javascript;base64,${Buffer.from(stickerSource).toString('base64')}`);
+await writeFile(path.join(root, 'assets/content/stickers.json'), JSON.stringify(stickerList.map(createStickerPayload), null, 2) + '\n');
+console.log(`Copied ${stickerList.length} legacy sticker payloads.`);

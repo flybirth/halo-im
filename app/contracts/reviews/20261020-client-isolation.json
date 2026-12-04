@@ -1,0 +1,29 @@
+{
+  "reviewDate": "2026-10-20",
+  "scope": "Local source compatibility review; not production or device acceptance.",
+  "pageChanges": { "added": [], "removed": [], "existingDesktopEntry": "pages/desktop/index" },
+  "httpChanges": { "added": [], "removed": [], "unchangedOperations": 104 },
+  "sdkChanges": {
+    "added": ["getConversationHistoryClearBoundary", "getConversationHistoryClearedIDs"],
+    "removed": [],
+    "purpose": "H5-only in-memory, account/session/origin-scoped clear-history getters; native branches return 0/[] and native Flutter clear uses the existing SDK operation. No new Flutter feature or backend endpoint."
+  },
+  "reviewedSources": [
+    { "file": "api/openim.js", "before": "96263c3f679e3e19bfe12d862b0b6a06d436ffa80c507683a022ef6aee5b5649", "after": "bca9a263ee9464e3dcd05c8036ffe41f1c852d65f3a89479b2d5c66aa998b556", "reason": "Existing group membership/read-status RPCs retained; read-status completion is now owner/session/token/origin scoped." },
+    { "file": "api/request.js", "before": "960c2d7f1514fc82d8b14ec4d34d645f0b5dbcac1b780ed46fb8fe6e67b24c03", "after": "0bd0388ade94567987ad3bdafcb473c8299a31e9bb5798002feceb17e1f8dc19", "reason": "Existing HTTP request methods and business paths retained; stale-account requests and refresh completions rejected." },
+    { "file": "services/auth-session.js", "before": "7599e42d7a31f482432995649c108221edf6a135a3debe2dbf7b99aae11995c4", "after": "a2f7714e09f90832d6bf4fdf09a96409ff077514215887c77579371e1ed0a602", "reason": "Existing refresh route/payload retained; single-flight now scoped by account/session/refresh token and stale responses cannot replace credentials." },
+    { "file": "composables/useIMSDK.js", "before": "684daa2dfe91141fcb8aa1862bdb00f1f862264be99c6aff90e169b03183ee95", "after": "e2138a4ed34d86ede9a897d0f2f524f1eed65b28856371c1286beeab60b4676b", "reason": "H5 history-clear compatibility and scoped read-only getters; native clear unchanged; quit uses installed SDK scalar ID/native-normalized argument; bounded credential-free login diagnostics." },
+    { "file": "pages/conversation/groupSettings/index.vue", "before": "8eff467275714874ac27874035adafa40429d654b2eda3f11999a83307c77cb7", "after": "98a245f231387770b00b79bb79bed5f4988e4065a4a6880ddeb81c761dcb0c44", "reason": "Clear completion applies authoritative per-conversation cutoff; group mutations retain existing payloads and update readonly local membership." }
+  ],
+  "offlineRegressionCommands": [
+    "node scripts/test-auth-session-refresh.mjs",
+    "node scripts/test-business-http-401.mjs",
+    "node scripts/test-shared-store-isolation.mjs",
+    "node scripts/test-group-readonly.mjs",
+    "node scripts/test-group-quit-sdk-contract.mjs",
+    "node scripts/test-conversation-history-clear.mjs",
+    "node --test tool/legacy-client-scopes.test.mjs",
+    "node tool/legacy-contract.mjs --check"
+  ],
+  "limits": "Source hashes continue to gate every inventoried file. Static route presence does not prove payload/feature parity, old/new client interoperability, or real-server delivery. Existing Flutter bugs are tracked separately."
+}

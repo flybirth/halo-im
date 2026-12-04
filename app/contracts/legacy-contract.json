@@ -1,0 +1,776 @@
+{
+  "description": "Compatibility inventory, NOT implementation or acceptance status.",
+  "pages": [
+    {
+      "path": "pages/login/index",
+      "title": "登录"
+    },
+    {
+      "path": "pages/login/register",
+      "title": "注册"
+    },
+    {
+      "path": "pages/login/forgotPassword",
+      "title": "找回密码"
+    },
+    {
+      "path": "pages/conversation/list/index",
+      "title": "消息"
+    },
+    {
+      "path": "pages/conversation/chat/index",
+      "title": "聊天"
+    },
+    {
+      "path": "pages/conversation/imagePreview/index",
+      "title": "图片"
+    },
+    {
+      "path": "pages/conversation/videoPreview/index",
+      "title": "视频"
+    },
+    {
+      "path": "pages/call/index",
+      "title": "通话"
+    },
+    {
+      "path": "pages/call/records",
+      "title": "通话记录"
+    },
+    {
+      "path": "pages/conversation/singleSettings/index",
+      "title": "聊天设置"
+    },
+    {
+      "path": "pages/conversation/groupSettings/index",
+      "title": "群设置"
+    },
+    {
+      "path": "pages/meeting/entry",
+      "title": "会议"
+    },
+    {
+      "path": "pages/meeting/room",
+      "title": "会议"
+    },
+    {
+      "path": "pages/conversation/search/index",
+      "title": "查找聊天记录"
+    },
+    {
+      "path": "pages/conversation/groupQr/index",
+      "title": "群邀请"
+    },
+    {
+      "path": "pages/conversation/groupMembers/index",
+      "title": "群成员"
+    },
+    {
+      "path": "pages/conversation/groupManage/index",
+      "title": "群管理"
+    },
+    {
+      "path": "pages/contact/index/index",
+      "title": "通讯录"
+    },
+    {
+      "path": "pages/discover/index/index",
+      "title": "发现"
+    },
+    {
+      "path": "pages/discover/article/index",
+      "title": "资讯详情"
+    },
+    {
+      "path": "pages/discover/browser/index",
+      "title": "LINKX 浏览器"
+    },
+    {
+      "path": "pages/contact/friendList/index",
+      "title": "好友列表"
+    },
+    {
+      "path": "pages/contact/addContact/index",
+      "title": "添加好友"
+    },
+    {
+      "path": "pages/contact/applicationList/index",
+      "title": "新的好友"
+    },
+    {
+      "path": "pages/contact/groupList/index",
+      "title": "我的群组"
+    },
+    {
+      "path": "pages/profile/index/index",
+      "title": "我的"
+    },
+    {
+      "path": "pages/profile/editInfo/index",
+      "title": "编辑资料"
+    },
+    {
+      "path": "pages/profile/settings/index",
+      "title": "设置"
+    },
+    {
+      "path": "pages/profile/privacy/index",
+      "title": "隐私"
+    },
+    {
+      "path": "pages/profile/invite/index",
+      "title": "邀请好友"
+    },
+    {
+      "path": "pages/profile/favorites/index",
+      "title": "我的收藏"
+    },
+    {
+      "path": "pages/profile/help/index",
+      "title": "帮助与反馈"
+    },
+    {
+      "path": "pages/live/index",
+      "title": "直播中心"
+    },
+    {
+      "path": "pages/live/watch",
+      "title": "LINKX直播"
+    },
+    {
+      "path": "pages/common/userCard/index",
+      "title": "用户资料"
+    },
+    {
+      "path": "pages/common/groupCard/index",
+      "title": "群资料"
+    },
+    {
+      "path": "pages/common/createGroup/index",
+      "title": "创建群组"
+    },
+    {
+      "path": "pages/common/searchUser/index",
+      "title": "搜索"
+    },
+    {
+      "path": "pages/desktop/index",
+      "title": "linkx"
+    },
+    {
+      "path": "pages/common/contactChoose/index",
+      "title": "选择联系人"
+    }
+  ],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/front/api/app_config",
+      "source": "api/config.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/auth/refresh",
+      "source": "services/auth-session.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/call/end",
+      "source": "api/call.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/call/fallback",
+      "source": "api/call.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/call/getToken",
+      "source": "api/call.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/call/initiate",
+      "source": "api/call.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/call/records",
+      "source": "api/call.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/call/respond",
+      "source": "api/call.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/call/signal",
+      "source": "api/call.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/call/status",
+      "source": "api/call.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/chat/clear_history",
+      "source": "api/chatSetting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/chat/set_background",
+      "source": "api/chatSetting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/chat/set_mute",
+      "source": "api/chatSetting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/chat/set_pinned",
+      "source": "api/chatSetting.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/client/version",
+      "source": "api/client.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/discover/ads",
+      "source": "api/discover.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/discover/apps",
+      "source": "api/discover.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/discover/news",
+      "source": "api/discover.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/favorite/add",
+      "source": "api/favorite.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/favorite/delete",
+      "source": "api/favorite.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/favorite/list",
+      "source": "api/favorite.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/add_member",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/announcement",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/create",
+      "source": "api/group.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/group/detail",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/dissolve",
+      "source": "api/group.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/group/invite_code",
+      "source": "api/group.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/group/members",
+      "source": "api/group.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/group/online_stats",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/reconcile_approved_member",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/remove_member",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/resolve_invite_code",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/set_admin",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/set_all_mute",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/set_join_approval",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/set_member_friend_add",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/set_member_mute",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/set_nickname",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/transfer_owner",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/update_name",
+      "source": "api/group.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/group/upload_avatar",
+      "source": "pages/conversation/groupSettings/index.vue"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/live/access",
+      "source": "api/live.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/live/chat",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/chat/send",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/cohost/heartbeat",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/cohost/leave",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/heartbeat",
+      "source": "api/live.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/live/interaction",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/interaction",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/join",
+      "source": "api/live.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/live/list",
+      "source": "api/live.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/live/permission/applications",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/permission/apply",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/ready",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/start",
+      "source": "api/live.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/live/status",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/live/stop",
+      "source": "api/live.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/login",
+      "source": "api/auth.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/logout",
+      "source": "api/auth.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/meeting/config",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/create",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/meeting/discussion",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/discussion/send",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/end",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/join",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/kick",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/leave",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/mute-all",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/meeting/my-rooms",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/participant/rename",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/meeting/participants",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/meeting/permission/applications",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/permission/apply",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/meeting/records",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/schedule",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/schedule/cancel",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/schedule/update",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/screen-share/force-stop",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/screen-share/start",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/screen-share/stop",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/meeting/start",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/meeting/status",
+      "source": "api/meeting.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/password/reset",
+      "source": "api/auth.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/password/send_code",
+      "source": "api/auth.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/push/bind",
+      "source": "api/push.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/push/presence",
+      "source": "api/push.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/push/unbind",
+      "source": "api/push.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/register/email",
+      "source": "api/auth.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/register/send_code",
+      "source": "api/auth.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/report/submit",
+      "source": "api/user.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/user/change_password",
+      "source": "api/user.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/user/feedback",
+      "source": "api/user.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/user/friend_remark",
+      "source": "api/user.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/user/info",
+      "source": "api/user.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/user/invite_info",
+      "source": "api/user.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/user/privacy",
+      "source": "api/user.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/user/privacy",
+      "source": "api/user.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/user/profile",
+      "source": "api/user.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/user/search",
+      "source": "api/user.js"
+    },
+    {
+      "method": "GET",
+      "path": "/front/api/user/searchByGroup",
+      "source": "api/user.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/user/update_profile",
+      "source": "api/user.js"
+    },
+    {
+      "method": "POST",
+      "path": "/front/api/user/upload_avatar",
+      "source": "pages/profile/editInfo/index.vue"
+    },
+    {
+      "method": "POST",
+      "path": "/group/get_full_join_group_ids",
+      "source": "api/openim.js"
+    },
+    {
+      "method": "POST",
+      "path": "/msg/get_group_message_read_status",
+      "source": "api/openim.js"
+    }
+  ],
+  "sdkOperations": [
+    "waitForIMOwnerVerification",
+    "initSDK",
+    "isIMSupported",
+    "notifySyncComplete",
+    "notifySyncFailed",
+    "loginSDK",
+    "logoutSDK",
+    "getLoginStatus",
+    "recoverIMConnection",
+    "getUsersInfo",
+    "getSelfUserInfo",
+    "getLoginUserID",
+    "getLoginUserIDSync",
+    "isIMSessionReady",
+    "setCurrentUserID",
+    "addFriend",
+    "checkFriend",
+    "deleteFriend",
+    "addBlack",
+    "removeBlack",
+    "getOneConversation",
+    "markConversationMessageAsRead",
+    "getFriendList",
+    "getBlackList",
+    "getJoinedGroupList",
+    "getFriendApplicationListAsRecipient",
+    "getFriendApplicationListAsApplicant",
+    "getGroupApplicationListAsRecipient",
+    "getGroupApplicationListAsApplicant",
+    "acceptFriendApplication",
+    "refuseFriendApplication",
+    "joinGroup",
+    "acceptGroupApplication",
+    "refuseGroupApplication",
+    "createTextMessage",
+    "createTextAtMessage",
+    "getAtAllTag",
+    "createImageMessage",
+    "createSoundMessage",
+    "createVideoMessage",
+    "createFileMessage",
+    "sendMessage",
+    "createCustomMessage",
+    "createFaceMessage",
+    "createQuoteMessage",
+    "createForwardMessage",
+    "deleteConversationAndDeleteAllMsg",
+    "getSpecifiedGroupsInfo",
+    "changeGroupMute",
+    "inviteUserToGroup",
+    "transferGroupOwner",
+    "setGroupInfo",
+    "getGroupMemberList",
+    "kickGroupMember",
+    "setGroupMemberInfo",
+    "searchLocalMessages",
+    "setConversation",
+    "clearConversationAndDeleteAllMsg",
+    "getConversationHistoryClearBoundary",
+    "getConversationHistoryClearedIDs",
+    "quitGroup",
+    "setSelfInfo",
+    "revokeMessage",
+    "deleteMessage"
+  ],
+  "sourceHashes": {
+    "api/auth.js": "8e067b2eaa221484cd5c4a43bbf5bda0714446389933828dd3f1cfab6c8d93ba",
+    "api/call.js": "8300a037cd8dbb4ddd3160742c403494d36199ecbd12488ed3c027e2cb1b87ff",
+    "api/chatSetting.js": "be01eeaec0a867577952aa1260c2d145e6f4b8ee53ee07daa73a5760a3c43b26",
+    "api/client.js": "aeb97032e5b6e933252c802cc4edfadae1ac39c15797c72b0a5b116d998c6436",
+    "api/config.js": "2be6232b8e4207fdb8b8979f69fae41d2d73811bb8b30beb7b88b4bf637495ef",
+    "api/discover.js": "034bc0b90035607b34f710c90c208b9c35e5f6771571f563f1be8ffd46707b54",
+    "api/favorite.js": "f21a618e10194aea10a062d03af9beeac43357bd281233a70c563ac027716e6c",
+    "api/group.js": "22370012fd678905a24a5821a53358135de9c1e7eb1f297fe6acff865985516c",
+    "api/live.js": "5bef23d924fd91ff3393f265aa28a4d4960a784432de781d75673d7d38f2f7b6",
+    "api/meeting.js": "49c6fc5fc82c66e3457c090d5acf48fb5e9679def150ac7b501f9bfee8e98b43",
+    "api/openim.js": "bca9a263ee9464e3dcd05c8036ffe41f1c852d65f3a89479b2d5c66aa998b556",
+    "api/push.js": "d57f8affa652a199df38a5b0a8a4ea9a385000fda6bd76a6a10c7936b4aa6a6a",
+    "api/request.js": "0bd0388ade94567987ad3bdafcb473c8299a31e9bb5798002feceb17e1f8dc19",
+    "api/user.js": "fde4c0dc08b5eba746bdeb44f7cd26a591b8a0f08dd6f7148ea59217e3029684",
+    "services/auth-session.js": "a2f7714e09f90832d6bf4fdf09a96409ff077514215887c77579371e1ed0a602",
+    "pages.json": "45ec8b5253b390644382d525016cba6ac83437539063d0dadeb736daab21fe3b",
+    "composables/useIMSDK.js": "21ad17dd197f12f8cf02be92daf03d1c8aa14733c67346c5a1d90750f06d7680",
+    "config/runtime-origin.js": "13c4c8fc7cba986bde3811eef369f48638cfb36e61127069aae5e336003ab3ba",
+    "config/constants.js": "d2de3f3c22bc357f6f305a65dae37e0006559900c2909e38a228977225d5bc34",
+    "pages/profile/editInfo/index.vue": "f05ac638a71c1951a122511b5b4eece09138860688b7e9375855ea5fb9c43adc",
+    "pages/conversation/groupSettings/index.vue": "98a245f231387770b00b79bb79bed5f4988e4065a4a6880ddeb81c761dcb0c44"
+  }
+}

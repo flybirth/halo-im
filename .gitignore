@@ -1,0 +1,48 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Secrets and signing (Halo keystore lives outside this tree)
+*.p12
+*.pfx
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.keystore
+*.jks
+*.env
+!*.env.example
+*password*.txt
+app/android/signing/
+app/ios/signing/
+
+# Packages and artifacts
+*.apk
+*.aab
+*.ipa
+Halo-*.apk
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/.kotlin/
+**/Pods/
+**/.symlinks/
+**/DerivedData/
+**/coverage/
+**/test/failures/
+**/.pub-cache/
+**/.pub/
+.flutter-plugins-dependencies
+**/Flutter/ephemeral/
+**/Flutter/Generated.xcconfig
+**/Flutter/flutter_export_environment.sh
+**/local.properties
+
+# Unused Flutter demo scaffold
+/shell/

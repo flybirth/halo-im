@@ -1,0 +1,32 @@
+{
+  "scope": "Compatibility inventory review only, not release acceptance or a frozen-boundary override",
+  "reviewedCommit": "af34523e682f5b71ce4ada9640cc57dba277c618",
+  "source": "frontend/composables/useIMSDK.js",
+  "beforeInventory": "frontend/flutter/build/qa-20261020/legacy-contract-before-sync-proof.json",
+  "beforeNormalizedLFSha256": "a068769d1ef443d186e78e7a1fc35d402d418f352b0d1647ecb7888b5b048ad0",
+  "afterNormalizedLFSha256": "21ad17dd197f12f8cf02be92daf03d1c8aa14733c67346c5a1d90750f06d7680",
+  "afterRawSha256": "fb3ab9ef904a03b334400f7d6c71dfa776660fa3eeb83994084a1564756c98a8",
+  "inventoryDelta": {
+    "addedSDKOperation": "waitForIMOwnerVerification",
+    "removedSDKOperations": [],
+    "existingSDKOperationsUnchanged": true,
+    "sourceHashesChangedOnly": ["composables/useIMSDK.js"],
+    "pagesUnchanged": true,
+    "httpEndpointsUnchanged": true,
+    "descriptionUnchanged": true
+  },
+  "checks": {
+    "legacyContract": {"status": "PASS", "pages": 40, "httpOperations": 104, "sdkOperations": 64},
+    "clientScopes": {"status": "PASS", "tests": 6, "sharedOperations": 62, "h5CacheHelpers": 2},
+    "actualSDKInitialSync": {"status": "PASS", "cases": 4, "transport": "inert", "sourceListenerAndSDK": true},
+    "ownerIsolation": {"status": "PASS", "cases": 22, "transport": "inert"},
+    "isolatedIndexTree": "e68e2772e1405d7b25286d18676ebe521bee87ed"
+  },
+  "frozenBoundaryFilesUnchangedFromPriorReview": [
+    "frontend/scripts/frozen-boundaries.json",
+    "frontend/scripts/verify-frozen-boundaries.mjs",
+    "frontend/scripts/verify-release-boundary-changes.mjs"
+  ],
+  "flutterDartChangedByThisFix": false,
+  "limits": "The new facade helper is explicitly retained in the full inventory and shared-operation count. No test scope was reduced to hide it. Existing auth/release gates still fail and were not rewritten. Flutter's 1009 passing tests belong to the previous full run, not a new full execution here."
+}
