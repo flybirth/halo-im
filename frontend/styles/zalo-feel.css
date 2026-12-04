@@ -226,3 +226,65 @@ uni-tabbar .uni-tabbar__item.uni-tabbar__item--active {
 @media (prefers-reduced-motion: reduce) {
   #app .page-container { animation: none; }
 }
+
+/* Brand surfaces. Layout stays; leftover rainbow accents move onto the Halo blue. */
+#app .quick-icon,
+#app .quick-icon-friend,
+#app .quick-icon-request,
+#app .quick-icon-group,
+#app .quick-icon-phone {
+  border-radius: 12px !important;
+  background: #0090FC !important;
+  box-shadow: none !important;
+}
+
+#app .quick-badge,
+#app .badge,
+#app .unread-badge {
+  background: #F5325B !important;
+}
+
+#app .quick-action-hover,
+#app .friend-item-hover,
+#app .menu-item-hover {
+  background: #F3F9FF !important;
+}
+
+#app .menu-icon {
+  border-radius: 8px !important;
+  color: #0090FC !important;
+  background: #E5F4FF !important;
+}
+
+#app .search-field:focus-within,
+#app .search-bar:focus-within {
+  background: #fff !important;
+  box-shadow: 0 0 0 1.5px #0090FC !important;
+}
+
+#app .pc-login-brand {
+  background: #0090FC !important;
+  color: #fff !important;
+  border-right: 0 !important;
+}
+
+#app .pc-login-brand h1,
+#app .pc-login-brand p {
+  color: #fff !important;
+}
+
+#app .pc-login-brand p { color: rgba(255, 255, 255, .86) !important; }
+
+#app .app-message-bubble.is-self,
+#app .bubble-self {
+  background: #D7F0FF !important;
+  color: #1A1A1A !important;
+}
+
+#app .composer,
+#app .composer-bar,
+#app .input-bar {
+  background: #fff !important;
+  border-top: .5px solid rgba(0, 0, 0, .06);
+}
+
