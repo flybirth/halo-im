@@ -33,7 +33,9 @@ Future<void> main() async {
     ]);
   }
   final environment = AppEnvironment.fromDefines();
-  if (!kIsWeb && Platform.isAndroid && !environment.isTest) {
+  if (!kIsWeb &&
+      (Platform.isAndroid || Platform.isIOS) &&
+      !environment.isTest) {
     remote_shell.main();
     return;
   }
@@ -85,7 +87,12 @@ PushController _shellPushController(AppController app) {
   final channel = shellPushChannel();
   return channel == null
       ? PushController(app)
-      : PushController(app, channel: channel, android: true, ios: false);
+      : PushController(
+          app,
+          channel: channel,
+          android: !isIosShell,
+          ios: isIosShell,
+        );
 }
 
 class LinkxApp extends StatelessWidget {

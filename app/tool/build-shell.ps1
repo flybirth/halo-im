@@ -32,7 +32,7 @@ foreach ($relativePath in $androidFiles + $dartFiles + @('pubspec.lock')) {
 # Keep the shell on the same versions as the application without registering
 # the application's native IM, media, and other business plugins.
 $manifest = Get-Content -LiteralPath (Join-Path $appRoot 'pubspec.yaml')
-$shared = foreach ($dependency in 'dio', 'flutter_secure_storage', 'webview_flutter', 'webview_flutter_android', 'permission_handler', 'image_picker') {
+$shared = foreach ($dependency in 'dio', 'flutter_secure_storage', 'webview_flutter', 'webview_flutter_android', 'webview_flutter_wkwebview', 'permission_handler', 'image_picker') {
     $line = $manifest | Where-Object { $_ -match "^  ${dependency}:" }
     if (-not $line) { throw "Missing shell dependency $dependency." }
     $line

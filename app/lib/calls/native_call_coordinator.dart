@@ -244,7 +244,7 @@ class NativeCallCoordinator extends ChangeNotifier {
       }
       await channel.invokeMethod<void>('media', {
         'roomName': room,
-        'provider': calls.mediaProvider,
+        'provider': kIsWeb ? 'web' : calls.mediaProvider,
         'ready':
             calls.phase == CallPhase.connected ||
             calls.phase == CallPhase.reconnecting,

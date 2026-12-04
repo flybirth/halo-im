@@ -12,6 +12,11 @@ final class LinkxScreenShare {
     private var picker: RPSystemBroadcastPickerView?
     private var channel: FlutterMethodChannel?
     private let publisher = LinkxScreenPublisher()
+    private var webSession = 0
+    private var webRequest: String?
+    private var webFrames: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+    }
 
     private init() {
         let observer = UnsafeRawPointer(Unmanaged.passUnretained(self).toOpaque())
@@ -62,12 +67,72 @@ final class LinkxScreenShare {
         }
     }
 
-    fileprivate func rememberRequest(_ provider: String) {
-        guard let defaults = UserDefaults(suiteName: group) else { return }
-        defaults.set(UUID().uuidString, forKey: "linkx_screen_request")
+    func handleWebCapture(_ call: FlutterMethodCall, result: FlutterResult) {
+        switch call.method {
+        case "shellScreenStart":
+            stopWebCapture()
+            guard webFrames != nil else {
+                result(FlutterError(code: "screen_share", message: "ReplayKit App Group unavailable", details: nil))
+                return
+            }
+            webRequest = rememberRequest("web")
+            if let error = showPicker() {
+                stopWebCapture()
+                result(error)
+                return
+            }
+            webSession += 1
+            result(webSession)
+        case "shellScreenFrame":
+            guard call.arguments as? Int == webSession,
+                  let request = webRequest, let directory = webFrames else {
+                result(["state": "ended"])
+                return
+            }
+            let ended = directory.appendingPathComponent("\(request).ended")
+            if FileManager.default.fileExists(atPath: ended.path) {
+                stopWebCapture()
+                result(["state": "ended"])
+                return
+            }
+            let frame = directory.appendingPathComponent("\(request).jpg")
+            let image = try? Data(contentsOf: frame)
+            result(["state": "waiting", "image": image?.base64EncodedString() ?? ""])
+        case "shellScreenStop":
+            if call.arguments == nil || call.arguments is NSNull ||
+               call.arguments as? Int == webSession {
+                stopWebCapture()
+            }
+            result(nil)
+        default: result(FlutterMethodNotImplemented)
+        }
+    }
+
+    private func stopWebCapture() {
+        guard let request = webRequest else { return }
+        webRequest = nil
+        let defaults = UserDefaults(suiteName: group)
+        if defaults?.string(forKey: "linkx_screen_request") == request {
+            defaults?.removeObject(forKey: "linkx_screen_request")
+            defaults?.removeObject(forKey: "linkx_screen_deadline")
+            defaults?.synchronize()
+        }
+        if let directory = webFrames {
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent("\(request).jpg"))
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent("\(request).ended"))
+        }
+        removePicker()
+    }
+
+    @discardableResult
+    fileprivate func rememberRequest(_ provider: String) -> String? {
+        guard let defaults = UserDefaults(suiteName: group) else { return nil }
+        let request = UUID().uuidString
+        defaults.set(request, forKey: "linkx_screen_request")
         defaults.set(provider, forKey: "linkx_screen_provider")
         defaults.set(Date().timeIntervalSince1970 + 45, forKey: "linkx_screen_deadline")
         defaults.synchronize()
+        return request
     }
 
     fileprivate func showPicker() -> FlutterError? {

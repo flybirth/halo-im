@@ -20,6 +20,10 @@ final class LinkxNotifications {
     defaults.bool(forKey: enabledKey) && !(defaults.string(forKey: ownerKey) ?? "").isEmpty
   }
 
+  func callKitChanged() {
+    channel?.invokeMethod("callKit.changed", arguments: nil)
+  }
+
   func attach(_ messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "linkx/push", binaryMessenger: messenger)
     self.channel = channel

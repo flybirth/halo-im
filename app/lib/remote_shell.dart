@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -9,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import 'core/bundled_runtime_origins.dart';
 import 'core/runtime_origins.dart';
@@ -36,6 +38,7 @@ class _RemoteShellState extends State<RemoteShell> {
   final _dio = Dio();
   static const _push = MethodChannel('linkx/push');
   static const _callAudio = MethodChannel('linkx/call_audio');
+  static const _callKit = MethodChannel('linkx/callkit');
   static const _media = MethodChannel('linkx/media');
   static const _screenAwake = MethodChannel('linkx/screen-awake');
   late final _origins = RuntimeOrigins(
@@ -92,9 +95,18 @@ class _RemoteShellState extends State<RemoteShell> {
       if (!_isCurrent(attempt)) return;
       final entry = origin.resolve('/');
       late final WebViewController web;
-      web = WebViewController(
-        onPermissionRequest: (request) =>
-            unawaited(_requestMedia(web, entry, attempt, request)),
+      final params = Platform.isIOS
+          ? WebKitWebViewControllerCreationParams(
+              allowsInlineMediaPlayback: true,
+              mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+            )
+          : const PlatformWebViewControllerCreationParams();
+      web = WebViewController.fromPlatformCreationParams(
+        params,
+        onPermissionRequest: Platform.isIOS
+            ? null // WebKit prompts for the requesting security origin.
+            : (request) =>
+                  unawaited(_requestMedia(web, entry, attempt, request)),
       );
       final platform = web.platform;
       if (platform is AndroidWebViewController) {
@@ -179,15 +191,21 @@ class _RemoteShellState extends State<RemoteShell> {
   ) async {
     if (request.mode != FileSelectorMode.open ||
         request.acceptTypes.isEmpty ||
-        !request.acceptTypes.every((value) => value.trim().toLowerCase().startsWith('image/'))) {
+        !request.acceptTypes.every(
+          (value) => value.trim().toLowerCase().startsWith('image/'),
+        )) {
       return const [];
     }
     try {
       if (!await _isSelectedPage(web, entry, attempt)) return const [];
       final file = await ImagePicker().pickImage(
-        source: request.isCaptureEnabled ? ImageSource.camera : ImageSource.gallery,
+        source: request.isCaptureEnabled
+            ? ImageSource.camera
+            : ImageSource.gallery,
       );
-      if (file == null || !await _isSelectedPage(web, entry, attempt)) return const [];
+      if (file == null || !await _isSelectedPage(web, entry, attempt)) {
+        return const [];
+      }
       return [Uri.file(file.path).toString()];
     } catch (_) {
       return const [];
@@ -286,6 +304,31 @@ class _RemoteShellState extends State<RemoteShell> {
   }
 
   Future<dynamic> _callPush(dynamic method, dynamic args, Uri entry) async {
+    if (Platform.isIOS && method is String && method.startsWith('callKit.')) {
+      final operation = method.substring('callKit.'.length);
+      if (!const {
+        'configure',
+        'status',
+        'ack',
+        'incoming',
+        'outgoing',
+        'connected',
+        'media',
+        'reapply',
+        'controls',
+        'end',
+        'stop',
+      }.contains(operation)) {
+        throw const FormatException('Invalid CallKit method');
+      }
+      if (operation == 'media') {
+        return _callKit.invokeMethod<void>('media', {
+          'provider': 'web',
+          'ready': args is Map && args['ready'] == true,
+        });
+      }
+      return _callKit.invokeMethod<dynamic>(operation, args);
+    }
     switch (method) {
       case 'requestNotificationPermission':
         await Permission.notification.request();
@@ -301,21 +344,36 @@ class _RemoteShellState extends State<RemoteShell> {
           'on': args is Map && args['on'] == true,
         });
       case 'liveSpeaker':
-        return _media.invokeMethod<void>('liveSpeaker', {'locked': args == true});
+        return _media.invokeMethod<void>('liveSpeaker', {
+          'locked': args == true,
+        });
       case 'shellSpeaker':
-        if (args != null && args is! bool) throw const FormatException('Invalid speaker route');
+        if (args != null && args is! bool) {
+          throw const FormatException('Invalid speaker route');
+        }
         return _media.invokeMethod<void>('shellSpeaker', args);
       case 'shellScreenStart':
         return _media.invokeMethod<int>('shellScreenStart');
       case 'shellScreenFrame':
       case 'shellScreenStop':
-        if (args is! int || args < 1) throw const FormatException('Invalid capture session');
+        if (args is! int || args < 1) {
+          throw const FormatException('Invalid capture session');
+        }
         return _media.invokeMethod<dynamic>(method as String, args);
       case 'notifyMessage':
         // Older cached H5 builds may still request a foreground banner.
         return null;
+      case 'register':
+        if (!Platform.isIOS ||
+            args is! Map ||
+            args['user_id'] is! String ||
+            (args['user_id'] as String).isEmpty) {
+          throw const FormatException('Invalid APNs binding');
+        }
+        return _push.invokeMethod<void>('register', args);
       case 'configure':
-        if (args is! Map ||
+        if (!Platform.isAndroid ||
+            args is! Map ||
             ['token', 'user_id', 'device_id'].any(
               (key) =>
                   args[key] is! String ||
@@ -349,8 +407,16 @@ class _RemoteShellState extends State<RemoteShell> {
     for (final method in ['shellScreenStop', 'shellSpeaker']) {
       unawaited(_media.invokeMethod<void>(method).catchError((Object _) {}));
     }
-    unawaited(_media.invokeMethod<void>('liveSpeaker', {'locked': false}).catchError((Object _) {}));
-    unawaited(_screenAwake.invokeMethod<void>('keepScreenOn', {'on': false}).catchError((Object _) {}));
+    unawaited(
+      _media
+          .invokeMethod<void>('liveSpeaker', {'locked': false})
+          .catchError((Object _) {}),
+    );
+    unawaited(
+      _screenAwake
+          .invokeMethod<void>('keepScreenOn', {'on': false})
+          .catchError((Object _) {}),
+    );
   }
 
   Future<void> _pushEvent(MethodCall call) async {
@@ -358,7 +424,12 @@ class _RemoteShellState extends State<RemoteShell> {
     final nonce = _pushNonce;
     if (web == null ||
         nonce.isEmpty ||
-        !const {'pending', 'token', 'call_event'}.contains(call.method)) {
+        !const {
+          'pending',
+          'token',
+          'call_event',
+          'callKit.changed',
+        }.contains(call.method)) {
       return;
     }
     try {

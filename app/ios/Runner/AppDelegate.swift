@@ -71,6 +71,16 @@ import UserNotifications
       }
     FlutterMethodChannel(name: "linkx/media", binaryMessenger: registrar.messenger())
       .setMethodCallHandler { call, result in
+        switch call.method {
+        case "shellScreenStart", "shellScreenFrame", "shellScreenStop":
+          LinkxScreenShare.shared.handleWebCapture(call, result: result)
+          return
+        case "shellSpeaker":
+          LinkxCallKit.shared.setLiveSpeakerLocked(call.arguments as? Bool == true)
+          result(nil)
+          return
+        default: break
+        }
         if call.method == "liveSpeaker" {
           let locked = (call.arguments as? [String: Any])?["locked"] as? Bool == true
           LinkxCallKit.shared.setLiveSpeakerLocked(locked)

@@ -19,6 +19,7 @@ import 'live/live_float.dart';
 import 'meetings/meeting_float.dart';
 import 'contacts/device_contacts.dart';
 import 'notifications/push_controller.dart';
+import 'notifications/shell_push_channel.dart';
 
 class AppController extends ChangeNotifier {
   AppController({
@@ -70,6 +71,8 @@ class AppController extends ChangeNotifier {
     ready: () => authenticated && im.ready,
     userId: () => im.userId,
     isMediaBusy: () => meetingActive,
+    channel: shellCallKitChannel(),
+    ios: kIsWeb ? isIosShell : null,
   );
   late final callAudio = AndroidCallAudio(calls);
   bool initializing = true;

@@ -14,7 +14,10 @@ class AndroidCallAudio {
           shellPushChannel() ??
           const MethodChannel('linkx/call_audio'),
       enabled =
-          android ?? (kIsWeb ? shellPushChannel() != null : Platform.isAndroid);
+          android ??
+          (kIsWeb
+              ? shellPushChannel() != null && !isIosShell
+              : Platform.isAndroid);
   final CallController calls;
   final MethodChannel channel;
   final bool enabled;

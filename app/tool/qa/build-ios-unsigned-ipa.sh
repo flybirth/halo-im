@@ -86,6 +86,7 @@ if [[ -d "$qa_device_app" ]]; then
 fi
 flutter pub get --enforce-lockfile 2>&1 | tee "$qa_run_dir/dependencies.log"
 flutter build ios --release --no-codesign --no-pub \
+  --target=lib/remote_shell.dart \
   --dart-define-from-file=config/legacy-routing.json \
   2>&1 | tee "$qa_run_dir/compile.log"
 node "$qa_script_dir/validate-ios-unsigned-ipa.mjs" --app

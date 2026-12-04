@@ -217,7 +217,10 @@ final class LinkxCallKit: NSObject, PKPushRegistryDelegate, CXProviderDelegate, 
   private func existing(_ room: String) -> UUID? { calls.first { self.room($0.value) == room }?.key }
   private func events() -> [[String: Any]] { defaults.array(forKey: prefix + "events") as? [[String: Any]] ?? [] }
   private func saveEvents(_ values: [[String: Any]]) { defaults.set(Array(values.suffix(24)), forKey: prefix + "events") }
-  private func signal() { channel?.invokeMethod("changed", arguments: nil) }
+  private func signal() {
+    channel?.invokeMethod("changed", arguments: nil)
+    LinkxNotifications.shared.callKitChanged()
+  }
   private func event(_ action: String, _ uuid: UUID, _ payload: [String: Any]) {
     guard enabled, !owner.isEmpty, text(payload["_recipient_owner"]) == owner else { return }
     var list = events()

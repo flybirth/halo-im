@@ -334,9 +334,14 @@ Do not distribute this development preview to normal customers as a replacement.
 For iOS use Halo Ad Hoc profiles `halo-im-main` and `halo-im-main-screen-share`
 for `top.haloim.app`. Debug/sandbox APNs tokens are deliberately not written to
 the production APNs slot. Run `flutter pub get`, then
-`flutter build ipa --release --dart-define-from-file=config/legacy-routing.json`
+`flutter build ipa --release --target=lib/remote_shell.dart --dart-define-from-file=config/legacy-routing.json`
 on a Mac with Xcode and Halo signing. Do not upload APNs `.p8` keys into the
 client repository; those stay on the Halo backend.
+
+The default iOS entry point starts the remote H5 shell and selects its HTTPS
+entry from `ga.json`. Deploy the matching Flutter Web build before distributing
+the IPA so the page can bind APNs and handle CallKit actions. The iOS archive
+retains the existing native signing targets and ReplayKit extension.
 
 The iOS project includes the `top.haloim.app.ScreenShare` extension and
 `group.top.haloim.app` App Group. Provision both targets with team 9S9BC278HN.
