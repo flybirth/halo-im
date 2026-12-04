@@ -1,0 +1,7 @@
+mysql-data/
+redis-data/
+vendor/
+.git/
+.env
+*.md
+postman_test.json

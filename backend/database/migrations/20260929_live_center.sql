@@ -1,0 +1,8 @@
+-- Independent LINKX Live permission and stream state.
+SET @db := DATABASE();
+SET @sql := IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=@db AND table_name='live_permission_applications')=0,
+  'CREATE TABLE `live_permission_applications` (`id` bigint unsigned NOT NULL AUTO_INCREMENT, `user_id` bigint unsigned NOT NULL, `description` varchar(500) NOT NULL, `status` varchar(16) NOT NULL DEFAULT ''pending'', `admin_id` bigint unsigned DEFAULT NULL, `admin_remark` varchar(255) NOT NULL DEFAULT '''', `created_at` datetime NOT NULL, `reviewed_at` datetime DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_live_permission_user_status` (`user_id`,`status`), KEY `idx_live_permission_status` (`status`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', 'SELECT 1');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+SET @sql := IF((SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=@db AND table_name='live_streams')=0,
+  'CREATE TABLE `live_streams` (`id` bigint unsigned NOT NULL AUTO_INCREMENT, `stream_id` varchar(128) NOT NULL, `room_name` varchar(128) NOT NULL, `creator_id` varchar(128) NOT NULL, `title` varchar(120) NOT NULL DEFAULT '''', `status` varchar(16) NOT NULL DEFAULT ''starting'', `started_at` datetime DEFAULT NULL, `stopped_at` datetime DEFAULT NULL, `created_at` datetime NOT NULL, `updated_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `uk_live_stream_id` (`stream_id`), UNIQUE KEY `uk_live_room_name` (`room_name`), KEY `idx_live_creator_status` (`creator_id`,`status`), KEY `idx_live_status` (`status`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', 'SELECT 1');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;

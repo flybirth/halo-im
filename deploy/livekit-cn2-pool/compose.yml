@@ -1,0 +1,37 @@
+name: linkx-livekit-cn2
+
+x-livekit-base: &livekit-base
+  image: livekit/livekit-server:v1.13.5
+  restart: unless-stopped
+  network_mode: host
+
+services:
+  cn2-202:
+    <<: *livekit-base
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./nodes/cn2-202.yml:/etc/livekit.yaml:ro
+
+  cn2-203:
+    <<: *livekit-base
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./nodes/cn2-203.yml:/etc/livekit.yaml:ro
+
+  cn2-204:
+    <<: *livekit-base
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./nodes/cn2-204.yml:/etc/livekit.yaml:ro
+
+  cn2-205:
+    <<: *livekit-base
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./nodes/cn2-205.yml:/etc/livekit.yaml:ro
+
+  cn2-206:
+    <<: *livekit-base
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./nodes/cn2-206.yml:/etc/livekit.yaml:ro

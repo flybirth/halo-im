@@ -1,7 +1,7 @@
 # Halo IM
 
-独立 Flutter 客户端，与 LINKX 分开的工程。
+独立工程，与 LINKX 分开。
 
-- 包名 `top.haloim.app` / `top.haloim.app.ScreenShare` / `group.top.haloim.app`
-- 壳 + 桥 + leftover H5（业务页远程加载）
-- 服务端仓库：`im-hb`
+- Flutter 客户端：`app/`，包名 `top.haloim.app`
+- 服务端 / leftover H5：`backend/`、`frontend/`、`admin-web/`、`deploy/`
+- 壳 + 桥 + H5（业务页远程加载）

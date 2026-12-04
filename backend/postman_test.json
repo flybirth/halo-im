@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "OpenIM PHP Backend",
+    "description": "邮箱注册和登录测试"
+  },
+  "item": [
+    {
+      "name": "邮箱注册",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"123456\",\n  \"nickname\": \"Test User\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/register/email",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "register", "email"]
+        }
+      }
+    },
+    {
+      "name": "登录",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/login",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "login"]
+        }
+      }
+    }
+  ]
+}

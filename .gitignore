@@ -8,6 +8,10 @@ Thumbs.db
 *.iws
 
 # Secrets and signing (Halo keystore lives outside this tree)
+.env
+!*.env.example
+*.pem
+*.key
 *.p12
 *.pfx
 *.p8
@@ -16,8 +20,6 @@ Thumbs.db
 *.provisionprofile
 *.keystore
 *.jks
-*.env
-!*.env.example
 *password*.txt
 app/android/signing/
 app/ios/signing/
@@ -27,6 +29,8 @@ app/ios/signing/
 *.aab
 *.ipa
 Halo-*.apk
+node_modules/
+vendor/
 **/build/
 **/.dart_tool/
 **/.gradle/
@@ -43,6 +47,9 @@ Halo-*.apk
 **/Flutter/Generated.xcconfig
 **/Flutter/flutter_export_environment.sh
 **/local.properties
+admin-web/dist/
+frontend/dist/
+frontend/unpackage/
 
 # Unused Flutter demo scaffold
 /shell/

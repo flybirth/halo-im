@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-10-20",
+  "product": "linkx",
+  "target": "new-browser-desktop-client",
+  "audience": "developers-only",
+  "customerVisible": false,
+  "replacementReady": false,
+  "productionDeployed": false,
+  "pathBase": "repository-root",
+  "scope": "Complete mobile business correspondence plus existing PC-only broadcasting, cohosting and screen sharing. This ledger is not a product readiness claim.",
+  "implementationDefinitions": {
+    "new-ui": "A concrete new desktop interaction is implemented against existing business services. Runtime acceptance is tracked independently.",
+    "partial": "Some parts are implemented in new desktop UI, but the listed outstanding behavior remains.",
+    "shared-route": "The new desktop entry retains a route to an existing page or shared workflow; that page is not a newly redesigned desktop feature.",
+    "pending": "The new desktop workflow is absent or not yet established. Evidence points to the source baseline or current limited implementation, not proof of completion."
+  },
+  "mobileBaseline": {
+    "implementationBaseline": "Existing Flutter source is a feature inventory, not a fully accepted release.",
+    "runtimeAcceptance": "incomplete-before-desktop-work",
+    "evidence": ["frontend/flutter/PARITY.md", "frontend/flutter/MIGRATION.md"],
+    "cautions": [
+      "Mobile PARITY.md still has open acceptance gates. Do not infer a completed mobile feature from a named endpoint or page.",
+      "MIGRATION.md contains historical version-specific observations, including playback paths superseded by current WebRTC code; inspect current source for implementation facts.",
+      "Windows cannot establish iOS Xcode signing, IPA installation, APNs/CallKit delivery or iPhone media acceptance.",
+      "Mocked tests, fixture images, compilation, Android emulator checks and actual old/new device interoperability are different evidence levels.",
+      "True receiver downloads, all attachment sources, weak-network delivery, physical-device audio/video, background notifications, interruption recovery and long-running load remain separately required.",
+      "Do not claim every OS/version is crash-free, unlimited live audience capacity, or low end-to-end latency from a successful build or connection alone."
+    ]
+  },
+  "localVerification": {
+    "date": "2026-10-20",
+    "pipeline": "npm run verify:desktop:all",
+    "pipelineExitCode": 0,
+    "offlineBehaviorGroups": 476,
+    "installedSdkAttachmentGroups": 2,
+    "installedSdkGroupQuitGroups": 3,
+    "installedSdkHistoryClearGroups": 21,
+    "callStabilityBehaviorGroups": 72,
+    "callStabilityBreakdown": {
+      "previewCapture": 3,
+      "captureOwnership": 4,
+      "mediaErrorNormalization": 17,
+      "pendingDeadline": 17,
+      "timeoutAndManualRetryLifecycle": 26,
+      "statusOwnership": 5
+    },
+    "totalOfflineGroups": 574,
+    "pipelineEvidence": "frontend/dist/desktop-verification/desktop-all-final-r3-20261020.log",
+    "pipelineEvidenceEncoding": "UTF-16LE",
+    "currentRoundSupplementalPassed": ["npm run verify:auth", "npm run verify:media", "npm run verify:live", "npm run verify:release-hardening"],
+    "currentRoundSupplementalEvidence": ["frontend/dist/desktop-verification/desktop-supplemental-final-20261020.log", "frontend/dist/desktop-verification/desktop-hardening-final-r2-20261020.log"],
+    "correctedFailures": [
+      "First final pipeline stopped because the isolated message browser fixture did not yet import the new real clear-history helper; the second stopped at its missing SDK boundary fixture export. The third full pipeline passed with the real helper loaded and explicitly synthetic zero-boundary getters.",
+      "The first release-hardening run detected administrator attribution in the initial test-only group patch. The backend was corrected to retain the real acting user and reuse business-login token cache; the existing operator-attribution assertion was not weakened. The second complete hardening run passed."
+    ],
+    "passed": [
+      "npm run verify:desktop: 476 offline behavioral groups, including actual-source lifecycle tests; not real-account acceptance",
+      "npm run verify:desktop:attachments: 2 offline groups executing the installed SDK attachment cache/retry and remote-file forwarding paths",
+      "npm run verify:desktop:sdk also includes 3 installed-SDK quit-contract groups and 21 clear-history groups, including real shared-message-store source with explicitly synthetic identity/transport",
+      "npm run verify:call-stability: 72 actual-source offline groups covering preview/capture ownership, Chinese media errors, server-relative invitation deadlines, timeout/manual-retry races and status ownership; included in the 574 pipeline groups",
+      "npm run build:h5: canonical frontend production H5 build",
+      "npm run verify:dist: 565 files, 101 JavaScript files",
+      "npm run verify:desktop:browser: 9 suites including built login and isolated actual-SFC fixtures; main workspaces at 1440/1024; account also 780 and login also 780/640; additional call-layout suite covers 16 viewport/state cases without media acceptance",
+      "npm run verify:auth",
+      "npm run verify:media",
+      "node desktop/scripts/test-staging-call.mjs: 6 additional offline transport-measurement and test-account guard groups; not real media acceptance",
+      "npm run verify:live",
+      "npm run verify:app-parity",
+      "npm run verify:release-hardening",
+      "npm run verify:android-keepalive",
+      "npm run verify:removed-features",
+      "node scripts/verify-linkx-foundation.mjs",
+      "node scripts/test-admin-console-client-contract.mjs",
+      "node scripts/verify-primary-pages.mjs",
+      "node scripts/verify-secondary-pages.mjs",
+      "node scripts/verify-chat-presentation.mjs",
+      "node scripts/test-nine-issues-contract.mjs",
+      "node scripts/verify-call-presentation.mjs",
+      "git diff --check"
+    ],
+    "browserEvidence": {
+      "engine": "Local Chromium via preinstalled playwright-core; LINKX_BROWSER_MODULE and LINKX_BROWSER_EXECUTABLE explicitly configured",
+      "directory": "frontend/dist/desktop-verification",
+      "suiteCount": 9,
+      "callLayoutCases": 16,
+      "coverage": [
+        "built login/register/recovery",
+        "contacts/groups/management",
+        "meeting agenda/schedule/invitation",
+        "messages/search/receipts/readonly/attachments",
+        "synthetic voice recording/playback",
+        "profile/settings/invitation",
+        "media workspace/access/records/device selection/discussion",
+        "discover/articles/favorites",
+        "call layout: 16 viewport/state cases for surface bounds, branding, metadata, thumbnail, toolbar and feedback; CSS/layout only"
+      ],
+      "limitations": "Synthetic identity, transport, SDK and device results. Voice uses synthetic input. Some confirmation/forward/media children are explicit stubs. No real login, business network, recipient delivery, camera or microphone acceptance."
+    },
+    "environmentLimitations": [
+      {
+        "id": "native-media-permission-denial-recovery",
+        "status": "environment-limited-not-accepted",
+        "countedAsPassed": false,
+        "script": "frontend/desktop/scripts/verify-native-media-permissions.mjs",
+        "evidence": [
+          "frontend/dist/desktop-verification/native-media-permissions-2026-10-19T15-31-49-001Z.json",
+          "frontend/dist/desktop-verification/native-media-permissions-2026-10-19T15-34-12-904Z.json",
+          "frontend/dist/desktop-verification/native-media-permissions-2026-10-19T15-35-05-886Z.json"
+        ],
+        "scope": "Independent loopback blank page; fake-device always enabled; no account/business access or replacement of getUserMedia/permissions APIs",
+        "observations": [
+          "Headless Shell 1243 without fake-ui returned NotSupportedError even when native Playwright or CDP permissions were granted",
+          "Full Chrome 1243 correctly rejected denied capture, but after permission grant its synthetic video track ended after approximately 213-237 ms and subsequent capture returned NotFoundError",
+          "Headless Shell 1243 with fake-ui kept synthetic audio/video live despite both native CDP Browser.setPermission(denied) and clearPermissions followed by grantPermissions([]); permission queries reported denied while getUserMedia still succeeded",
+          "Playwright grants are additive, so an empty grant alone does not revoke an earlier grant; the explicit-clear and CDP-specific follow-up still confirmed fake-ui bypass"
+        ],
+        "conclusion": "No tested native permission strategy established denial followed by stable reauthorization recovery. This remains an environment limitation, not a product pass or a proven app failure; physical-device permission recovery is still required."
+      }
+    ],
+    "notAccepted": [
+      "Real-account coverage beyond the explicitly limited stagingVerification scopes below; old/new mobile interoperability remains unaccepted",
+      "Real camera/microphone/speaker, browser/OS matrix, end-to-end latency, network interruption and prolonged load",
+      "Native camera/microphone denial followed by reauthorization recovery: the local browser limitations above are not counted as successful acceptance",
+      "Browser closed/offline push: current notification implementation requires the page to remain open; it is not native APNs/CallKit or Android keepalive",
+      "Production deployment, replacing the old default PC entry and end-to-end release acceptance"
+    ],
+    "failedExistingChecks": [
+      {
+        "command": "npm run verify:contracts (stops at verify:apns)",
+        "firstFailure": "Native manifest versionCode is 107 while the existing APNs contract requires 121. No mobile release/version change was made solely to pass the new-PC checks.",
+        "changedToBypass": false
+      },
+      {
+        "command": "npm run verify:boundaries",
+        "firstFailure": "api/auth.js does not match the reviewed newSha256; this file has no worktree change and HEAD/LF-normalized content also differs. Frozen release-review hashes were not rewritten.",
+        "changedToBypass": false
+      }
+    ]
+  },
+  "stagingVerification": {
+    "date": "2026-10-20",
+    "status": "partial-scoped-evidence-only",
+    "environment": "https://test.linkx.buzz",
+    "client": "Canonical local H5 development server against real staging services; not a production deployment",
+    "syntheticTransport": false,
+    "identities": "Two independent authorized staging test accounts in separate browser contexts; business and SDK owners matched",
+    "evidenceDirectory": "frontend/dist/desktop-staging-verification",
+    "harness": "frontend/desktop/scripts/verify-staging-browser.mjs",
+    "acceptancePolicy": "Each passed entry applies only to its listed operations and evidence. Existing per-feature runtimeAcceptance remains pending; these runs do not establish complete mobile parity, production readiness or absence of intermittent defects.",
+    "scopes": [
+      {
+        "id": "attachment-first-send-download",
+        "status": "passed-for-listed-samples",
+        "evidence": ["frontend/dist/desktop-staging-verification/files-2026-10-19T14-27-55-869Z.json", "frontend/dist/desktop-staging-verification/files-2026-10-19T15-49-52-861Z.json", "frontend/dist/desktop-staging-verification/files-2026-10-19T16-18-52-038Z.json"],
+        "fileSizesBytes": [1024, 262144, 1048576],
+        "manualRetriesPerFile": 0,
+        "verified": [
+          "A selected and sent each generated binary file through the actual desktop UI; independent B rendered exactly one received message per file",
+          "B downloaded each received file through its own browser request context; HTTP 200 and SHA-256 matched the original generated bytes"
+        ],
+        "latestTimingsMs": [
+          {"bytes":1024,"selectionReady":32,"senderAck":3480,"receiverRendered":3487,"downloadComplete":4596},
+          {"bytes":262144,"selectionReady":47,"senderAck":7069,"receiverRendered":7072,"downloadComplete":8006},
+          {"bytes":1048576,"selectionReady":127,"senderAck":29169,"receiverRendered":29207,"downloadComplete":30276}
+        ],
+        "limitations": "Three successful runs of three generated binary-file sizes only; not image/video/voice capture, every third-party file source, mobile delivery, large-file limits, prolonged reliability or throughput acceptance. An intervening run failed at B SDK login before any send and remains separately recorded. Earlier 1 MiB selection-through-download took 63.8 seconds; latest sender ACK took 29.2 seconds and download-through-SHA 30.3 seconds. These are bounded measurements, not proof of a speed improvement. Request diagnostics contain aborted COS PUT entries despite successful completion/download; do not label the network error-free or speed accepted."
+      },
+      {
+        "id": "new-group-clear-own-history-and-quit-readonly",
+        "status": "passed-for-exact-dedicated-group",
+        "evidence": ["frontend/dist/desktop-staging-verification/groups-2026-10-19T16-13-24-072Z.json", "frontend/dist/desktop-staging-verification/groups-2026-10-19T16-33-27-482Z.json", "frontend/dist/desktop-staging-verification/group-cleanup-readback-20261020.json"],
+        "groupID": "group_6ad6465d76843",
+        "verified": [
+          "A created one exact-run new group with dedicated B initially invited; owner, complete roster and business/SDK identity were verified; latest run also verified that B's actual type-1501 creation notice identifies A, not an administrator",
+          "A sent one synthetic text and B rendered it once; A's confirmed outgoing message had seq=0",
+          "One per-conversation clear received server ACK and minSeq=3; A retained the conversation but no cleared text after leaving and reentering it, while B retained the same original text",
+          "B quit through the real SDK string-groupID contract; old group history remained visible with no composer or attachment input and the Chinese exited-group explanation",
+          "A dissolved that exact group; independent database and OpenIM status reads confirmed dissolution"
+        ],
+        "limitations": "Not a full page reload/relogin, all message types, separately inviting new members, customer groups or mobile interoperability. Latest run used the corrected actor-token backend and frontend with clear-snapshot IDs separated from explicit deletions; authoritative seq>=minSeq concurrency remains an offline regression assertion, not a real concurrent-send acceptance."
+      },
+      {
+        "id": "staging-group-create-token-isolation",
+        "status": "passed-for-final-actor-cache-creation",
+        "evidence": ["frontend/dist/desktop-staging-verification/backend-group-actor-cache-deployment-20261020.json", "frontend/dist/desktop-staging-verification/groups-2026-10-19T16-33-27-482Z.json", "frontend/dist/desktop-staging-verification/group-cleanup-readback-20261020.json"],
+        "verified": "Previously createGroup minted another PC token through an independent cache, invalidating the owner's live SDK session. Final fix preserves acting-user authorization and reuses the same per-user/platform-5 business token cache as login. SDK error-1507 retries cannot substitute administrator authorization for an actor request. One real new group on the final deployment retained both sessions, delivered text, cleared only A's history, supported B quit/read-only history and exact dissolution. Backend offline tests passed 96 token-isolation and 39 retry-identity checks.",
+        "operatorIdentity": "B's actual type-1501 notification identifies A as creator. The earlier admin-token workaround is superseded, not the deployed implementation. Existing operator-attribution assertion passed unchanged.",
+        "limitations": "Only test backend deployed. No production deployment, arbitrary invite/kick integration acceptance or general login-reliability claim; the separately observed intermittent B SDK login failure remains unresolved."
+      },
+      {
+        "id": "intermittent-sdk-login-failure",
+        "status": "unresolved-not-accepted",
+        "evidence": ["frontend/dist/desktop-staging-verification/files-2026-10-19T16-02-01-980Z.json"],
+        "observed": "B business login returned success but SDK bootstrap failed before any text/file send. Exact-window server reads did not establish a B token-kick or transport error. Later A/B logins passed, which does not determine this failure's cause.",
+        "diagnosticChange": "Bounded client-labelled SDK error name/code capture, excluding raw error bodies, tokens and URLs, is now in the real staging harness.",
+        "passingLoginOnlyRetests": ["frontend/dist/desktop-staging-verification/login-2026-10-19T16-22-19-396Z.json", "frontend/dist/desktop-staging-verification/login-2026-10-19T16-22-23-857Z.json", "frontend/dist/desktop-staging-verification/login-2026-10-19T16-22-35-114Z.json"],
+        "retestBoundary": "Three new independent A/B login-only runs passed; no messages or group changes in those runs. This does not resolve the earlier intermittent failure.",
+        "rootCause": "unknown"
+      },
+      {
+        "id": "attachment-interruption-original-id-retry",
+        "status": "passed-for-listed-sample",
+        "evidence": ["frontend/dist/desktop-staging-verification/recovery-2026-10-19T14-34-45-426Z.json"],
+        "fileSizeBytes": 1024,
+        "injectedUploadRequestFailures": 3,
+        "manualRetries": 1,
+        "verified": [
+          "The harness deliberately interrupted real COS PUT requests; the failed bubble retained its original message ID and B had no received copy before retry",
+          "After removing the interruption, one user-confirmed retry delivered exactly one B message with the same ID; A retained one bubble and B's downloaded SHA-256 matched"
+        ],
+        "limitations": "A controlled upload failure, not arbitrary device/network loss or all ambiguous delivery outcomes; SDK-internal PUT attempts are not additional user retries."
+      },
+      {
+        "id": "meeting-appointment-copy-edit-cancel",
+        "status": "passed-for-nonmedia-workflow",
+        "evidence": [
+          "frontend/dist/desktop-staging-verification/meetings-2026-10-19T14-26-03-916Z.json",
+          "frontend/dist/desktop-staging-verification/meetings-2026-10-19T14-29-16-637Z.json"
+        ],
+        "meetingID": "365",
+        "verified": [
+          "Both accounts read existing meeting permissions and empty application records without changing permissions",
+          "The first run created one appointment through the desktop UI; the continuation verified exact run title, owner and scheduled state and did not create a replacement appointment",
+          "Actual invitation clipboard contents matched after Windows CRLF normalization before and after editing; independent B pasted the invitation without submitting join",
+          "One title/time update preserved meeting ID/code and was freshly read back; one confirmed cancellation was freshly read back with history retained"
+        ],
+        "harnessObservation": "The first run stopped at invitation-copy because raw clipboard CRLF differed from rendered LF. The continuation recorded normalizedMatch=true. This was a test-comparison issue, not evidence that product copying failed.",
+        "limitations": "No host/start/join, media capture, participants, discussion delivery, screen sharing, permission approval or cross-device meeting acceptance."
+      },
+      {
+        "id": "dual-account-readonly-navigation",
+        "status": "passed-for-12-readonly-scopes",
+        "evidence": ["frontend/dist/desktop-staging-verification/readonly-2026-10-19T14-47-55-601Z.json"],
+        "completedScopes": 12,
+        "scopesPerAccount": ["live-list", "favorites-list-and-search", "own-profile", "privacy-settings", "invitation-statistics", "account-navigation"],
+        "businessWrites": 0,
+        "mediaJoinedOrCaptured": false,
+        "verified": [
+          "Both accounts listed one existing live stream without opening it, read empty favorites/search results, matched their own profiles and read privacy settings without modification",
+          "Both accounts read empty invitation records and a seven-day trend; account navigation left credential fields empty and notification permission unchanged, and route disclosure required five version clicks"
+        ],
+        "limitations": "Read-only scopes only; empty favorites do not validate real favorite mutation/forwarding. Existing live streams were not played or modified, and both live-media scopes remain pending."
+      },
+      {
+        "id": "staging-registration-invitation-target",
+        "status": "passed-for-generated-target-only",
+        "evidence": ["frontend/dist/desktop-staging-verification/readonly-2026-10-19T14-47-55-601Z.json"],
+        "verified": "Both accounts' generated invitation links target test.linkx.buzz/#/pages/login/register and carry the matching account invitation code.",
+        "configurationChange": "The coordinating operator reports updating only staging invite_link_base through the existing AdminSystemService.updateConfig after database/Redis guards matched, then checking the public configuration GET; no production setting, deployment or restart was performed.",
+        "configurationEvidenceLevel": "Coordinating operator's command receipts for staging configuration/public GET, with no separate evidence file; independent A/B UI target assertions are recorded in the linked JSON",
+        "limitations": "No invitation link was opened or copied by this read-only run; no email, registration, referral attribution or new-account login was executed."
+      },
+      {
+        "id": "postfix-independent-text-delivery",
+        "status": "passed-for-three-separate-runs",
+        "evidence": [
+          "frontend/dist/desktop-staging-verification/chat-2026-10-19T14-42-33-005Z.json",
+          "frontend/dist/desktop-staging-verification/chat-2026-10-19T14-42-41-791Z.json",
+          "frontend/dist/desktop-staging-verification/chat-2026-10-19T14-42-50-005Z.json"
+        ],
+        "verified": "Each run performed real A/B login with matching business/SDK owners and observed exactly one received A-to-B text message in B's actual message body.",
+        "limitations": "Three passing repetitions after the bounded-receive and confirmed-conversation-tail safeguards do not establish the root cause of the earlier intermittent missing-body observations or prove long-running reliability."
+      },
+      {
+        "id": "real-call-retest",
+        "status": "passed-for-staging-real-transport-synthetic-capture",
+        "evidence": [
+          "frontend/dist/desktop-staging-verification/call-2026-10-19T15-45-02-288Z.json",
+          "frontend/dist/desktop-staging-verification/call-2026-10-19T15-01-49-754Z.json"
+        ],
+        "verified": "Dedicated-account signalling and RTC transport were real; Chromium supplied synthetic microphone/camera input. Both directions showed increasing audio/video bytes, packets and video frames. A 70000ms connected hold completed within a 74424ms sample, beyond the unanswered-call deadline. Mute/unmute, camera-off releasing the video track, camera-on, navigation and return passed; actual 1440px and 1024px layout assertions and screenshots were checked.",
+        "previousFailure": "The earlier 15-01 run failed to achieve bidirectional media and retained TRTC DEVICE_ERROR 5300 / NotFoundError camera-start diagnostics. It remains linked as historical evidence, not the latest result.",
+        "frontendSafeguard": "Preview binding does not start a second camera before the connection pipeline publishes its prepared track. Late publication cannot mark a replacement client started or clear its pending operation. Capture ownership and disposal safeguards are now covered by the passing staging run as well as offline regressions.",
+        "diagnostics": "The passing run retains one client-B RTC signalling-WebSocket provider diagnostic. There were no HTTP or browser failures and media continued, but this is not a claim that the provider log was error-free.",
+        "cleanup": "The exact owned room received an end acknowledgement, both clients became inactive and every captured track ended. No customer room was touched.",
+        "physicalDeviceVerified": false,
+        "acousticPlaybackVerified": false,
+        "permissionDeniedRecoveryVerified": false,
+        "multiBrowserVerified": false,
+        "latencyVerified": false
+      },
+      {
+        "id": "unanswered-call-expiry",
+        "status": "passed-for-staging-closed-browser-expiry",
+        "evidence": [
+          "frontend/dist/desktop-staging-verification/call-expiry-2026-10-19T15-43-33-439Z.json",
+          "frontend/dist/desktop-staging-verification/backend-call-expiry-deployment-20261019.json",
+          "frontend/dist/desktop-staging-verification/call-2026-10-19T15-45-02-288Z.json",
+          "frontend/dist/desktop-staging-verification/call-2026-10-19T14-44-10-930Z.json",
+          "frontend/dist/desktop-staging-verification/readonly-2026-10-19T14-46-08-222Z.json",
+          "frontend/dist/desktop-staging-verification/call-cleanup-2026-10-19T14-47-32-487Z.json",
+          "backend/app/controller/CallController.php",
+          "backend/app/service/CallStateService.php",
+          "backend/app/command/ExpireCalls.php"
+        ],
+        "previousFailure": "Before the patch, a test call survived a development-page reload and remained calling/ringing beyond 60 seconds. Its exact-room maintenance cleanup was not automatic-expiry evidence; the original reports remain linked.",
+        "observed": "After the scoped test-server patch, both pages were closed and the runner waited 70 seconds. It read records before any status request: each participant already had exactly one status-0, duration-0 record. Subsequent status reads were idle for both, with no HTTP errors. This ordering verifies independent worker recovery rather than status-triggered cleanup. A separate accepted-call run remained connected with bidirectional media beyond the 60-second invite deadline.",
+        "sourceFinding": "Pending single calls now have a server-owned 60-second deadline and a persistent 5-second worker. Atomic Redis transitions coordinate reservation, accept, getToken refresh, no_reply and same-room mapping deletion; terminal records are idempotent under a per-room MySQL lock. Existing acceptedAt and 1800-second connected retention are preserved.",
+        "backendChangedThisTurn": true,
+        "remediationVerified": true,
+        "verificationScope": "Isolated test stack only. Actual Redis concurrency, SQL idempotency, offline ACK and compatibility checks are separately labelled in the deployment evidence; production and physical-device acceptance remain pending."
+      }
+    ],
+    "diagnosticBoundaries": [
+      "Earlier staging observations showed a new conversation preview without the newest body message. Offline reproduction established the event-before-first-entry window and a separate 601-message trimming TypeError; their safeguards were tested, but the observed intermittent SDK/history gap has not been established as a single confirmed root cause.",
+      "The harness deliberately blocked out-of-scope external hosts; those blockedHosts/requestFailures entries are not by themselves product or staging-service failures. Deliberate COS PUT interruption is counted as fault injection, not a successful first-send sample.",
+      "Successful file reports also retain browser request-abort diagnostics. Delivery and download assertions passed, but the ledger does not claim the request log was empty or every network request succeeded."
+    ],
+    "remainingAcceptance": [
+      "Old PC/new PC/Flutter/old mobile interoperability across actual Android and iPhone devices",
+      "Real camera, microphone, speaker, acoustic playback, measured latency and supported browser/OS/device matrix remain pending; real staging RTC transport with Chromium synthetic capture has passed. Actual permission-denial recovery remains unverified in the test environment",
+      "Meeting host/join/participants/discussion/screen sharing and live publishing/playback/cohosting with real sound",
+      "Measured low end-to-end live latency, first frame, real network recovery, large audience capacity and prolonged stability/load",
+      "Real browser notification delivery and cleanup; closed-browser/offline Web Push is not implemented by the current page-open notification model; native APNs/CallKit and Android keepalive remain separate",
+      "Account registration/email/reset, broad mutation workflows, permission approvals and cross-tab replacement beyond the exact recorded checks",
+      "Production deployment, old default PC replacement, release/rollback acceptance and unresolved existing release-contract checks"
+    ],
+    "productionDeployed": false,
+    "replacementReady": false
+  },
+  "modules": [
+    {
+      "id": "startup-account",
+      "label": "启动、账号与线路",
+      "mobileEvidence": ["frontend/flutter/lib/app_controller.dart", "frontend/flutter/lib/ui/auth_page.dart", "frontend/flutter/lib/core/runtime_origins.dart"],
+      "features": [
+        { "id": "desktop-shell-navigation", "label": "独立桌面主导航、快捷键和响应式工作区", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/pages/desktop/index.vue", "frontend/desktop/navigation.js", "frontend/desktop/desktop.css"] },
+        { "id": "account-login", "label": "原账号密码登录、平台身份和设备标识", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopLogin.vue", "frontend/services/app-authentication.js"] },
+        { "id": "registration-code-invitation", "label": "邮箱注册、验证码、注册邀请码", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopLogin.vue", "frontend/desktop/services/desktopAuth.js", "frontend/scripts/test-desktop-auth.mjs"], "outstanding": "新桌面内原生注册、验证码倒计时与邀请码输入已接原接口，模拟验证防重复提交/迟到响应隔离/注册登录衔接；真实邮件送达及注册进入桌面待验收。既有外部邀请链接仍兼容原注册地址。" },
+        { "id": "password-recovery", "label": "找回密码、验证码和密码重置", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopLogin.vue", "frontend/desktop/services/desktopAuth.js", "frontend/scripts/test-desktop-auth.mjs"], "outstanding": "新桌面内重置成功回登录，不自动登录；保留防邮箱枚举提示，模拟验证中文反馈、清理敏感输入及结果不明不重放。真实邮件/重置后新旧凭据待验收。" },
+        {"id":"runtime-routing-recovery","label":"原线路配置、缓存、探测、断线恢复和媒体地址","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/config/index.js","frontend/pages/desktop/index.vue"],"outstanding":"复用原线路与重连；桌面保留同步/断网提示并在连接恢复后继续工作区。真实线路切换、弱网与长期恢复待验收。"},
+        {"id":"session-refresh-kickout","label":"会话恢复、续期、IM token和踢下线","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/services/auth-session.js","frontend/services/app-authentication.js","frontend/pages/desktop/index.vue","frontend/scripts/test-desktop-auth-isolation.mjs"],"outstanding":"业务续期按 owner/session 单飞；旧401与旧token续期不会清理替换登录；新桌面冲突态要求重新载入。真实过期/踢下线待验收。"},
+        {"id":"account-switch-isolation","label":"账号切换、跨标签页身份冲突隔离","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/navigation.js","frontend/pages/desktop/index.vue","frontend/desktop/services/ownedRequest.js","frontend/desktop/services/desktopChat.js","frontend/scripts/test-desktop-chat.mjs","frontend/desktop/services/desktopAuth.js","frontend/services/app-authentication.js","frontend/services/post-auth-bootstrap.js","frontend/scripts/test-shared-store-isolation.mjs","frontend/scripts/test-im-listener-ownership.mjs","frontend/scripts/test-post-auth-bootstrap-ownership.mjs"],"outstanding":"共享请求、续期、bootstrap、user/contact/conversation store 与IM事件均加入owner/session代际保护并有真实源码离线回归。真实跨标签页、SDK连接与登录替换仍待验收。"}
+      ]
+    },
+    {
+      "id": "conversations",
+      "label": "会话列表与会话管理",
+      "mobileEvidence": ["frontend/flutter/lib/ui/inbox_page.dart", "frontend/flutter/lib/ui/conversation_tools.dart"],
+      "features": [
+        {"id":"conversation-list-search-unread","label":"双栏会话列表、搜索、未读筛选与角标","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/store/conversation.js","frontend/scripts/test-im-listener-ownership.mjs"],"outstanding":"列表响应按请求时版本合并，保留较新实时字段、增量会话与删除/清空终态；本地已读和较新SDK未读事件使旧查询失效。真实服务端和跨标签同步待验收。"},
+        {"id":"conversation-pagination","label":"会话分页与完整列表加载","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/store/conversation.js","frontend/desktop/services/desktopInbox.js"],"outstanding":"原SDK按100条分页读取、归属及活动视图保护、部分失败反馈已实现；真实千条会话滚动和性能待验收。"},
+        {"id":"conversation-preview-drafts","label":"时间、消息摘要、@提示与草稿","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/desktop/services/desktopChat.js","frontend/desktop/services/desktopInbox.js"],"outstanding":"按owner保存草稿，180ms合并写入、200会话/30天/每草稿10000字，重启恢复与@预览、清理后不复活；跨标签页草稿实时同步不在现有范围。"},
+        {"id":"pin-mute-remove-clear","label":"置顶、免打扰、移除会话与清空历史","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/pages/conversation/singleSettings/index.vue","frontend/pages/conversation/groupSettings/index.vue","frontend/desktop/components/DesktopContactManager.vue","frontend/desktop/services/desktopContactManagement.js"],"outstanding":"新桌面会话设置已实现，操作后同步当前聊天；真实服务端状态与跨端同步待验收。"},
+        {"id":"conversation-batch-actions","label":"会话多选、批量已读和批量删除","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/flutter/lib/ui/inbox_page.dart","frontend/desktop/components/DesktopMessages.vue","frontend/desktop/services/desktopInbox.js"],"outstanding":"新桌面最多100条显式多选已读/删除、确认与部分失败保留，不自动重放写入；真实多端状态待验收。"}
+      ]
+    },
+    {
+      "id": "chat-messages",
+      "label": "单聊群聊、媒体与消息操作",
+      "mobileEvidence": ["frontend/flutter/lib/ui/chat_page.dart", "frontend/flutter/lib/im/chat_controller.dart", "frontend/flutter/lib/im/message_actions.dart"],
+      "features": [
+        { "id": "text-quote-send", "label": "文字、引用回复、Enter发送与输入法组合保护", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMessages.vue", "frontend/desktop/services/desktopChat.js"] },
+        { "id": "image-file-send", "label": "图片、文件选择、粘贴图片、发送前确认与取消", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMessages.vue", "frontend/desktop/services/desktopChat.js"] },
+        { "id": "upload-ack-retry", "label": "上传进度、发送回执、失败重试和未知结果", "implementation": "partial", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/services/desktopChat.js", "frontend/desktop/components/DesktopMessages.vue", "frontend/scripts/test-desktop-chat.mjs"], "outstanding": "模拟验证隐藏取消未提交发送、已提交请求收尾、同ID显式重试、ACK身份匹配及撤回终态；发送/历史/实时回执确认与撤回统一释放自建blob（含非当前会话），未确认结果保留原资源以供重试；迟到转发ACK不复活撤回正文或会话摘要。真实首发、断线、接收端下载、不重复消息及长期失败资源内存上限仍待验收。" },
+        {"id":"history-pagination-scroll","label":"历史分页、去重、阅读位置和新消息提示","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/desktop/services/desktopChat.js","frontend/scripts/test-desktop-chat.mjs"],"outstanding":"分页、去重、字段事件代际合并与可见已读、新消息提示已实现，主消息展示有界600条，旧记录可显式搜索上下文；真实大历史滚动及内存待验收。"},
+        { "id": "media-viewing", "label": "接收图片、语音、视频和文件查看", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMessages.vue"], "outstanding": "浏览器实际编解码、下载、音频互斥和长时间播放待验收。" },
+        { "id": "voice-record-send", "label": "录音、取消、预览与语音消息发送", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopVoiceRecorder.vue", "frontend/desktop/services/desktopVoiceCapture.js", "frontend/desktop/components/DesktopMessages.vue", "frontend/scripts/test-desktop-voice.mjs", "frontend/scripts/test-desktop-chat.mjs", "frontend/desktop/scripts/verify-voice-browser.mjs"], "outstanding": "离线合成声音验证真实MediaRecorder→本地16kHz单声道PCM WAV→试听；使用语音后仍需点发送，沿用103消息、拥有URL释放和原ID重试。实际麦克风、Safari/Firefox与新旧手机收到WAV后的播放仍待真实验收，不据合成测试声称跨端已通过。" },
+        {"id":"camera-video-send","label":"相机拍照、录制/选择视频与视频卡片发送","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/flutter/lib/ui/chat_page.dart","frontend/desktop/components/DesktopMessages.vue","frontend/desktop/components/DesktopCameraCapture.vue","frontend/desktop/services/desktopCamera.js"],"outstanding":"显式授权拍照JPEG、能力允许时录制MP4及视频选取解码封面，发送原104视频消息；迟到授权/取消/切页释放设备。不支持MP4录制明确提示改选文件；真机/编解码/旧端接收待验收。"},
+        {"id":"emoji-stickers","label":"常用表情及原24个自定义贴纸库","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/flutter/lib/ui/custom_message.dart","frontend/config/stickers.js"],"outstanding":"原24个自定义贴纸选择/发送/显示，沿用原210协议，不以Unicode表情代替贴纸；真实旧新端互通待验收。"},
+        { "id": "mentions", "label": "@成员、@所有人和权限校验", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMentionPicker.vue", "frontend/desktop/services/desktopMentions.js", "frontend/desktop/components/DesktopMessages.vue", "frontend/scripts/test-desktop-mentions.mjs", "frontend/scripts/test-desktop-chat.mjs"], "outstanding": "沿用106及全员Tag，普通成员可提醒所有人、最多10个单人成员且与全员互斥；权威本人群身份、禁言、收件成员分页复核及账号代际有离线测试。实际旧新群提醒、点击@查看成员及大群效率仍待验收。" },
+        { "id": "copy-own-revoke", "label": "复制文字与撤回本人消息", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMessages.vue"] },
+        {"id":"forward-delete-favorite-report","label":"转发、删除消息、添加收藏与举报","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopForwardDialog.vue","frontend/desktop/services/desktopForward.js","frontend/desktop/components/DesktopMessages.vue","frontend/scripts/test-desktop-forward.mjs","frontend/desktop/components/DesktopMessageActions.vue","frontend/desktop/services/desktopMessageActions.js"],"outstanding":"原SDK转发/删除与原favorite/report接口在新桌面实现，包含中文确认/理由、owner/session/context检查及删除终态防迟到历史复活；真实写入待验收。"},
+        {"id":"message-multiselect-forward","label":"已发布旧端范围内的多选/合并转发","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/flutter/PARITY.md","frontend/desktop/components/DesktopMessages.vue","frontend/desktop/components/DesktopForwardDialog.vue","frontend/scripts/test-desktop-forward.mjs"],"outstanding":"最多100条逐条/原107合并转发，源消息资格与目标权限复核，未知结果保留原ID显式重试；真实送达与跨端合并卡片待验收。"},
+        {"id":"history-search-locate","label":"消息搜索、分类筛选、搜索结果精确定位","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessageSearch.vue","frontend/desktop/services/desktopMessageSearch.js","frontend/scripts/test-desktop-message-search.mjs","frontend/desktop/scripts/verify-messages-browser.mjs"],"outstanding":"会话内搜索和精确client/serverID定位，前后文每侧20至200条；后文来自已扫描且归属验证的较新记录，不假造SDK reverse API。旧端没有已发布的跨会话全局搜索。真实大历史、滚动与上下文实时一致性待验收。"},
+        {"id":"read-receipts","label":"单聊已读、群已读/未读详情","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/flutter/lib/ui/group_read_page.dart","frontend/scripts/test-desktop-chat.mjs","frontend/desktop/components/DesktopMessageActions.vue","frontend/api/openim.js","frontend/scripts/test-im-listener-ownership.mjs"],"outstanding":"群实时已读计数、readUserIDs/unreadUserIDs按20人成员分页已实现，核验本人已发送消息seq/clientID与群归属；共享HTTP helper在初始化前固定owner/session/token/origin。合成名单20+5与未读页通过；真实服务端回执待验收。"},
+        {"id":"group-moderation-revoke","label":"管理员撤回与新鲜角色校验","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/flutter/lib/im/group_message_service.dart","frontend/desktop/components/DesktopMessages.vue","frontend/desktop/services/desktopMessageActions.js","frontend/scripts/test-desktop-message-completion.mjs"],"outstanding":"沿用原撤回接口，新鲜本人/目标角色复核，禁止同级与群主越权，响应保持111终态；真实多角色与对端显示待验收。"},
+        { "id": "group-readonly-mute", "label": "退群、解散、禁言与客服发送限制", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMessages.vue", "frontend/desktop/services/desktopChat.js", "frontend/utils/groupAccess.js"] }
+      ]
+    },
+    {
+      "id": "compatible-messages",
+      "label": "新旧兼容消息",
+      "mobileEvidence": ["frontend/flutter/lib/im/custom_messages.dart", "frontend/flutter/lib/ui/custom_message.dart"],
+      "features": [
+        { "id": "meeting-invite-cards", "label": "原220会议卡片展示与进入准备页", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMessages.vue", "frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js", "frontend/pages/desktop/index.vue"] },
+        {"id":"live-invite-cards","label":"原230直播邀请卡展示与进入","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/pages/live/watch.vue","frontend/desktop/components/DesktopMediaWorkspace.vue"],"outstanding":"原直播邀请卡进入新桌面内观看工作区，不再跳出到手机版布局；真实跨端邀请/音视频待验收。"},
+        {"id":"system-call-record-messages","label":"系统通知、撤回提示与通话记录消息","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopMessages.vue","frontend/flutter/lib/im/custom_messages.dart","frontend/desktop/services/desktopMessagePresentation.js","frontend/desktop/components/DesktopRichMessage.vue"],"outstanding":"原200多层JSON/extension/payload/snake-case通话记录、中文结果/时长、单聊再次呼叫，以及群退出/踢人/解散/禁言/公告与管理撤回提示已实现。浏览器未实际呼叫。"},
+        {"id":"user-merged-location-cards","label":"收到的用户卡片、合并消息和位置消息","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/flutter/lib/ui/custom_message.dart","frontend/desktop/components/DesktopMessages.vue","frontend/desktop/components/DesktopRichMessage.vue"],"outstanding":"接收查看原108资料、107合并子消息与安全附件、109校验范围后的坐标/复制；未新增旧端未发布的发送能力。真实兼容历史载荷待验收。"}
+      ]
+    },
+    {
+      "id": "contacts",
+      "label": "好友与关系管理",
+      "mobileEvidence": ["frontend/flutter/lib/ui/contacts_page.dart", "frontend/flutter/lib/ui/social_pages.dart", "frontend/flutter/lib/im/social_service.dart"],
+      "features": [
+        { "id": "friend-list-detail-search", "label": "好友列表、姓名/备注搜索、资料详情与发消息", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopContacts.vue", "frontend/desktop/services/desktopContacts.js"] },
+        {"id":"friend-search-add-reason","label":"精确账号搜索、添加好友和申请说明","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopContacts.vue","frontend/desktop/services/desktopContacts.js"],"outstanding":"桌面用户查找、可编辑申请理由及重复提交保护已实现；真实审批通知待验收。"},
+        {"id":"friend-applications","label":"收到/发出的申请、同意与拒绝","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopContacts.vue","frontend/pages/contact/applicationList/index.vue","frontend/desktop/components/DesktopContactManager.vue","frontend/scripts/test-desktop-contact-management.mjs"],"outstanding":"新桌面申请列表、同意/拒绝及发送理由已实现；真实双端审批同步待验收。"},
+        { "id": "friend-remark-delete", "label": "修改备注与删除好友确认", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopContacts.vue", "frontend/desktop/services/desktopContacts.js"] },
+        { "id": "friend-blocklist", "label": "拉黑、移出黑名单与黑名单列表", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopContacts.vue", "frontend/desktop/services/desktopContacts.js"] },
+        {"id":"contact-privacy-protection","label":"群来源隐私、标识脱敏、客服保护","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/services/desktopContacts.js","frontend/desktop/components/DesktopMessages.vue","frontend/pages/common/userCard/index.vue","frontend/desktop/services/desktopContactManagement.js"],"outstanding":"新桌面群来源用户卡、关系/隐私判断和操作前复核已实现；真实角色矩阵待验收。"}
+      ]
+    },
+    {
+      "id": "groups",
+      "label": "群组与群管理",
+      "mobileEvidence": ["frontend/flutter/lib/ui/group_pages.dart", "frontend/flutter/lib/ui/social_pages.dart"],
+      "features": [
+        { "id": "joined-groups-create", "label": "已加入群、搜索、选择好友建群", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopContacts.vue", "frontend/desktop/services/desktopContacts.js"] },
+        { "id": "group-code-join", "label": "六位邀请码查询、群名核对、加入/申请", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopContacts.vue", "frontend/desktop/services/desktopContacts.js"] },
+        {"id":"group-invite-code-members","label":"群邀请码展示/分享、群成员分页与搜索","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopContacts.vue","frontend/pages/conversation/groupQr/index.vue","frontend/pages/conversation/groupMembers/index.vue","frontend/desktop/components/DesktopContactManager.vue"],"outstanding":"新桌面群号复制、邀请好友、分页成员与资料入口已实现；完整大群及跨端加入待验收。"},
+        {"id":"group-profile-announcement","label":"群头像、群名、公告与本人群昵称","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopContacts.vue","frontend/desktop/components/DesktopMessages.vue","frontend/pages/conversation/groupSettings/index.vue","frontend/desktop/components/DesktopContactManager.vue","frontend/desktop/services/desktopContactManagement.js"],"outstanding":"新桌面群头像/资料/公告编辑，角色复核与部分成功反馈已实现；真实多角色更新待验收。"},
+        {"id":"group-approval-discovery-policy","label":"入群审批、成员可见性与群内加好友策略","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/pages/contact/applicationList/index.vue","frontend/pages/conversation/groupSettings/index.vue","frontend/desktop/components/DesktopContactManager.vue"],"outstanding":"新桌面入群审批、搜索/邀请限制已实现，沿用原接口与角色模型；真实审批链待验收。"},
+        {"id":"group-member-admin-mute","label":"邀请/移除成员、管理员、单人/全员禁言","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/pages/conversation/groupSettings/index.vue","frontend/pages/conversation/groupMembers/index.vue","frontend/desktop/components/DesktopContactManager.vue","frontend/scripts/test-desktop-contact-management.mjs"],"outstanding":"新桌面分页成员、管理员设置、踢人、全员/个人禁言与新鲜角色复核已实现；成员搜索覆盖已加载范围，真实大群及权限改变待验收。"},
+        {"id":"group-transfer-leave-dissolve","label":"群主转让、退群与解散确认","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/pages/conversation/groupSettings/index.vue","frontend/pages/conversation/groupMembers/index.vue","frontend/desktop/components/DesktopContactManager.vue","frontend/desktop/components/DesktopMessages.vue"],"outstanding":"新桌面群转让/退出/解散与确认已实现；成功后当前会话转只读/清理管理入口。真实双端事件待验收。"}
+      ]
+    },
+    {
+      "id": "discovery-content-favorites",
+      "label": "发现、内容与收藏",
+      "mobileEvidence": ["frontend/flutter/lib/ui/discover_page.dart", "frontend/flutter/lib/ui/browser_page.dart", "frontend/flutter/lib/ui/favorites_page.dart"],
+      "features": [
+        { "id": "discover-apps-ads-news", "label": "应用、广告、资讯与后台开关", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopDiscover.vue", "frontend/api/discover.js"] },
+        {"id":"article-browser","label":"完整文章与内置浏览器","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopDiscover.vue","frontend/pages/discover/article/index.vue","frontend/pages/discover/browser/index.vue","frontend/scripts/test-desktop-discover.mjs","frontend/desktop/services/desktopBrowser.js","frontend/desktop/scripts/verify-content-browser.mjs"],"outstanding":"本地文章、外部网站确认页、网址/原Bing搜索和当前账号最近访问已实现；后台开关禁止深链绕过，外部网站新标签打开，不嵌入未知站点。"},
+        {"id":"link-navigation-safety","label":"URL安全、返回、网页分享与复制","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/navigation.js","frontend/desktop/components/DesktopDiscover.vue","frontend/pages/discover/browser/index.vue","frontend/pages/desktop/index.vue","frontend/scripts/test-desktop-routing.mjs"],"outstanding":"原路由显式映射到新工作区，外部仅http(s)、拒绝凭据URL且用户二次点击打开。真实外站及分享接收路径待验收。"},
+        { "id": "favorite-list-search-delete", "label": "收藏列表、搜索、分页与删除确认", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopFavorites.vue"] },
+        {"id":"favorite-original-location","label":"收藏定位原消息","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopFavorites.vue","frontend/pages/conversation/chat/index.vue","frontend/scripts/test-desktop-workspace.mjs"],"outstanding":"收藏跳转新聊天精确消息搜索，单飞/隐藏取消/身份保护；未定位到明确提示继续查找，不冒充跳到最新消息即已定位。真实历史定位待验收。"},
+        {"id":"favorite-forward-copy","label":"收藏转发与复制","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/flutter/lib/ui/favorites_page.dart","frontend/desktop/components/DesktopFavorites.vue","frontend/desktop/components/DesktopForwardDialog.vue"],"outstanding":"收藏快照复制及新桌面选人转发已接；会话内收到的撤回事件关闭转发，未知历史撤回不声称经过服务端复核。真实投递/撤回与跨端待验收。"}
+      ]
+    },
+    {
+      "id": "profile-settings",
+      "label": "我的、邀请与设置",
+      "mobileEvidence": ["frontend/flutter/lib/ui/account_page.dart", "frontend/flutter/lib/ui/profile_editor.dart", "frontend/flutter/lib/ui/about_version_tile.dart"],
+      "features": [
+        { "id": "profile-overview", "label": "个人概览、账号标识与签名", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopAccount.vue"] },
+        {"id":"profile-edit-avatar","label":"头像上传、昵称、签名、性别、生日","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopAccount.vue","frontend/pages/profile/editInfo/index.vue","frontend/scripts/test-desktop-account-lifecycle.mjs"],"outstanding":"原字段资料编辑、头像选择/本地预览/显式保存已实现；部分成功立即同步头像、隐藏后不再提交下一步。真实上传存储待验收。"},
+        { "id": "invite-code-link-copy", "label": "邀请码、邀请链接和真实复制反馈", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopAccount.vue", "frontend/desktop/navigation.js"] },
+        {"id":"invite-stats-trends-records","label":"邀请统计、趋势与记录","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopAccount.vue","frontend/pages/profile/invite/index.vue"],"outstanding":"新桌面邀请统计、趋势、记录及邀请码/链接复制已实现；真实数据及跨端注册待验收。"},
+        {"id":"password-privacy-settings","label":"修改密码、隐私管理及账号设置","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopAccount.vue","frontend/pages/profile/settings/index.vue","frontend/pages/profile/privacy/index.vue"],"outstanding":"原密码/隐私接口在新桌面表单中使用；切页清理密码、防重复提交及中文错误。真实密码修改与隐私生效待验收。"},
+        {"id":"cache-cleanup-logout","label":"附件缓存、清除本机副本、退出与数据保护","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopAccount.vue","frontend/pages/profile/settings/index.vue","frontend/utils/attachmentCache.js","frontend/desktop/services/desktopAccount.js","frontend/scripts/test-desktop-account-lifecycle.mjs"],"outstanding":"仅清当前账号草稿、通知偏好和最近访问，不清其他账号或服务器记录；SDK挂起最多等待2.5秒后本地退出并完整重载，远端注销未确认明确提示。真实服务端注销待验收。"},
+        {"id":"help-feedback-legal","label":"帮助、反馈、举报与法律内容","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/desktop/components/DesktopAccount.vue","frontend/pages/profile/help/index.vue"],"outstanding":"新桌面帮助与反馈已接原feedback接口；未编造新的法律协议或替代原注册政策。真实反馈受理待验收。"},
+        {"id":"version-diagnostics","label":"版本兼容、升级说明与五击当前线路","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/flutter/lib/ui/about_version_tile.dart","frontend/desktop/components/DesktopAccount.vue","frontend/desktop/services/desktopAccount.js"],"outstanding":"关于页面显示版本，五次点击才揭示当前线路origin，不暴露密钥/token；离线回归通过。浏览器升级不调用WGT。"}
+      ]
+    },
+    {
+      "id": "calls",
+      "label": "语音、视频通话与媒体恢复",
+      "mobileEvidence": ["frontend/flutter/lib/ui/call_page.dart", "frontend/flutter/lib/calls/call_controller.dart", "frontend/flutter/lib/calls/hybrid_call_media.dart"],
+      "features": [
+        { "id": "call-entry-signaling", "label": "语音/视频通话入口和原呼叫信令", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMessages.vue", "frontend/desktop/components/DesktopMediaWorkspace.vue", "frontend/store/call.js", "frontend/desktop/scripts/test-desktop-media.mjs"], "outstanding": "新桌面内呼叫复用原store；仅当前新版桌面通过事件打开媒体工作区，旧H5/App导航保留。来电、完整信令时序和新旧端互通仍需真实验收。" },
+        { "id": "call-incoming-state-controls", "label": "呼入、接听、拒绝、取消、忙线、超时、挂断", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/pages/call/index.vue", "frontend/desktop/components/DesktopMediaWorkspace.vue", "frontend/store/call.js", "frontend/scripts/test-app-call-media-bridge.mjs"], "outstanding": "原通话状态机在桌面内嵌视图呈现，关闭经过确认/挂断；旧App返回聊天/TabBar和原生事件桥离线回归已通过，真实接听/拒绝/超时/挂断仍未验收。" },
+        {"id":"call-media-controls","label":"摄像头、麦克风、扬声器、设备切换和收起","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/pages/call/index.vue","frontend/store/call.js","frontend/pages/desktop/index.vue","frontend/desktop/components/DesktopMediaWorkspace.vue","frontend/desktop/components/DesktopCallDevices.vue","frontend/desktop/services/desktopCallDevices.js","frontend/desktop/scripts/test-desktop-call-devices.mjs","frontend/desktop/scripts/verify-media-browser.mjs"],"outstanding":"新桌面显式枚举麦克风/摄像头/音频输出，浏览器setSinkId与实际SDK方法双重能力探测；TRTC增量切换不改变静音，LiveKit仅true视成功，切账号/会话/隐藏失效与失败保留原选择已离线验证17组。媒体工作区收起保持挂载。真实权限、蓝牙耳机、声道与设备切换仍待验收。"},
+        { "id": "call-records", "label": "通话记录和时长", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopCallRecords.vue", "frontend/desktop/services/desktopCalls.js", "frontend/desktop/services/desktopMediaBusiness.js", "frontend/desktop/scripts/test-desktop-media.mjs", "frontend/desktop/scripts/verify-media-browser.mjs"], "outstanding": "新桌面筛选/分页/回拨连接原记录接口，配置初始化后owned transport隔离账号；离线1440/1024真实SFC记录页已验证，真实历史数据和回拨需验收。" },
+        { "id": "call-provider-fallback-recovery", "label": "原TRTC/批准式LiveKit备用线路与网络恢复", "implementation": "partial", "runtimeAcceptance": "pending", "evidence": ["frontend/store/call.js", "frontend/pages/call/index.vue", "frontend/flutter/lib/calls/media_policy.dart", "frontend/scripts/verify-call-media-routing.mjs", "frontend/scripts/test-call-connection-recovery.mjs"], "outstanding": "原TRTC与显式批准备用线路保持，媒体路由/恢复离线门禁通过；没有更换第三方，也不以离线守卫测试代表真实跨境恢复与端到端互通已完成。" },
+        { "id": "call-interruption-cross-platform", "label": "音频中断、耳机、标签页生命周期与国内外跨端互通", "implementation": "pending", "runtimeAcceptance": "pending", "evidence": ["frontend/flutter/PARITY.md", "frontend/pages/call/index.vue"], "outstanding": "旧安卓/旧苹果/新Flutter/新PC双方角色、单向视频回归和蓝牙耳机必须真实验收。" }
+      ]
+    },
+    {
+      "id": "meetings",
+      "label": "会议与预约协作",
+      "mobileEvidence": ["frontend/flutter/lib/ui/meeting_pages.dart", "frontend/flutter/lib/ui/meeting_in_call_workspace.dart", "frontend/flutter/lib/meetings/meeting_controller.dart"],
+      "features": [
+        { "id": "meeting-agenda-history", "label": "我的会议、参与记录、状态、分页及当前页议程排序", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js"] },
+        { "id": "meeting-quick-schedule", "label": "快速创建、主题密码及预约时间", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js", "frontend/desktop/scripts/test-desktop-meetings.mjs"], "outstanding": "新表单保持原创建/预约接口；创建后在桌面媒体工作区内挂载原媒体引擎的desktopMode房间。实际创建、时区和跨端会议状态仍待验收。" },
+        { "id": "meeting-join-preparation", "label": "会议号/完整邀请识别、会中名称与密码准备", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js", "frontend/pages/desktop/index.vue", "frontend/pages/meeting/room.vue", "frontend/desktop/services/desktopMediaApi.js"], "outstanding": "卡片点击只预填；显式提交后由桌面内嵌房间负责join/媒体连接，保持会中名称trim/80字符与创建者入会例外。原API改用桌面owned transport且无401写重放；真实入会仍待验收。" },
+        { "id": "meeting-prejoin-invitation", "label": "不入会复制完整邀请、复制会议号和发送好友/群", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js"], "outstanding": "原220消息、账号隔离、确认发送和同消息显式重试已写；跨端卡片接收仍需真实验收。" },
+        { "id": "meeting-permission-requests", "label": "会议权限申请、授权状态与申请记录", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetingAccess.vue", "frontend/desktop/services/desktopMeetings.js", "frontend/desktop/services/desktopMediaBusiness.js", "frontend/desktop/scripts/test-desktop-media.mjs", "frontend/desktop/scripts/verify-media-browser.mjs"], "outstanding": "新桌面原生权限状态、可申请项、说明、提交与记录分页已接原API；离线已授权/未授权/错误/分页和真实SFC布局验证通过，后台审批与跨端刷新待真实验收。" },
+        { "id": "meeting-schedule-edit", "label": "修改已有预约", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js", "frontend/desktop/scripts/test-desktop-meetings.mjs"], "outstanding": "新编辑表单连接原update；提交前核验本人/预约状态/can_schedule，保留人数时长且不修改密码，不自动重放写入。仍需真实浏览器与后端读回验证。" },
+        { "id": "meeting-schedule-cancel", "label": "确认取消本人预约", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js", "frontend/desktop/scripts/test-desktop-meetings.mjs"], "outstanding": "新确认弹窗显示目标，写入前重新核验本人和scheduled状态。取消权限遵循原后台，不因can_schedule收回而禁止本人取消。仍需真实浏览器与持久状态验收。" },
+        { "id": "meeting-scheduled-host-start", "label": "主持人开始预约会议", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopMeetings.vue", "frontend/desktop/services/desktopMeetings.js", "frontend/pages/meeting/room.vue", "frontend/desktop/scripts/test-desktop-meetings.mjs"], "outstanding": "本人预约卡片提供主持会议并重新校验owner/status/权限，沿用原start合同；后端允许预约时间前保持scheduled，不伪称立即开始计时。真实预约主持、倒计时与参会互通待验收。" },
+        { "id": "meeting-stage-participants-host", "label": "会中画面、成员、改名、静音、踢人和结束/离开", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/pages/meeting/room.vue", "frontend/desktop/components/DesktopMediaWorkspace.vue", "frontend/desktop/services/desktopMediaApi.js", "frontend/desktop/scripts/test-desktop-media.mjs"], "outstanding": "desktopMode同屏舞台、原生桌面成员面板、固定媒体控制、改名/移除确认/全员静音和结束/离开已接原媒体服务。离线编译与媒体壳fixture不等于真实多人SDK画面或主持权限验收。" },
+        {"id":"meeting-persistent-discussion","label":"画面与讨论同屏、未读、保留草稿与核心控制","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/pages/meeting/room.vue","frontend/desktop/components/DesktopMediaWorkspace.vue","frontend/pages/desktop/index.vue","frontend/desktop/components/DesktopDiscussion.vue","frontend/desktop/services/desktopDiscussion.js","frontend/desktop/scripts/test-desktop-discussion.mjs","frontend/desktop/scripts/verify-media-browser.mjs"],"outstanding":"新桌面同屏讨论保持历史滚动位置、未读提示和回到最新；收起会话不销毁草稿，确认ACK才清原稿，失败保留，不自动522/401重发，中文IME/229保护与500条内存边界已离线验证。对照手机原有内存草稿范围，实际离会/销毁后不声称持久恢复。真实实时消息、长会与跨端仍待验收。"},
+        { "id": "meeting-screen-sharing", "label": "电脑投屏、屏幕选择、授权所有权与主持人撤销", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/pages/meeting/room.vue", "frontend/desktop/services/desktopMediaApi.js", "frontend/desktop/scripts/test-desktop-media.mjs"], "outstanding": "新桌面常驻共享/停止共享/主持撤销入口复用原浏览器采集与后台所有权合同，仅显式点击后采集；实际系统选窗、远端画面和结束释放需真实验收。" }
+      ]
+    },
+    {
+      "id": "live",
+      "label": "低延迟直播与PC开播",
+      "mobileEvidence": ["frontend/flutter/lib/ui/live_pages.dart", "frontend/flutter/lib/live/live_controller.dart", "frontend/flutter/lib/live/webrtc_live_playback.dart"],
+      "features": [
+        { "id": "live-list-entry", "label": "直播列表、ID/邀请识别与观看入口", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopLive.vue", "frontend/desktop/services/desktopMediaBusiness.js", "frontend/pages/desktop/index.vue"] },
+        { "id": "live-invite-copy-share", "label": "复制邀请、好友/群分享", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/desktop/components/DesktopLive.vue", "frontend/desktop/components/DesktopMediaInvitation.vue", "frontend/desktop/services/desktopLiveShare.js", "frontend/desktop/scripts/test-desktop-live-share.mjs", "frontend/desktop/scripts/test-desktop-media.mjs"], "outstanding": "新桌面选择好友/群与复制邀请不跳旧选择页，独立适配器保留账号/SDK/ACK校验、部分成功和原ID显式重试；隐藏页关闭选择。真实收发与新旧端邀请卡片仍需验收。" },
+        { "id": "live-low-latency-watch", "label": "快直播、全屏、播放暂停、断流恢复和真实声音", "implementation": "new-ui", "runtimeAcceptance": "pending", "evidence": ["frontend/pages/live/watch.vue", "frontend/desktop/components/DesktopMediaWorkspace.vue", "frontend/desktop/services/desktopMediaApi.js", "frontend/desktop/scripts/test-desktop-media.mjs"], "outstanding": "桌面内嵌观看页保持原LEBPlayer/WebRTC快直播与控制，不降级HLS。离线验证协议和生命周期不代表真实声音、首帧、重连或端到端延迟已验收。" },
+        {"id":"live-discussion-status","label":"直播讨论、状态同步、未读与草稿","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/pages/live/watch.vue","frontend/pages/live/index.vue","frontend/services/system-realtime.js","frontend/desktop/services/desktopMediaApi.js","frontend/desktop/components/DesktopDiscussion.vue","frontend/desktop/services/desktopDiscussion.js","frontend/desktop/scripts/test-desktop-discussion.mjs","frontend/desktop/scripts/verify-media-browser.mjs"],"outstanding":"观看/主持均接新原生同屏讨论：历史滚动不跳、未读和回到最新、收起保留草稿、确认服务器id/owner/content后才清空，不自动重发；中文IME与500条边界已离线验证。保持原状态同步。手机也仅内存草稿，实际退出后持久恢复未承诺；真实消息顺序、迟到状态和长时间使用待验收。"},
+        { "id": "pc-live-host-publishing", "label": "PC创建直播、设备选择、开播/恢复/停止", "implementation": "new-ui", "runtimeAcceptance": "pending", "platformScope": "pc-only-existing-capability", "evidence": ["frontend/desktop/components/DesktopLive.vue", "frontend/pages/live/index.vue", "frontend/desktop/services/desktopMediaApi.js", "frontend/utils/livePublisherState.js", "frontend/scripts/test-live-publisher-lifecycle.mjs"], "outstanding": "新桌面工作台、显式设备枚举/选择、原推流/ready/恢复/停止已接；旧13组发布生命周期加2组desktop owned传输/切账号行为通过。媒体壳fixture不启动摄像头，真实推流、设备与稳定性仍待验收且未部署。" },
+        { "id": "pc-live-cohost-approvals", "label": "PC连麦申请、主持人审批与移除", "implementation": "new-ui", "runtimeAcceptance": "pending", "platformScope": "pc-only-existing-capability", "evidence": ["frontend/pages/live/index.vue", "frontend/pages/live/watch.vue", "frontend/desktop/services/desktopMediaApi.js"], "outstanding": "新桌面媒体工作区内保留原连麦申请/审批/移除及状态同步，不改接口；真实双角色连麦、抢占、拒绝与媒体释放未验收。" },
+        { "id": "pc-live-screen-sharing", "label": "PC直播共享屏幕、设备切换与收回", "implementation": "new-ui", "runtimeAcceptance": "pending", "platformScope": "pc-only-existing-capability", "evidence": ["frontend/pages/live/index.vue", "frontend/pages/live/watch.vue", "frontend/utils/liveCapture.js", "frontend/desktop/services/desktopMediaApi.js"], "outstanding": "桌面工作区保留原主持/连麦投屏与停止入口，系统采集仅显式点击触发；真实浏览器系统选窗、共享混流、切换与撤销释放仍待验收。" },
+        { "id": "live-capacity-interruptions", "label": "大型会议式观看、生命周期、重连和容量", "implementation": "pending", "runtimeAcceptance": "pending", "evidence": ["frontend/flutter/PARITY.md", "frontend/pages/live/watch.vue"], "outstanding": "没有新PC多观众压测、端到端延迟、音频、长时间和真实网络恢复证明。" }
+      ]
+    },
+    {
+      "id": "notifications-release",
+      "label": "通知、生命周期与发布验收",
+      "mobileEvidence": ["frontend/flutter/lib/notifications/push_controller.dart", "frontend/flutter/lib/app_controller.dart", "frontend/flutter/PARITY.md"],
+      "features": [
+        {"id":"desktop-unread-background","label":"未读角标、后台/隐藏页与重连","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/pages/desktop/index.vue","frontend/desktop/components/DesktopMessages.vue","frontend/services/push.js","frontend/desktop/services/desktopNotifications.js"],"outstanding":"新未读角标/页面标题与后台通用消息提醒已接；仅已授予且当前账号启用时通知，过滤同步/重复/自己/免打扰消息。真实浏览器系统通知待验收。"},
+        {"id":"desktop-notification-permission","label":"浏览器通知授权、设置和真实送达","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/services/push.js","frontend/desktop/components/DesktopAccount.vue","frontend/desktop/services/desktopNotifications.js"],"outstanding":"用户点击才申请浏览器通知，拒绝后提供设置指引；无权限不妨碍聊天。此方案需网页保持打开，非离线Web Push。"},
+        {"id":"notification-click-routing","label":"通知点击等待认证/IM后进入目标","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/services/push.js","frontend/pages/desktop/index.vue","frontend/services/post-auth-bootstrap.js","frontend/desktop/services/desktopNotifications.js"],"outstanding":"点击通知重新查当前会话、校验原owner/session后进入新桌面聊天；旧通知不跳入替换账号。真实锁屏/浏览器行为待验收。"},
+        {"id":"logout-expiry-notification-cleanup","label":"退出、过期、换号、过期来电和通知清理","implementation":"new-ui","runtimeAcceptance":"pending","evidence":["frontend/utils/sessionExit.js","frontend/services/push.js","frontend/pages/desktop/index.vue","frontend/desktop/services/desktopNotifications.js","frontend/desktop/components/DesktopAccount.vue","frontend/scripts/test-desktop-account-lifecycle.mjs"],"outstanding":"退出/身份冲突清理当前网页通知、媒体与路由；迟到通知点击无效，SDK挂起不阻止本地退出。真实跨标签页/推送提供方验收待完成。"},
+        { "id": "desktop-native-limits", "label": "浏览器与Android/iOS原生通知能力边界", "implementation": "pending", "runtimeAcceptance": "pending", "evidence": ["frontend/flutter/PARITY.md", "frontend/services/push.js"], "outstanding": "APNs、PushKit/CallKit、安卓前台服务不是浏览器实现；业务对应须明确PC可支持的通知行为而不是伪装等同。" },
+        {"id":"browser-release-rollback","label":"独立入口、旧新并存、构建发布和切换验收","implementation":"partial","runtimeAcceptance":"pending","evidence":["frontend/desktop/navigation.js","frontend/pages/desktop/index.vue","frontend/pages.json"],"outstanding":"新PC已整合为独立浏览器入口，并保留旧PC；离线行为与真实SFC浏览器回归单独记录。尚未替换生产首页、部署或完成真实账号/音视频跨端验收。"}
+      ]
+    }
+  ],
+  "crossCuttingAcceptance": [
+    { "id": "contract-compatibility", "runtimeAcceptance": "pending", "requirement": "现有接口/账号策略/第三方/旧消息payload不变；新PC、旧PC、Flutter、旧手机双向验证。" },
+    { "id": "branding-language-accessibility", "runtimeAcceptance": "pending", "requirement": "官方Logo及三套本地字体，中文用户文案；键盘/焦点/大字体/窄窗口/对比度和无障碍。", "evidence": ["PRODUCT_REQUIREMENTS.md", "frontend/desktop/desktop.css"] },
+    { "id": "performance", "runtimeAcceptance": "pending", "requirement": "真实浏览器会话/消息规模、输入、滚动、页面切换、媒体播放与内存；不能以机制测试或编译宣称稳定帧率。" },
+    { "id": "permissions-media-safety", "runtimeAcceptance": "pending", "requirement": "不在列表/准备/分享时开启媒体；权限拒绝、取消、重复操作、标签隐藏/导航/设备丢失正确恢复和释放。" },
+    { "id": "session-data-safety", "runtimeAcceptance": "pending", "requirement": "账号代际与原SDK身份一致，清理限本账号生成副本；异步迟到不污染新账号，不自动重复未知结果的写入。" },
+    { "id": "real-browser-old-new-matrix", "runtimeAcceptance": "pending", "requirement": "Chrome/Edge及支持范围内其他浏览器与旧新手机的实际消息/文件/语音/视频/通话/会议/直播验证。" },
+    { "id": "server-deployment", "runtimeAcceptance": "pending", "requirement": "测试服后端已部署通话过期与建群token隔离修复并单独留证；新版PC网页仅本地构建，未替换正式入口。正式发布仍需独立验证，不绕过执行限制。" }
+  ]
+}

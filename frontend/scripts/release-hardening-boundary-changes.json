@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "purpose": "Independent-review release hardening allowlist",
+  "fullFiles": {
+    "api/auth.js": {
+      "oldSha256": "11f478c22c2ef1fdb17f45b78601149bf67447b4f827ae4a6c228df76ec78dc1",
+      "newSha256": "8c733335e859a58df855fdd77f7027825a15235002bb309a1bde7e53e2db5000",
+      "reason": "Remove the retired external SSO endpoint while preserving first-party login, registration, recovery, and logout APIs."
+    },
+    "api/call.js": {
+      "oldSha256": "798eb9bc2e84d2193c6e1a1b6577da5c97c093e1d37ab41c0909f7f0dd9975d9",
+      "newSha256": "0f190ce582bf5b35c67a85256d8221e2b8214614e8256c05a36927168a6a7ba0",
+      "reason": "Expose the authenticated whole-call CN2 fallback transaction used when the Tencent RTC primary path is unavailable, and allow silent initiate so business access denials are presented once."
+    },
+    "api/chatSetting.js": {
+      "oldSha256": "9e09f800b0685e92257cbfebcad2e3c28e0171c05be69c444d0f5a41099f5a90",
+      "newSha256": "f7325c08bab206512eef88932fad1e03ba96ca78d35d647bd575d6de6147cd31",
+      "reason": "Expose the reviewed cross-platform conversation setting operations used by single and group chat workflows."
+    },
+    "api/config.js": {
+      "oldSha256": "90b497b0192ad2f6e754a6d11ce99aee5c611885d5c7e3aca5fcea58fdbb7662",
+      "newSha256": "c860148098b7009f32f48faad65b56611f953f99e2765696da5d73ee356a0113",
+      "reason": "Preserve authenticated runtime application configuration lookup across the current mobile and H5 clients."
+    },
+    "api/group.js": {
+      "oldSha256": "b298310a93f77620fe40c52b4fdcd7f0d33706574a7abcf3f685ee22bea88dc3",
+      "newSha256": "341142fd3a4748cffa92a575fb107a4cbea7ab35ab45031f4f32e46e31d95707",
+      "reason": "Expose member nickname, invite-code, and approved-member reconciliation operations used by the reviewed group workflows."
+    },
+    "api/request.js": {
+      "oldSha256": "4b4158568b568363af4753c73233c0bf059b8ffde60ba193b84ccc4560d42ad8",
+      "newSha256": "e1f9ae93463a4c8c62bc5625f4087af4d9da2f15ee421e5cb33655158005434c",
+      "reason": "Preserve authentication diagnostics while treating HTTP and business 401 responses as expired sessions unless the caller explicitly opts out, and attach server msg_key on business errors for client access mapping."
+    },
+    "api/user.js": {
+      "oldSha256": "07f8749a655c9db750eacc8442a4369d684c4e253b93bcd0de367dd01a57bc4d",
+      "newSha256": "632d505fa72d5e69cbcc27b251b81b419c94ba9fe4e022a7a566434a6397e8b8",
+      "reason": "Expose friend remark synchronization and carry a verified group source into profile capability lookups, and allow silent group-member search so membership denials are presented by the caller."
+    },
+    "composables/useIMListener.js": {
+      "oldSha256": "df0173d64a7a8c48d96edf44cc702b87293a4f0b46cd98fb41bc7f54a96f8ba8",
+      "newSha256": "6ac4ed5f11031790b0f3b44b3645e217f34df505dc360d7211ffc4a0d5e96e65",
+      "reason": "Preserve platform-aware IM synchronization while removing wallet-specific custom-message filtering from the global listener."
+    },
+    "composables/useIMSDK.js": {
+      "oldSha256": "5261b6bd74f5bd9493383e4eac1a9c3aebbc74ab55b94746aab70d873b0b800f",
+      "newSha256": "aaac9b472a0e3bd67bbb143b7f21fe01d20c4db64c3edd57b273054de3b848f0",
+      "reason": "Connect OpenIM with the issued runtime platform, serialize recovery, require explicit sync outcomes, and rebuild corrupt H5 sessions without clearing business credentials."
+    },
+    "config/constants.js": {
+      "oldSha256": "611e4244edf8e8e0adbfab55d2a445ae9cd1cd0b489fe20a9f49d0f4f8ab3916",
+      "newSha256": "e8fbfc700b731458d486615de6375f77c991f81a0ab34e464ed1af76e9a7f5aa",
+      "reason": "Retain the canonical call-result custom-message type while removing obsolete wallet and red-packet message constants."
+    },
+    "config/index.js": {
+      "oldSha256": "6e928ca323d227640d0568accd99191bb91e8c70c53ba7ff2e472f0993bf61d0",
+      "newSha256": "2ea7180c93e4feb0070a6d30e95f998333efe2d77ebef0968c45ac9680198170",
+      "reason": "Preserve trusted runtime routing while requiring both a real image and business API response before selecting an App entry domain."
+    },
+    "main.js": {
+      "oldSha256": "060514482b5d200bb52d78936784ddcbdfa05b4b303ee1b38002cbcae1edb1f6",
+      "newSha256": "05dbc5c0a8dce94dfdcd4716788eccba3a0c8370d035afc48cc6bcb8f7485b8d",
+      "reason": "Record App runtime rendering failures and provide a recoverable navigation path instead of leaving a blank screen."
+    },
+    "store/call.js": {
+      "oldSha256": "6b1a0b86ce66ed4f26a6be4456b21ce417ad486f460b874d98103b0e83e9fb9c",
+      "newSha256": "ace819de5682921385bdb1f5ef140d71f22208374a2c2b2d29f28574feb9479b",
+      "reason": "Keep App call recovery observable, complete outgoing cancellation, preserve explicit audio-route state across native and H5 calls, and fail closed on non-friend, blocked, and official-service calls before opening media."
+    },
+    "store/contact.js": {
+      "oldSha256": "35e32f1103733890865b30a005a599217e1d760349e3e8e10898bcd6594e4080",
+      "newSha256": "17ca92ead7907681b82969750574670f521ccc51650b93df84713d8bf92ee18b",
+      "reason": "Preserve usable contact data, filter official service accounts, and reconcile approved group applications with local group state."
+    },
+    "store/conversation.js": {
+      "oldSha256": "3f0e80abdd6a3fdd89e145bb546853c464dc562978375ae76cf9f52c96e91602",
+      "newSha256": "f73d6ef68f1aca3a171851607af45b2857de5607792aa0d43648c7c50bba64f0",
+      "reason": "Prevent false inbox failures during direct-URL SDK initialization by retrying transient loads, rejecting stale request results, and isolating non-critical friend-profile refresh failures."
+    },
+    "store/message.js": {
+      "oldSha256": "5142939b500ee8f9ec963e7339db44d98eb3f5c824235b77a2e2957cb6af630a",
+      "newSha256": "01e8a569afbaa0492ec9c7bcb5a51cae3a26a72745fe9815cd9addda7b62d27c",
+      "reason": "Preserve explicit history state while automatically recovering transient SDK synchronization failures and accepting supported nested response payloads."
+    },
+    "store/user.js": {
+      "oldSha256": "f2f011d0539be1aab8baa220fd99bcdfead2d95fac1785d673bd8025f3f4d92f",
+      "newSha256": "548d785c6145d8b4cef2b01f7afb8d735a1ed0ab0f6bb25298d0ae043f5d1225",
+      "reason": "Preserve the last usable identity while allowing the business profile to refresh independently of an OpenIM profile outage."
+    },
+    "utils/storage.js": {
+      "oldSha256": "898bbca0ac6aa521f3f82a77200ce28ad171002bc030ac676deca88de170c984",
+      "newSha256": "6eabae89b117d9e9bec332de8db47e399bbf8b85f6cf118097274c49a7028492",
+      "reason": "Normalize one canonical official customer-service identity and expose retired service IDs as a separate enforceable identity boundary."
+    }
+  },
+  "vueScriptBlocks": {
+    "App.vue": {
+      "oldSha256": "d0133e52fc61d04206e9d6795deab28c88d1b4d2a1831615ebea7821c80ddad8",
+      "newSha256": "32fc3a1f65635dad15a37bbad9d521b952b7ab3156bceeef7cba53f27e05f122",
+      "reason": "Recover product-critical runtime data and remove the dead external-login route bypass without changing first-party session restoration."
+    },
+    "components/EmptyState/index.vue": {
+      "oldSha256": "bfe6623711fffc98722adc7f4a4c27047c93544ae4fcc7073a86bdfc14080cdf",
+      "newSha256": "4fb7d47933fd69467345040b8d1998cd74309c3e6e00c4d5b1cb9e5c0a70e49f",
+      "reason": "Keep the empty-state component reserved for completed empty results while inbox synchronization uses a separate loading presentation."
+    },
+    "components/MyAvatar/index.vue": {
+      "oldSha256": "d654372e1819d67c046c1e7fec286c1408c57778959d73b5d45c48ec9d9fd90b",
+      "newSha256": "d2126b9c9095b4e00652dc95bf219030081ffc8d49d96a5b32d950d8134447db",
+      "reason": "Force the canonical official-service identity and resolve first-party avatar media through the current approved IM domain."
+    },
+    "components/NavBar/index.vue": {
+      "oldSha256": "9ec8f73c13d8651ae4b368780e0edb034b71dec190e3f1052883a61db74ffa69",
+      "newSha256": "779fc0cbf1349c226673bb0cc36ccc82753362758eceba81753bc5eac2288501",
+      "reason": "Expose the reviewed compact, primary, profile, alignment, and labeled-back variants used by the global reference-design navigation shell."
+    },
+    "pages/call/index.vue": {
+      "oldSha256": "f9ce1087473f1810b291aba9d07b631ba2e20ea632f28cb05208b02962753783",
+      "newSha256": "add4c01319ab9f7e33741b15af6e28fefcbd2c97438ef01394275730f426254c",
+      "reason": "Preserve native call minimization while completing outgoing cancellation and clarifying active audio-route presentation."
+    },
+    "pages/call/records.vue": {
+      "oldSha256": "755e9ac9a3b2297f4275a8474e0afcf85aa92b3b98400b5f8fd2b0090fb129b5",
+      "newSha256": "42f190f6ea61be20b32226dfc6ffd8f9b7663f0fc1a3083546bf4e2d55ee0bd3",
+      "reason": "Keep call-record filters and retry states while preventing callback actions to official-service, blocked, and non-friend identities, and show the server access denial."
+    },
+    "pages/common/contactChoose/index.vue": {
+      "oldSha256": "f023a7ba8f68768bc5954f6a2bafb380312e4fe7ccf5faf5af2775e68579a11e",
+      "newSha256": "762645b7680e75dc84ec58e028e38a89384b58a8285ddf9969484290f4654078",
+      "reason": "Add local target filtering, selection summary, and a guarded confirmation action."
+    },
+    "pages/common/createGroup/index.vue": {
+      "oldSha256": "e62f38a632859eab991e89d6ed757a8be193d83357f69716c8486a33c4d25e46",
+      "newSha256": "9fb5c464db8eb18b6355655ce5922d6e7ba8f4aa3c12fdb4fe274f7921fc163a",
+      "reason": "Prevent duplicate submissions, expose a two-step creation state, and validate the productized group form."
+    },
+    "pages/common/groupCard/index.vue": {
+      "oldSha256": "ce8eefb73a819e92588325ea466ce3d8319fe7fff85bf2e69b1a022e92d3859c",
+      "newSha256": "0e26b1d3312e23c2dff2f2ab9f8620aac00273b279f5eedd2e31bbb11227cb9f",
+      "reason": "Expose loading, retry, copy, and navigation failure feedback for group profile data."
+    },
+    "pages/common/searchUser/index.vue": {
+      "oldSha256": "66c5683d3e8aba8607e3a9b5d2d0d11c3597d4055dfe92425877735d75edca74",
+      "newSha256": "4b9d8f99986dd57e5b08892469e54a483c0097644ebffbc834a7ce48102b9bba",
+      "reason": "Add explicit search failure feedback and render the backend-verified official service identity in user results."
+    },
+    "pages/common/userCard/index.vue": {
+      "oldSha256": "a197ab47444e6dd9b26d4090cb0092f7eeb8c0a0b2aade5ac46807f8d8b1fdf0",
+      "newSha256": "61aaa0787c885e1e534cfefc42bec8e8ceab1ba450ae42ca9742bfbb5603b2e4",
+      "reason": "Expose friend remarks while enforcing backend-verified group profile visibility and group-origin add-friend capability, and show the server access denial when a direct call is rejected."
+    },
+    "pages/contact/addContact/index.vue": {
+      "oldSha256": "58215fc73c01353069d2fc3263952be8f60de2ee77588a765a51be632bf43d12",
+      "newSha256": "e2f44c19b17decc243c92d19991cd92a80efc44403b3feaa56c887a8efd23cd4",
+      "reason": "Add validated QR scanning while preserving the existing group invitation lookup and join flow."
+    },
+    "pages/contact/applicationList/index.vue": {
+      "oldSha256": "92eb47b765cce4c7603dc17033969593a204103fad504b19c86ae11462a44d65",
+      "newSha256": "8efa5486706237ff24496bda720bd12ab11176e114c472cbf0291a0459d3c943",
+      "reason": "Add synchronized request handling, explicit status labels, and approved group member reconciliation after OpenIM accepts an application."
+    },
+    "pages/contact/friendList/index.vue": {
+      "oldSha256": "82971c90f599a28164a9f1a495d4058ad12e2afb091c517e8cafddec48a420c5",
+      "newSha256": "0ca6c2bc2388fc5702f16c5e92b8815fbcde2af7618ccc811f91dfe44a7f09fc",
+      "reason": "Add local friend filtering and a distinct no-match state."
+    },
+    "pages/contact/groupList/index.vue": {
+      "oldSha256": "146cda064479f3abadb67bb205f22725efae683e16e9b8597dec3ed87b98a13a",
+      "newSha256": "08ca5ba872daf6fa103d6d64969774589e835ab46db8dffb8106be5959b2e2d9",
+      "reason": "Add local group filtering and a distinct no-match state."
+    },
+    "pages/contact/index/index.vue": {
+      "oldSha256": "476f708154abfc3c1c58d9d8831a53c6c30cde7d843cd0f1f931aaa38ceeedff",
+      "newSha256": "7f7d013bb8f270e0939add8cc59342fb535b4536b888931a3d916fa6b771db6c",
+      "reason": "Apply the reference contact hierarchy while preserving real friend, group, application, local-search, and user-card business behavior."
+    },
+    "pages/conversation/chat/index.vue": {
+      "oldSha256": "0330f54d9bd3207346d708705482d1ff36f1a453034b459f114afd25d2cb6f41",
+      "newSha256": "0db276cb02db29be04729479e8a4e20fc494dcafd62096d2ab5ff2ebc7a1bc41",
+      "reason": "Add message favorites and source-message location while retaining hardened media and history behavior, and gate call actions with the shared friend, block and official check."
+    },
+    "pages/conversation/groupManage/index.vue": {
+      "oldSha256": "49535eaf1d5e702c5040b2c548eaae39d21a9f8130b6370316836e336e895c7a",
+      "newSha256": "e06a34cf425d48e9f2e83d2ae880e1727993384274eedee246dc5ee8f5429333",
+      "reason": "Restore group context, fail closed on role changes, and keep the LINKX member-discovery switch independent from OpenIM friend permissions."
+    },
+    "pages/conversation/groupMembers/index.vue": {
+      "oldSha256": "e4e74acc524c1f168511527a257a9e5dceeb99716ab8aa7eebbae266a55e7129",
+      "newSha256": "27acd6b0d0ade5e45a3f03933ec620a7731b2686cba6a90c33eba7be5b3ca649",
+      "reason": "Recover route context, enforce the role matrix, apply server-verified display and profile-entry policy to group members, and show the server membership denial when invite search is forbidden."
+    },
+    "pages/conversation/groupSettings/index.vue": {
+      "oldSha256": "85a4e519d2f0ab23a9b12e7a391ced4eeeabe20aecc1fd08e68347475c8fa46c",
+      "newSha256": "061ce12cb8ced587e9cfb505495b582a75ca314222692b551529327e9666206c",
+      "reason": "Expose member nicknames, group QR, and local conversation search from group settings."
+    },
+    "pages/conversation/list/index.vue": {
+      "oldSha256": "be2b1144bb5f1f3177736f3d36b29acd67da1beea474ab28ff26e7e39e4ab467",
+      "newSha256": "43a45daaa31d29393a4f49c9833abf67ecf469eb74d78c731ab2a8b351ee0efa",
+      "reason": "Guard direct-URL inbox loading while using the shared message parser without wallet-specific preview filtering."
+    },
+    "pages/conversation/singleSettings/index.vue": {
+      "oldSha256": "85946f63ce2aabd469714b7c68c10259d39f64795db7d229745474368abfd19d",
+      "newSha256": "86add65fb7f118184df170e9828640610c995ac6f8a4b62d168e8e00f59e067d",
+      "reason": "Expose local conversation search from single-chat settings."
+    },
+    "pages/login/forgotPassword.vue": {
+      "oldSha256": "267f9c72824adf580840eef84deef805fbf5e0559b3bb08b0a1a26b2ddb7b98b",
+      "newSha256": "f564ee7f80d272755480e381ae7c742541f63da66ac438bd297a53d7fc86518f",
+      "reason": "Add recovery-step state, password visibility, and actionable failure feedback."
+    },
+    "pages/login/index.vue": {
+      "oldSha256": "7d2c9a1185e47cb9fcfa1a557803a101a59486953515fce8f0351313d0b52713",
+      "newSha256": "bded6ecf32d728e237cacb0c6432aa18baa551ad0d0971ef9484c8d4a3cffd4b",
+      "reason": "Preserve the normal platform-aware login flow while adding four approved one-click identities backed by the existing mutually connected test-account group."
+    },
+    "pages/login/register.vue": {
+      "oldSha256": "a48cb07a853c26684baf8f77ffa268e4bd5a90d9955af41002f5193be5a86a9b",
+      "newSha256": "68bac3ce51d9dc3014b183578a2532abca3b88e7a5067ca828b5fc63ded56744",
+      "reason": "Add password guidance, honor the backend invite policy, initialize a platform-matched App session, and retain the shared branded field-label treatment."
+    },
+    "pages/profile/editInfo/index.vue": {
+      "oldSha256": "85ca01d25670295543ac563990970b6e386779f1955b1b522610a4f6a65fc109",
+      "newSha256": "ed9626898411a7f3f022fd40da9de3655d118f64b58ae85fb1302237f7ad1543",
+      "reason": "Track unsaved profile edits and allow the business profile update to succeed when the optional OpenIM mirror is temporarily unavailable."
+    },
+    "pages/profile/help/index.vue": {
+      "oldSha256": "d4ff9cfea210abeb3a1ac30c132ea5a5177e83155fe137f9d109ee741c6a671a",
+      "newSha256": "0f5f9dd5cd216f1f67b704b8628034dc47c92c86b85c4de9cf99b7f67cd4e970",
+      "reason": "Add FAQ interaction and guarded retryable feedback submission."
+    },
+    "pages/profile/index/index.vue": {
+      "oldSha256": "ab67a70fe033b83fa7a874e1c6f375eff57e139372b4e68da10e0ff955b601eb",
+      "newSha256": "5cecd8a999dae78ee4cd3927394a29d764ccc5453121be20b4b261c331e3d72e",
+      "reason": "Expose the user message favorites destination from the profile service list."
+    },
+    "pages/profile/invite/index.vue": {
+      "oldSha256": "ed1d208723bae20fad44633826957cc81610460772cadcd727c3e8dc9e1da90c",
+      "newSha256": "d7a9281e6871732223212f61fda3d57da40310ca40cc27e8ecfc028d51b0f44d",
+      "reason": "Replace the basic invite card with a guarded invite dashboard containing real summary metrics, seven-day trend, recent records, and copy feedback."
+    },
+    "pages/profile/privacy/index.vue": {
+      "oldSha256": "b7f3c1f048a1a20c19c95e9df6f6b07cb263e8ae73c6bddc65398a84c58dd77e",
+      "newSha256": "f781eb92ae45e0eae07a7329ed97295ce78585e79d20adb0f5c84d5dfe610604",
+      "reason": "Expose retryable privacy loading and transactional setting rollback."
+    },
+    "pages/profile/settings/index.vue": {
+      "oldSha256": "db110b8443b54d9297932a4543622c383abba908d963a61077adc6ce75d08207",
+      "newSha256": "280b099a1cf8d9177afc40a6c4aae44f5197341f05aa05873ffd9e2682a11980",
+      "reason": "Guard password updates against duplicate submission with explicit outcomes."
+    }
+  },
+  "deletedFullFiles": {
+    "api/redPacket.js": {
+      "oldSha256": "3c8cf7c8bfd18ab0fa6c4a68ddf37410594e80428413e9c28c73838a83bdd023",
+      "reason": "Remove the retired red-packet API surface from the product client."
+    },
+    "api/wallet.js": {
+      "oldSha256": "f5a7428d3403c68d2734447dd178d122cc11d69bee9b6220f3be823b6c96fd25",
+      "reason": "Remove the retired wallet API surface from the product client."
+    }
+  },
+  "deletedVueScriptBlocks": {
+    "pages/conversation/chat/components/MessageItem/RedPacketRender.vue": {
+      "oldSha256": "b701110e871eeab173590a948a96a8bb19124a678d39ce5402e22576d6626103",
+      "reason": "Remove red-packet message-card behavior from chat."
+    },
+    "pages/conversation/chat/components/RedPacketModal/index.vue": {
+      "oldSha256": "853d46bb4c519dab618006ab5e3f7db1545a055a2b221719c7de30a31d991bea",
+      "reason": "Remove red-packet claim behavior from chat."
+    },
+    "pages/redPacket/detail/index.vue": {
+      "oldSha256": "c293c89a6fc0ae01e15f93c37c7a3dda85bd6a2ec6f630a46e03e27fb41ff482",
+      "reason": "Remove the retired red-packet detail page."
+    },
+    "pages/redPacket/open/index.vue": {
+      "oldSha256": "de441a48eea6ce49a8de2770b57e0745cbaff64ebcb24b56a1cb3268324a565e",
+      "reason": "Remove the retired red-packet open page."
+    },
+    "pages/redPacket/records/index.vue": {
+      "oldSha256": "f4c66408448e8b8cfc6627b7bc0b5ac503a627c449d75baf1feabff33d791876",
+      "reason": "Remove the retired red-packet records page."
+    },
+    "pages/redPacket/send/index.vue": {
+      "oldSha256": "78550a9b647c74143b25d4089dcae001e6213812715dd05f4380b72475d3a4f3",
+      "reason": "Remove the retired red-packet send page."
+    },
+    "pages/wallet/bills/index.vue": {
+      "oldSha256": "dd5d89bff4cef27a9ac1a60ddcec28c21ec63cc864db5f9e8f27d409c2733ca1",
+      "reason": "Remove the retired wallet bills page."
+    },
+    "pages/wallet/index/index.vue": {
+      "oldSha256": "b2a3c6959a20254b18fb45df12f37e55789472e7fb72e5ac8eba2c0757898992",
+      "reason": "Remove the retired wallet home page."
+    },
+    "pages/wallet/recharge/index.vue": {
+      "oldSha256": "156fca784a62dd816e5285799bacea35aefdc73eaf147bf237ddd2946166374f",
+      "reason": "Remove the retired wallet recharge page."
+    },
+    "pages/wallet/withdraw/index.vue": {
+      "oldSha256": "a80b9a48726e92ef7c859f42227c79c18f087dd27ffc038e6c1f552bf9377ac5",
+      "reason": "Remove the retired wallet withdrawal page."
+    },
+    "pages/thirdLogin/index.vue": {
+      "oldSha256": "2a4a2d49a1494a0b56680cbfa8508aceede3d8e588f903067cc85a1709e0a0b5",
+      "reason": "Remove the retired external SSO authorization page and its encrypted URL-parameter login flow."
+    }
+  }
+}

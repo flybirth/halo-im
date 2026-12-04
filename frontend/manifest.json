@@ -1,0 +1,124 @@
+{
+    "name" : "Halo",
+    "appid" : "__UNI__20F5324",
+    "description" : "即时通讯",
+    "versionName" : "1.0.5",
+    "versionCode" : 107,
+    "transformPx" : false,
+    "vueVersion" : "3",
+    "uniStatistics" : {
+        "enable" : false
+    },
+    "h5" : {
+        "devServer" : {
+            "port" : 5173
+        }
+    },
+    "app-plus" : {
+        "usingComponents" : true,
+        "splashscreen" : {
+            "waiting" : false
+        },
+        "modules" : {
+            "Camera" : {},
+            "Record" : {},
+            "VideoPlayer" : {}
+        },
+        "distribute" : {
+            "splashscreen" : {
+                "iosStyle" : "storyboard",
+                "ios" : {
+                    "storyboard" : "unpackage/res/ios/LINKX-LaunchScreen.zip"
+                },
+                "androidStyle" : "default",
+                "android" : {
+                    "hdpi" : "unpackage/res/splashscreen/android/480x762.png",
+                    "xhdpi" : "unpackage/res/splashscreen/android/720x1242.png",
+                    "xxhdpi" : "unpackage/res/splashscreen/android/1080x1882.png"
+                },
+                "androidTranslucent" : false,
+                "androidNavigationBarColor" : "#EAF3FF"
+            },
+            "android" : {
+                "minSdkVersion" : 21,
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.INTERNET\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>",
+                    "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\"/>",
+                    "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\"/>",
+                    "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION\"/>",
+                    "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
+                    "<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
+                    "<uses-permission android:name=\"android.permission.BLUETOOTH\" android:maxSdkVersion=\"30\"/>",
+                    "<uses-permission android:name=\"android.permission.BLUETOOTH_ADMIN\" android:maxSdkVersion=\"30\"/>",
+                    "<uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera\" android:required=\"false\"/>",
+                    "<uses-feature android:name=\"android.hardware.microphone\" android:required=\"false\"/>"
+                ]
+            },
+            "ios" : {
+                "dSYMs" : false,
+                "deploymentTarget" : "13.0",
+                "privacyDescription" : {
+                    "NSCameraUsageDescription" : "用于视频通话、拍照和发送视频",
+                    "NSMicrophoneUsageDescription" : "用于语音通话、视频通话和发送语音消息",
+                    "NSPhotoLibraryUsageDescription" : "用于选择并发送照片和视频",
+                    "NSPhotoLibraryAddUsageDescription" : "用于保存照片和视频到系统相册"
+                }
+            },
+            "icons" : {
+                "android" : {
+                    "ldpi" : "unpackage/res/icons/36x36.png",
+                    "mdpi" : "unpackage/res/icons/48x48.png",
+                    "hdpi" : "unpackage/res/icons/72x72.png",
+                    "xhdpi" : "unpackage/res/icons/96x96.png",
+                    "xxhdpi" : "unpackage/res/icons/144x144.png",
+                    "xxxhdpi" : "unpackage/res/icons/192x192.png"
+                },
+                "ios" : {
+                    "appstore" : "unpackage/res/icons/1024x1024.png",
+                    "ipad" : {
+                        "app" : "unpackage/res/icons/76x76.png",
+                        "app@2x" : "unpackage/res/icons/152x152.png",
+                        "notification" : "unpackage/res/icons/20x20.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "proapp@2x" : "unpackage/res/icons/167x167.png",
+                        "settings" : "unpackage/res/icons/29x29.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "spotlight" : "unpackage/res/icons/40x40.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png"
+                    },
+                    "iphone" : {
+                        "app@2x" : "unpackage/res/icons/120x120.png",
+                        "app@3x" : "unpackage/res/icons/180x180.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "notification@3x" : "unpackage/res/icons/60x60.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "settings@3x" : "unpackage/res/icons/87x87.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png",
+                        "spotlight@3x" : "unpackage/res/icons/120x120.png"
+                    }
+                }
+            }
+        },
+        "nativePlugins" : {
+            "Tuoyun-OpenIMSDK" : {
+                "__plugin_info__" : {
+                    "name" : "OpenIM SDK",
+                    "description" : "OpenIM 官方 uni-app 原生 SDK",
+                    "platforms" : "Android,iOS",
+                    "url" : "https://ext.dcloud.net.cn/plugin?id=6577",
+                    "android_package_name" : "",
+                    "ios_bundle_id" : "",
+                    "isCloud" : true,
+                    "bought" : 1,
+                    "pid" : "6577",
+                    "parameters" : {}
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,22 @@
+// iOS uses APNs and does not need the Android foreground-service bridge.
+export function startKeepAliveIfEnabled() : boolean { return false }
+export function enableKeepAlive() : boolean { return false }
+export function disableKeepAlive() : void {}
+export function deactivateKeepAliveSession() : void {}
+export function isKeepAliveEnabled() : boolean { return false }
+export function isIgnoringBatteryOptimizations() : boolean { return true }
+export function openBatteryOptimizationSettings() : boolean { return false }
+export function openNotificationSettings() : boolean { return false }
+export function openNotificationChannelSettings(_channelID : string) : boolean { return false }
+export function openAutoStartSettings() : boolean { return false }
+export function configureAndroidPush(_gatewayURL : string, _token : string, _userID : string, _deviceID : string) : boolean { return false }
+export function clearAndroidPush() : void {}
+export function getAndroidPushDeviceID() : string { return '' }
+export function setAndroidAppForeground(_foreground : boolean) : void {}
+export function consumeAndroidPushPayload() : string { return '' }
+export function refreshAndroidPushConnection() : boolean { return false }
+export function getAndroidPushConnectionState() : string { return 'unavailable' }
+export function getAndroidPushCredential() : string { return '' }
+export function getAndroidPushDiagnostics() : string { return '{}' }
+export function startAndroidIncomingRingtone() : boolean { return false }
+export function stopAndroidIncomingRingtone() : void {}
