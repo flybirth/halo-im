@@ -22,47 +22,63 @@ Future<void> openRedPacketComposer(
 }) {
   return openPage(
     context,
-    SendRedPacketPage(
-      app: app,
-      groupId: groupId,
-      recipientId: recipientId,
-    ),
+    SendRedPacketPage(app: app, groupId: groupId, recipientId: recipientId),
   );
 }
 
 Future<void> openRedPacket(
   BuildContext context,
   AppController app,
-  String packetId,
-) {
+  String packetId, {
+  ValueChanged<Json>? onStatus,
+}) {
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: '关闭红包',
     barrierColor: const Color(0x99102036),
-    pageBuilder: (context, _, _) => RedPacketSheet(
-      app: app,
-      packetId: packetId,
-    ),
+    pageBuilder: (context, _, _) =>
+        RedPacketSheet(app: app, packetId: packetId, onStatus: onStatus),
   );
 }
 
-class RedPacketCard extends StatelessWidget {
+class RedPacketCard extends StatefulWidget {
   const RedPacketCard({
     super.key,
     required this.app,
     required this.card,
+    this.group = false,
   });
   final AppController app;
   final Json card;
+  final bool group;
+
+  @override
+  State<RedPacketCard> createState() => _RedPacketCardState();
+}
+
+class _RedPacketCardState extends State<RedPacketCard> {
+  Json? status;
 
   @override
   Widget build(BuildContext context) {
-    final greeting = '${card['greeting'] ?? '恭喜发财，大吉大利'}';
+    final greeting = '${widget.card['greeting'] ?? '恭喜发财，大吉大利'}';
+    final packet = status;
+    final summary = packet == null || packet['can_open'] == true
+        ? ''
+        : packetStatusText(packet);
+    final label = widget.group ? 'USDT 群红包' : 'USDT红包';
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => openRedPacket(context, app, '${card['packet_id']}'),
+        onTap: () => openRedPacket(
+          context,
+          widget.app,
+          '${widget.card['packet_id']}',
+          onStatus: (value) {
+            if (mounted) setState(() => status = value);
+          },
+        ),
         borderRadius: BorderRadius.circular(10),
         child: SizedBox(
           width: 238,
@@ -115,9 +131,12 @@ class RedPacketCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   color: const Color(0xFFA63B1F),
-                  child: const Text(
-                    'USDT红包',
-                    style: TextStyle(color: Color(0xFFFFEBE0), fontSize: 12),
+                  child: Text(
+                    summary.isEmpty ? label : '$label · $summary',
+                    style: const TextStyle(
+                      color: Color(0xFFFFEBE0),
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -152,6 +171,7 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
   Json? pending;
 
   bool get group => widget.groupId.isNotEmpty;
+  bool get editable => !busy && pending == null;
   OrdinaryPackets get packets => OrdinaryPackets(widget.app.api);
 
   @override
@@ -207,15 +227,22 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
         ),
         'greeting': greeting.text.trim(),
         'group_id': widget.groupId,
-        'recipient_id': widget.recipientId,
+        'recipient_id': group ? '' : widget.recipientId,
         'request_id': ordinaryPacketRequestId(),
       };
       final value = await packets.send(pending!);
       final status = '${value['status'] ?? ''}';
-      if (['publishing', 'publish_unknown', 'publish_failed'].contains(status)) {
+      if ([
+        'publishing',
+        'publish_unknown',
+        'publish_failed',
+      ].contains(status)) {
         throw ApiError(packetStatusText(value));
       }
-      if (status == 'cancelled') throw ApiError(packetStatusText(value));
+      if (status == 'cancelled') {
+        pending = null;
+        throw ApiError(packetStatusText(value));
+      }
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if ('$e'.contains('红包参数无效') || (e is ApiError && e.code == 1001)) {
@@ -235,7 +262,7 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
       appBar: AppBar(
         backgroundColor: _red,
         foregroundColor: _ink,
-        title: const Text('发红包'),
+        title: Text(group ? '发群红包' : '发红包'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
@@ -255,9 +282,9 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
                         child: ChoiceChip(
                           label: Text(ordinaryPacketKinds[item]!),
                           selected: kind == item,
-                          onSelected: busy
-                              ? null
-                              : (_) => setState(() => kind = item),
+                          onSelected: editable
+                              ? (_) => setState(() => kind = item)
+                              : null,
                         ),
                       ),
                     ),
@@ -266,14 +293,18 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
             ),
           TextField(
             controller: amount,
-            enabled: !busy,
+            enabled: editable,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
             ],
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              labelText: kind == 'equal' ? '单个金额（USDT）' : '红包金额（USDT）',
+              labelText: switch (kind) {
+                'equal' => '单个金额（USDT）',
+                'random' => '总金额（USDT）',
+                _ => '红包金额（USDT）',
+              },
               filled: true,
               fillColor: Colors.white,
             ),
@@ -282,7 +313,7 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
             const SizedBox(height: 14),
             TextField(
               controller: shares,
-              enabled: !busy,
+              enabled: editable,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               onChanged: (_) => setState(() {}),
@@ -297,7 +328,7 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
           const SizedBox(height: 14),
           TextField(
             controller: greeting,
-            enabled: !busy,
+            enabled: editable,
             maxLength: 30,
             decoration: const InputDecoration(
               labelText: '祝福语',
@@ -344,9 +375,15 @@ class _SendRedPacketPageState extends State<SendRedPacketPage> {
 }
 
 class RedPacketSheet extends StatefulWidget {
-  const RedPacketSheet({super.key, required this.app, required this.packetId});
+  const RedPacketSheet({
+    super.key,
+    required this.app,
+    required this.packetId,
+    this.onStatus,
+  });
   final AppController app;
   final String packetId;
+  final ValueChanged<Json>? onStatus;
   @override
   State<RedPacketSheet> createState() => _RedPacketSheetState();
 }
@@ -355,6 +392,7 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
   Json? packet;
   String? error;
   bool busy = false;
+  bool viewDetails = false;
 
   OrdinaryPackets get packets => OrdinaryPackets(widget.app.api);
 
@@ -364,13 +402,14 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
     _load();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({String? claimError}) async {
     try {
       final data = await packets.detail(widget.packetId);
       if (mounted) {
+        widget.onStatus?.call(data);
         setState(() {
           packet = data;
-          error = null;
+          error = data['can_open'] == true ? claimError : null;
         });
       }
     } catch (e) {
@@ -386,11 +425,14 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
     });
     try {
       final data = await packets.claim(widget.packetId);
-      if (mounted) setState(() => packet = data);
+      if (mounted) {
+        widget.onStatus?.call(data);
+        setState(() => packet = data);
+      }
     } catch (e) {
       if (mounted) {
         setState(() => error = friendlyError(e));
-        await _load();
+        await _load(claimError: friendlyError(e));
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -400,7 +442,7 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
   @override
   Widget build(BuildContext context) {
     final data = packet;
-    final open = data?['can_open'] == true;
+    final open = data?['can_open'] == true && !viewDetails;
     return Center(
       child: Material(
         color: Colors.transparent,
@@ -445,7 +487,7 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
                     padding: const EdgeInsets.all(28),
                     child: error == null
                         ? const CircularProgressIndicator()
-                        : Text(error!, style: const TextStyle(color: _ink)),
+                        : Text(error!, style: const TextStyle(color: _deep)),
                   )
                 else if (open)
                   Padding(
@@ -478,7 +520,7 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
                               height: 74,
                               child: Center(
                                 child: Text(
-                                  busy ? '开' : '开',
+                                  busy ? '…' : '开',
                                   style: const TextStyle(
                                     color: Color(0xFF602D1C),
                                     fontSize: 26,
@@ -489,6 +531,15 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
                             ),
                           ),
                         ),
+                        if (data['is_sender'] == true &&
+                            data['kind'] != 'single')
+                          TextButton(
+                            onPressed: busy
+                                ? null
+                                : () => setState(() => viewDetails = true),
+                            style: TextButton.styleFrom(foregroundColor: _ink),
+                            child: const Text('查看领取详情'),
+                          ),
                         if (error != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 16),
@@ -552,6 +603,12 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: LinkxTheme.muted),
                         ),
+                        if (viewDetails && data['can_open'] == true)
+                          TextButton(
+                            onPressed: () =>
+                                setState(() => viewDetails = false),
+                            child: const Text('返回拆红包'),
+                          ),
                         if ('${data['amount'] ?? ''}'.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 14),
@@ -579,10 +636,7 @@ class _RedPacketSheetState extends State<RedPacketSheet> {
                                 if (row['id'] == data['best_claim_id'])
                                   const Text(
                                     '手气最佳',
-                                    style: TextStyle(
-                                      color: _red,
-                                      fontSize: 12,
-                                    ),
+                                    style: TextStyle(color: _red, fontSize: 12),
                                   ),
                               ],
                             ),

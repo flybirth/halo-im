@@ -107,8 +107,12 @@ final class OrdinaryPackets
     public static function claim(string $id, string $user): array
     {
         $packet = self::packet($id);
-        if ($packet['group_id']) MinePolicy::group($packet['group_id'], $user);
-        elseif ($packet['recipient_id'] !== $user) throw new \DomainException('仅红包接收方可领取');
+        if ($packet['group_id']) {
+            MinePolicy::group($packet['group_id'], $user);
+            self::assertGroupProject($user, $packet['group_id']);
+        } elseif ($packet['recipient_id'] !== $user) {
+            throw new \DomainException('仅红包接收方可领取');
+        }
         if (self::ownClaim($id, $user)) return self::detail($id, $user);
         MineAdmission::run('ordinary-' . $id, fn () => MinePackets::transaction(function () use ($id, $user) {
             $current = self::packet($id, true);
@@ -169,8 +173,12 @@ final class OrdinaryPackets
         $packet = self::packet($id);
         $sender = $user === $packet['sender_id'];
         if (!$sender) {
-            if ($packet['group_id']) MinePolicy::group($packet['group_id'], $user);
-            elseif ($packet['recipient_id'] !== $user) throw new \DomainException('红包不可查看');
+            if ($packet['group_id']) {
+                MinePolicy::group($packet['group_id'], $user);
+                self::assertGroupProject($user, $packet['group_id']);
+            } elseif ($packet['recipient_id'] !== $user) {
+                throw new \DomainException('红包不可查看');
+            }
         }
         $claimed = (int)$packet['claimed'];
         $own = self::ownClaim($id, $user, $claimed);

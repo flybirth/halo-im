@@ -551,11 +551,12 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
           final sticker = await pickSticker(context);
           if (sticker != null && mounted) await chat.sendSticker(sticker);
         } else if (kind == 'packet') {
+          final groupId = widget.conversation.groupID ?? '';
           await openRedPacketComposer(
             context,
             widget.app,
-            groupId: widget.conversation.groupID ?? '',
-            recipientId: widget.conversation.userID ?? '',
+            groupId: groupId,
+            recipientId: groupId.isEmpty ? widget.conversation.userID ?? '' : '',
           );
         } else if (kind == 'mention') {
           await _openMentionPicker();
@@ -951,7 +952,11 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
             widget.app.appConfig,
             widget.conversation.userID ?? '',
           ))
-        ('packet', 'USDT红包', Icons.redeem_outlined),
+        (
+          'packet',
+          (widget.conversation.groupID ?? '').isEmpty ? 'USDT红包' : '群红包',
+          Icons.redeem_outlined,
+        ),
       ('image', '相册图片', Icons.photo_outlined),
       ('camera', '拍照', Icons.photo_camera_outlined),
       ('voice', '语音消息', Icons.mic_none_rounded),

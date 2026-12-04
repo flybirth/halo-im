@@ -119,7 +119,12 @@ Widget? customMessage(
     case 'packet':
       final card = ordinaryPacketCard(message);
       if (card == null) return null;
-      return RedPacketCard(app: app, card: card);
+      return RedPacketCard(
+        key: ValueKey(card['packet_id']),
+        app: app,
+        card: card,
+        group: (conversation?.groupID ?? '').isNotEmpty,
+      );
     case 'sticker':
       return Semantics(
         label: '${data['name'] ?? '表情'}',

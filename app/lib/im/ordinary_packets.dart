@@ -59,7 +59,9 @@ int packetMinorUnits(String amount) {
   if (!_amount.hasMatch(value)) return 0;
   final parts = value.split('.');
   final fraction = (parts.length == 1 ? '' : parts[1]).padRight(2, '0');
-  return int.parse(parts[0]) * 100 + int.parse(fraction);
+  final whole = int.tryParse(parts[0]);
+  if (whole == null || whole > 20000) return 0;
+  return whole * 100 + int.parse(fraction);
 }
 
 int packetTotalMinor({

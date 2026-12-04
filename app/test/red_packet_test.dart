@@ -20,12 +20,7 @@ void main() {
 
   test('send validation matches WeChat-style USDT bounds', () {
     expect(
-      packetSendError(
-        kind: 'single',
-        amount: '1.00',
-        shares: 1,
-        group: false,
-      ),
+      packetSendError(kind: 'single', amount: '1.00', shares: 1, group: false),
       isNull,
     );
     expect(
@@ -41,7 +36,12 @@ void main() {
       isNotNull,
     );
     expect(
-      packetSendError(kind: 'single', amount: '200.01', shares: 1, group: false),
+      packetSendError(
+        kind: 'single',
+        amount: '200.01',
+        shares: 1,
+        group: false,
+      ),
       isNotNull,
     );
     expect(
@@ -136,5 +136,95 @@ void main() {
     await tester.pump();
     expect(find.text('将扣除 1.50 USDT'), findsOneWidget);
     expect(find.text('可用 88.00 USDT'), findsOneWidget);
+  });
+
+  testWidgets('group sends equal shares to the group conversation', (
+    tester,
+  ) async {
+    Map<String, dynamic>? sent;
+    final fixture = ApiFixture((options) {
+      if (options.path.endsWith('/ordinary-packets/send')) {
+        sent = Map<String, dynamic>.from(options.data as Map);
+        return ok({'status': 'open'});
+      }
+      return ok({'balance': '88.00'});
+    });
+    fixture.vault.session = session();
+    final im = OpenImService(fixture.origins, 2)..ready = true;
+    addTearDown(im.dispose);
+    final app = AppController(api: fixture.api, vault: fixture.vault, im: im);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SendRedPacketPage(
+          app: app,
+          groupId: 'group-a',
+          recipientId: 'peer',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('总金额（USDT）'), findsOneWidget);
+    await tester.tap(find.text('等额红包'));
+    await tester.enterText(find.byType(TextField).at(0), '1.50');
+    await tester.enterText(find.byType(TextField).at(1), '3');
+    await tester.pumpAndSettle();
+    expect(find.text('将扣除 4.50 USDT'), findsOneWidget);
+    final send = find.widgetWithText(FilledButton, '发红包');
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(sent, containsPair('group_id', 'group-a'));
+    expect(sent, containsPair('recipient_id', ''));
+    expect(sent, containsPair('kind', 'equal'));
+    expect(sent, containsPair('shares', 3));
+    expect(sent, containsPair('amount', '1.50'));
+  });
+  testWidgets('group member opens a packet and sees the claim result', (
+    tester,
+  ) async {
+    const id = 'abababababababababababababababab';
+    final packet = {
+      'kind': 'random',
+      'sender_name': '群成员',
+      'greeting': '节日快乐',
+      'shares': 1,
+    };
+    final fixture = ApiFixture((options) {
+      if (options.path.endsWith('/ordinary-packets/claim')) {
+        expect(options.data, containsPair('packet_id', id));
+        return ok({
+          ...packet,
+          'status': 'filled',
+          'claimed': 1,
+          'my_amount': '1.25',
+          'can_open': false,
+        });
+      }
+      expect(options.queryParameters, containsPair('packet_id', id));
+      return ok({...packet, 'status': 'open', 'claimed': 0, 'can_open': true});
+    });
+    fixture.vault.session = session();
+    final im = OpenImService(fixture.origins, 2)..ready = true;
+    addTearDown(im.dispose);
+    final app = AppController(api: fixture.api, vault: fixture.vault, im: im);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RedPacketCard(
+            app: app,
+            group: true,
+            card: {...packet, 'packet_id': id},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('USDT 群红包'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('开'));
+    await tester.pumpAndSettle();
+    expect(find.text('1.25 USDT'), findsOneWidget);
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pumpAndSettle();
+    expect(find.text('USDT 群红包 · 已领取'), findsOneWidget);
   });
 }
