@@ -74,7 +74,7 @@ uni-page-body,
 #app .composer-send:active {
   transform: none;
   filter: none;
-  background: #0052CC;
+  background: #0078D4;
 }
 
 #app .conversation-item:active,
@@ -89,7 +89,7 @@ uni-page-body,
 #app .quick-action:active,
 #app .setting-row:active {
   transform: none;
-  background: #F0F2F5;
+  background: #F3F9FF;
 }
 
 #app .modal,
@@ -140,7 +140,7 @@ uni-tabbar .uni-tabbar__label {
 
 uni-tabbar .uni-tabbar__item[aria-selected="true"] .uni-tabbar__label,
 uni-tabbar .uni-tabbar__item.uni-tabbar__item--active .uni-tabbar__label {
-  color: #0068FF !important;
+  color: #0090FC !important;
   font-weight: 500 !important;
 }
 

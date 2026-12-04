@@ -99,15 +99,15 @@ onUnmounted(() => timer && clearInterval(timer))
 .reset-fields { border:0; }
 .reset-field { position:relative; min-height:0; margin-bottom:14px; padding:0; border:0; box-sizing:border-box; }
 .label-row { min-height: 24px; display: flex; align-items: center; justify-content: space-between; }
-.code-link { color:#0068FF; font-size:13px; font-weight:500; line-height:18px; }
+.code-link { color:#0090FC; font-size:13px; font-weight:500; line-height:18px; }
 .code-link.disabled { color:#8A8A8A; }
 .field-label { width:max-content; margin-bottom:8px; padding:0; display:flex; border:0; color:#1A1A1A; font-size:14px; font-weight:500; line-height:18px; }
-.input { display:flex; width:100%; height:48px; min-height:48px; padding:0 14px; align-items:center; border:0; border-radius:8px; color:#1A1A1A; background:#F5F6F8; box-shadow:none; box-sizing:border-box; font-size:16px; line-height:20px; }
-.input:focus-within { background:#fff; box-shadow:0 0 0 1.5px #0068FF; }
+.input { display:flex; width:100%; height:48px; min-height:48px; padding:0 14px; align-items:center; border:0; border-radius:8px; color:#1A1A1A; background:#F3F8FC; box-shadow:none; box-sizing:border-box; font-size:16px; line-height:20px; }
+.input:focus-within { background:#fff; box-shadow:0 0 0 1.5px #0090FC; }
 .input :deep(.uni-input-input) { min-height:42px; line-height:42px; }
 .password-field .input { width:100%; padding-right:58px; }
-.visibility-action { position:absolute; right:12px; bottom:0; width:44px; height:44px; display:flex; align-items:center; justify-content:flex-end; color:#0068FF; font-size:11px; font-weight:600; }
+.visibility-action { position:absolute; right:12px; bottom:0; width:44px; height:44px; display:flex; align-items:center; justify-content:flex-end; color:#0090FC; font-size:11px; font-weight:600; }
 
-.primary-btn { height:48px; min-height:48px; margin-top:8px; border-radius:8px!important; background:#0068FF!important; box-shadow:none!important; font-size:16px; font-weight:600; line-height:48px; }
+.primary-btn { height:48px; min-height:48px; margin-top:8px; border-radius:8px!important; background:#0090FC!important; box-shadow:none!important; font-size:16px; font-weight:600; line-height:48px; }
 @media (orientation:landscape) and (max-height:500px) { .page-container { height:100vh; height:100dvh; overflow:hidden; }.reset-intro { max-width:none; padding:6px 24px; display:grid; grid-template-columns:auto auto 1fr; gap:8px; align-items:center; }.reset-title { margin:0; font-size:17px; }.reset-desc { margin:0; }.reset-steps { grid-column:1 / -1; margin:0; }.form-card { width:auto; max-width:none; height:228px; margin:4px 24px; padding:12px 16px; display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; border-radius:24px; }.tip { grid-column:1 / -1; margin:0; }.reset-fields { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }.reset-field { margin:0; }.field-label { margin-bottom:3px; font-size:10px; }.primary-btn { grid-column:2; height:44px; min-height:44px; margin:0; border-radius:12px!important; font-size:14px; line-height:44px; } }
 </style>

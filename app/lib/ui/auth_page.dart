@@ -308,9 +308,9 @@ class _AuthPageState extends State<AuthPage> {
                                     icon: const Icon(Icons.arrow_back_rounded),
                                   ),
                                 Image.asset(
-                                  'assets/brand/halo-app-icon.png',
-                                  width: 72,
-                                  height: 72,
+                                  'assets/brand/halo-logo.png',
+                                  width: 112,
+                                  height: 38,
                                   fit: BoxFit.contain,
                                 ),
                               ],
@@ -598,43 +598,42 @@ class _ConnectionMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
-    child: SizedBox(
-      width: 90,
-      height: 76,
-      child: Stack(
+    child: Container(
+      width: 72,
+      height: 72,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: LinkxTheme.blue,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            child: Container(
-              width: 68,
-              height: 64,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEEF3FF),
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: const Icon(
-                Icons.chat_bubble_outline_rounded,
+          Container(
+            width: 46,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
+            child: const Text(
+              'Halo',
+              style: TextStyle(
                 color: LinkxTheme.blue,
-                size: 30,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                height: 1,
               ),
             ),
           ),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: LinkxTheme.blue,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white, width: 3),
-              ),
-              child: const Icon(
-                Icons.more_horiz_rounded,
-                color: Colors.white,
-                size: 21,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: CustomPaint(
+                size: const Size(10, 7),
+                painter: _HaloTailPainter(),
               ),
             ),
           ),
@@ -642,4 +641,20 @@ class _ConnectionMark extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _HaloTailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = const Color(0xFFFFFFFF);
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width * .15, size.height)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

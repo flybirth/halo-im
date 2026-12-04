@@ -1,5 +1,5 @@
 .pc-workspace, .pc-login {
-  --pc-blue: #0068FF;
+  --pc-blue: #0090FC;
   --pc-ink: #14213a;
   --pc-muted: #65758b;
   --pc-line: #e5eaf1;
@@ -24,7 +24,7 @@
 :where(.pc-workspace, .pc-login) :where(button:disabled) { cursor: default; opacity: .55; }
 .pc-workspace :focus-visible, .pc-login :focus-visible { outline: 2px solid var(--pc-blue); outline-offset: 3px; }
 .pc-workspace button.pc-primary, .pc-login button.pc-primary { color: #fff; background: var(--pc-blue); border-color: var(--pc-blue); }
-.pc-workspace button.pc-primary:hover:not(:disabled), .pc-login button.pc-primary:hover:not(:disabled) { background: #104bd6; }
+.pc-workspace button.pc-primary:hover:not(:disabled), .pc-login button.pc-primary:hover:not(:disabled) { background: #0078D4; }
 :where(.pc-workspace, .pc-login) :where(input, textarea, select) {
   font: inherit; color: var(--pc-ink); border: 1px solid #d5deea; border-radius: 8px; background: #fff;
 }

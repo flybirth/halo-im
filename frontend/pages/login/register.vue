@@ -157,16 +157,16 @@ onBeforeUnmount(() => {
 .register-heading { margin:0 0 18px; color:#64748b; font-size:12px; line-height:18px; }
 .input-item { width:100%; margin-bottom:16px; border:0; background:transparent; box-shadow:none; }
 .label-row { min-height: 24px; display: flex; align-items: center; justify-content: space-between; }
-.code-link { color:#0068FF; font-size:13px; font-weight:500; line-height:18px; }
+.code-link { color:#0090FC; font-size:13px; font-weight:500; line-height:18px; }
 .code-link.disabled { color:#8A8A8A; }
 .input-label { width:max-content; margin:0 0 8px; padding:0; display:block; border:0; color:#1A1A1A; font-size:14px; font-weight:500; line-height:18px; }
-.input-field { display:flex; width:100%; height:48px; min-height:48px; padding:0 14px; align-items:center; border:0!important; border-radius:8px; color:#1A1A1A; background:#F5F6F8!important; box-shadow:none; box-sizing:border-box; font-size:16px; line-height:20px; }
-.input-field:focus-within { background:#fff!important; box-shadow:0 0 0 1.5px #0068FF; }
+.input-field { display:flex; width:100%; height:48px; min-height:48px; padding:0 14px; align-items:center; border:0!important; border-radius:8px; color:#1A1A1A; background:#F3F8FC!important; box-shadow:none; box-sizing:border-box; font-size:16px; line-height:20px; }
+.input-field:focus-within { background:#fff!important; box-shadow:0 0 0 1.5px #0090FC; }
 :deep(.input-field .uni-input-input) { height:44px; min-height:44px; line-height:44px; }
-.password-strength { margin:-8px 0 14px; display:flex; align-items:center; justify-content:space-between; color:#94a3b8; font-size:11px; }.password-strength > view { flex:1; display:flex; gap:5px; margin-right:12px; }.password-strength > view text { flex:1; height:4px; border-radius:999px; background:#e2e8f0; }.password-strength > view text.active { background:#0068FF; }
-.primary-btn { width:100%; height:48px; min-height:48px; margin:8px 0 0; border-radius:8px!important; background:#0068FF!important; box-shadow:none!important; font-size:16px; font-weight:600; line-height:48px; }
+.password-strength { margin:-8px 0 14px; display:flex; align-items:center; justify-content:space-between; color:#94a3b8; font-size:11px; }.password-strength > view { flex:1; display:flex; gap:5px; margin-right:12px; }.password-strength > view text { flex:1; height:4px; border-radius:999px; background:#e2e8f0; }.password-strength > view text.active { background:#0090FC; }
+.primary-btn { width:100%; height:48px; min-height:48px; margin:8px 0 0; border-radius:8px!important; background:#0090FC!important; box-shadow:none!important; font-size:16px; font-weight:600; line-height:48px; }
 .form-error { margin-top:10px; padding:10px 12px; display:block; border:1px solid #fecdd3; border-radius:12px; color:#be123c; background:#fff1f2; font-size:12px; line-height:18px; text-align:left; }
 .login-return { display:flex; margin-top:18px; align-items:center; justify-content:center; color:#64748b; font-size:12px; line-height:18px; }
-.login-return-action { margin-left:6px; color:#0068FF; font-weight:600; }
+.login-return-action { margin-left:6px; color:#0090FC; font-weight:600; }
 @media (orientation:landscape) and (max-height:500px) { .page { height:100vh; height:100dvh; overflow:hidden; }.auth-scroll { height:calc(100dvh - 56px); }.form-card { max-width:none; padding:8px 24px 14px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px; }.input-item { margin:0; }.register-heading { grid-column:1 / -1; margin:0; }.input-label { margin-bottom:3px; font-size:11px; }.input-field { height:44px; min-height:44px; border-radius:12px; font-size:13px; }.code-btn { height:44px; min-height:44px; line-height:44px; }.password-strength { display:none; }.primary-btn { height:44px; min-height:44px; margin:0; border-radius:12px!important; font-size:14px; line-height:44px; align-self:end; }.form-error,.login-return { margin-top:0; } }
 </style>
