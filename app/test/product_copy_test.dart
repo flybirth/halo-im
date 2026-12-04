@@ -27,7 +27,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'Halo');
-    expect(find.text('欢迎回来'), findsOneWidget);
+    expect(find.text('登录'), findsWidgets);
+    expect(find.text('使用账号和密码登录。'), findsOneWidget);
     expect(find.textContaining('体验版'), findsNothing);
     expect(find.textContaining('Preview'), findsNothing);
     expect(find.textContaining('Flutter'), findsNothing);

@@ -63,7 +63,7 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
   String get _title => switch (_mode) {
-    AuthMode.login => '欢迎回来',
+    AuthMode.login => '登录',
     AuthMode.register => '创建账号',
     AuthMode.reset => '重置密码',
   };
@@ -327,7 +327,7 @@ class _AuthPageState extends State<AuthPage> {
                             const SizedBox(height: 8),
                             Text(
                               switch (_mode) {
-                                AuthMode.login => '与重要的人，保持连接。',
+                                AuthMode.login => '使用账号和密码登录。',
                                 AuthMode.register => '填写账号、昵称和 6 位邀请码。',
                                 AuthMode.reset => '通过注册邮箱验证，重新设置密码。',
                               },

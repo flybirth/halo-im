@@ -89,7 +89,8 @@ void main() {
     app.notifyListeners();
     await tester.pump();
     expect(find.text('正在连接…'), findsNothing);
-    expect(find.text('欢迎回来'), findsOneWidget);
+    expect(find.text('登录'), findsWidgets);
+    expect(find.text('使用账号和密码登录。'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -332,7 +333,7 @@ void main() {
           fixture.vault.session = session().merge({'username': '欧耶'});
         },
       );
-      expect(find.text('欢迎回来'), findsOneWidget);
+      expect(find.text('使用账号和密码登录。'), findsOneWidget);
       expect(find.text('重新连接并恢复登录'), findsNothing);
       expect(find.text('网络连接失败，请检查网络后重试'), findsNothing);
       expect(find.text('欧耶'), findsNothing);

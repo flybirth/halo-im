@@ -28,7 +28,7 @@
         <div class="history-control"><button v-if="state.hasMore" class="text-button" :disabled="state.loadingEarlier" @click="loadEarlier">{{ state.loadingEarlier ? '正在加载…' : '查看更早消息' }}</button><span v-else-if="state.status === 'ready' && state.messages.length">{{ state.messages.length >= 600 ? '已展示最近 600 条消息' : '以上是当前可查看的消息' }}</span></div>
         <p v-if="state.status === 'loading' && !state.messages.length" class="thread-state" role="status">正在加载消息…</p>
         <div v-else-if="state.status === 'error'" class="thread-state"><p>{{ state.error }}</p><button class="text-button" @click="reloadHistory">重新加载</button></div>
-        <div v-else-if="!state.messages.length" class="thread-state"><h3>开始你们的对话</h3><p>发送消息，让沟通从这里开始。</p></div>
+        <div v-else-if="!state.messages.length" class="thread-state"><h3>还没有消息</h3><p>发一条消息开始聊天。</p></div>
         <template v-for="(message, index) in visibleMessages" :key="messageID(message)">
           <p v-if="showMessageTime(index)" class="message-time"><time>{{ messageTime(message.sendTime || message.createTime) }}</time></p>
           <p v-if="isNoticeMessage(message)" class="system-message">{{ preview(message) }}</p>

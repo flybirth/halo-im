@@ -294,7 +294,7 @@ class _AccountPageState extends State<AccountPage> {
             ],
           ),
           _AccountSection(
-            title: '沟通与协作',
+            title: '会议与通话',
             children: [
               ListTile(
                 leading: const Icon(Icons.groups_outlined),

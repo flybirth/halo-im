@@ -7,13 +7,12 @@
           <image class="brand-logo" src="/static/images/halo-mark.png" mode="aspectFit" alt="Halo" />
           <text class="brand-accessible">Halo</text>
         </view>
-        <text class="app-name">随时连接，沟通更自然</text>
       </view>
 
       <view class="form-section">
         <view class="form-heading">
           <text class="form-title">登录</text>
-          <text class="form-subtitle">欢迎回来</text>
+          <text class="form-subtitle">使用账号和密码登录</text>
         </view>
 
         <view class="input-item">

@@ -2,7 +2,7 @@
   <main class="pc-login">
     <section class="pc-login-brand">
       <img class="brand" src="/static/images/halo-mark.png" alt="Halo" />
-      <div><h1>随时连接，<br />沟通更自然</h1><p>消息、会议与直播，<br />都在 Halo 里完成。</p></div>
+      <div><h1>Halo</h1><p>消息、语音、视频、会议和直播。</p></div>
     </section>
     <section class="pc-login-form">
       <form novalidate :aria-busy="locked" @submit.prevent="submit">
@@ -42,8 +42,8 @@ const props = defineProps({ restoring: Boolean })
 const emit = defineEmits(['authenticated', 'navigate'])
 const form = reactive({ account: '', username: '', email: '', code: '', invitationCode: '', password: '', confirmPassword: '' })
 const mode = ref('login'), error = ref(''), feedback = ref(''), busy = ref(false), sendingCode = ref(false), heading = ref(null), tick = ref(Date.now())
-const titles = { login: '欢迎回来', register: '创建账号', recover: '找回密码' }
-const intros = { login: '登录你的 Halo 账号', register: '通过邮箱验证，开启新的连接。', recover: '验证绑定的邮箱后，设置新的登录密码。' }
+const titles = { login: '登录', register: '创建账号', recover: '找回密码' }
+const intros = { login: '使用账号和密码登录', register: '填写账号、昵称和 6 位邀请码。', recover: '验证绑定邮箱后设置新密码。' }
 const actions = { login: '登录', register: '注册并登录', recover: '重置密码' }
 const locked = computed(() => busy.value || sendingCode.value || props.restoring)
 let disposed = false, epoch = 0, timer

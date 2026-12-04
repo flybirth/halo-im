@@ -20,7 +20,7 @@
     </aside>
 
     <main class="contact-detail" :aria-busy="detailLoading">
-      <div v-if="!selected" class="detail-placeholder"><span class="empty-icon"><img src="/static/icons/reference-users-indigo.png" alt="" /></span><h2>与你重要的人保持连接</h2><p>选择左侧联系人，查看资料或开始聊天。</p><button class="primary-button" @click="openDialog('add')">添加朋友</button></div>
+      <div v-if="!selected" class="detail-placeholder"><span class="empty-icon"><img src="/static/icons/reference-users-indigo.png" alt="" /></span><h2>选择联系人</h2><p>查看资料或开始聊天。</p><button class="primary-button" @click="openDialog('add')">添加朋友</button></div>
       <template v-else>
         <header class="detail-heading"><span>{{ selected.kind === 'group' ? '群聊资料' : '联系人资料' }}</span><button class="text-button" :disabled="detailLoading || !!busy" @click="selectContact(selected)">刷新资料</button></header>
         <div v-if="detailError" class="detail-state" role="alert"><h2>资料暂时无法加载</h2><p>{{ detailError }}</p><button class="secondary-button" @click="selectContact(selected)">重试</button></div>
