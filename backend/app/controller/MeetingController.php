@@ -3,6 +3,8 @@
 namespace app\controller;
 
 use app\service\I18nService;
+use app\service\ProjectFeatureService;
+use app\service\ProjectScope;
 use app\service\TencentRtcService;
 use app\service\TencentLiveService;
 use app\service\RealtimeEventService;
@@ -104,6 +106,8 @@ class MeetingController
         $meeting = Db::table('meetings')->where('meeting_code', $code)->find();
         if ($meeting) $meeting = $this->applyScheduledLifecycle((int)$meeting['id']) ?: $meeting;
         if (!$meeting || $this->isExpired($meeting)) return I18nService::fail($request, 404, 'meeting.not_found');
+        $denied = $this->guardMeetingProject($request, $meeting);
+        if ($denied) return $denied;
         return I18nService::ok($request, $this->publicSnapshot($meeting));
     }
 
@@ -113,6 +117,8 @@ class MeetingController
         if (!preg_match('/^\d{6,9}$/', $code)) return I18nService::fail($request, 400, 'meeting.invalid_code');
         $meeting = Db::table('meetings')->where('meeting_code', $code)->find();
         if (!$meeting || $this->isExpired($meeting) || in_array($meeting['status'], ['ended','cancelled'], true)) return I18nService::fail($request, 404, 'meeting.not_found');
+        $denied = $this->guardMeetingProject($request, $meeting);
+        if ($denied) return $denied;
         $joinPermission = $this->meetingPermission($userId);
         $defaults = $this->meetingDefaults();
         if ($userId !== (string)$meeting['creator_id'] && !$joinPermission['can_join']) return I18nService::fail($request, 403, 'meeting.join_forbidden');
@@ -276,6 +282,9 @@ class MeetingController
     {
         $user = Db::table('users')->where('user_id', (string)$request->userId)->field('id')->find();
         if (!$user) return I18nService::fail($request, 404, 'auth.user_not_found');
+        if (!ProjectFeatureService::allowsIm((string)$request->userId, ProjectFeatureService::MEETING)) {
+            return I18nService::fail($request, 403, 'project.meeting_forbidden');
+        }
         try {
             $row = \app\service\MeetingPermissionApplyService::submit((int)$user['id'], [
                 'want_start' => (int)$request->post('want_start', 0),
@@ -372,7 +381,47 @@ class MeetingController
     private function screenShare(Request $request,bool $start,bool $force){$meeting=$this->memberMeeting($request); if(!$meeting||in_array($meeting['status'],['ended','expired'],true)) return I18nService::fail($request,404,'meeting.not_found'); $uid=(string)$request->userId; if($force&&(string)$meeting['creator_id']!==$uid)return I18nService::fail($request,403,'meeting.permission_denied'); $current=(string)($meeting['screen_share_user_id']??''); if($start){if($current!==''&&$current!==$uid)return I18nService::fail($request,409,'meeting.screen_busy'); Db::table('meetings')->where('id',$meeting['id'])->where(function($q)use($uid){$q->whereNull('screen_share_user_id')->whereOr('screen_share_user_id',$uid);})->update(['screen_share_user_id'=>$uid,'screen_share_started_at'=>date('Y-m-d H:i:s'),'screen_share_event'=>(int)$meeting['screen_share_event']+1,'updated_at'=>date('Y-m-d H:i:s')]);}else{if(!$force&&$current!==''&&$current!==$uid)return I18nService::fail($request,403,'meeting.permission_denied'); Db::table('meetings')->where('id',$meeting['id'])->update(['screen_share_user_id'=>null,'screen_share_started_at'=>null,'screen_share_event'=>(int)$meeting['screen_share_event']+1,'updated_at'=>date('Y-m-d H:i:s')]);} $fresh=Db::table('meetings')->where('id',$meeting['id'])->find(); RealtimeEventService::publishMeeting((int)$meeting['id'], 'meeting.screen_share_changed', ['active'=>!empty($fresh['screen_share_user_id']), 'user_id'=>$fresh['screen_share_user_id']?:null, 'event_id'=>(int)$fresh['screen_share_event']]); return I18nService::ok($request,['active'=>!empty($fresh['screen_share_user_id']),'user_id'=>$fresh['screen_share_user_id']?:null,'event_id'=>(int)$fresh['screen_share_event']]);}
 
     private function meetingDefaults(): array { $get=function($key,$default){ try { $value=Db::table('meeting_configs')->where('config_key',$key)->value('config_value'); return $value===null?$default:$value; } catch(\Throwable $e) { return $default; } }; $max=max(2,min(500,(int)$get('meeting_default_max_participants',self::DEFAULT_LIMIT))); $duration=max(5,min(1440,(int)$get('meeting_default_duration_minutes',120))); return ['max_participants'=>$max,'duration_minutes'=>$duration,'max_duration_minutes'=>max($duration,min(1440,(int)$get('meeting_max_duration_minutes',1440))),'advance_minutes'=>max(0,min(120,(int)$get('meeting_advance_minutes',15))),'allow_quick'=>(bool)(int)$get('meeting_allow_quick',1),'allow_schedule'=>(bool)(int)$get('meeting_allow_schedule',1),'allow_join'=>(bool)(int)$get('meeting_allow_join',1),'allow_early_join'=>(bool)(int)$get('meeting_allow_early_join',0)]; }
-    private function meetingPermission(string $uid): array { $user=Db::table('users')->where('user_id',$uid)->field('id')->find(); $row=[]; try { if($user)$row=Db::table('meeting_user_permissions')->where('user_id',$user['id'])->find() ?: []; } catch(\Throwable $e) {} $defaults=$this->meetingDefaults(); $keys=['can_start','can_schedule','can_join','can_invite','can_manage','can_share_screen']; $system=['can_start'=>(bool)$defaults['allow_quick'],'can_schedule'=>(bool)$defaults['allow_schedule'],'can_join'=>(bool)$defaults['allow_join'],'can_invite'=>true,'can_manage'=>false,'can_share_screen'=>true]; $modes=[]; $permissions=[]; foreach($keys as $key){$mode=(string)($row[$key.'_mode']??''); if(!in_array($mode,['disabled','system','enabled'],true)){$mode=array_key_exists($key,$row)?($this->boolValue($row[$key])?'enabled':'disabled'):'system';} $modes[$key]=$mode; $permissions[$key]=$mode==='enabled'||($mode==='system'&&$system[$key]);} return $permissions+['permission_modes'=>$modes,'max_participants'=>array_key_exists('max_participants',$row)&&$row['max_participants']!==null?(int)$row['max_participants']:null,'max_duration_minutes'=>array_key_exists('max_duration_minutes',$row)&&$row['max_duration_minutes']!==null?(int)$row['max_duration_minutes']:null]; }
+    private function meetingPermission(string $uid): array {
+        $user = Db::table('users')->where('user_id', $uid)->field('id,project_id')->find();
+        $row = [];
+        try { if ($user) $row = Db::table('meeting_user_permissions')->where('user_id', $user['id'])->find() ?: []; } catch (\Throwable $e) {}
+        $defaults = $this->meetingDefaults();
+        $keys = ['can_start','can_schedule','can_join','can_invite','can_manage','can_share_screen'];
+        $system = ['can_start'=>(bool)$defaults['allow_quick'],'can_schedule'=>(bool)$defaults['allow_schedule'],'can_join'=>(bool)$defaults['allow_join'],'can_invite'=>true,'can_manage'=>false,'can_share_screen'=>true];
+        $modes = [];
+        $permissions = [];
+        foreach ($keys as $key) {
+            $mode = (string)($row[$key.'_mode'] ?? '');
+            if (!in_array($mode, ['disabled','system','enabled'], true)) {
+                $mode = array_key_exists($key, $row) ? ($this->boolValue($row[$key]) ? 'enabled' : 'disabled') : 'system';
+            }
+            $modes[$key] = $mode;
+            $permissions[$key] = $mode === 'enabled' || ($mode === 'system' && $system[$key]);
+        }
+        $projectAllowed = !empty(ProjectFeatureService::flagsForProjectId((int)($user['project_id'] ?? 0))['meeting']);
+        if (!$projectAllowed) {
+            foreach ($keys as $key) $permissions[$key] = false;
+        }
+        return $permissions + [
+            'permission_modes' => $modes,
+            'project_allowed' => $projectAllowed,
+            'max_participants' => array_key_exists('max_participants', $row) && $row['max_participants'] !== null ? (int)$row['max_participants'] : null,
+            'max_duration_minutes' => array_key_exists('max_duration_minutes', $row) && $row['max_duration_minutes'] !== null ? (int)$row['max_duration_minutes'] : null,
+        ];
+    }
+    private function guardMeetingProject(Request $request, array $meeting)
+    {
+        $uid = (string)$request->userId;
+        if (!ProjectFeatureService::allowsIm($uid, ProjectFeatureService::MEETING)) {
+            return I18nService::fail($request, 403, 'project.meeting_forbidden');
+        }
+        $viewer = ProjectScope::userByIm($uid);
+        $creator = ProjectScope::userByIm((string)($meeting['creator_id'] ?? ''));
+        if (!$viewer || !$creator || !ProjectScope::sameProject($viewer, $creator)) {
+            return I18nService::fail($request, 404, 'meeting.not_found');
+        }
+        return null;
+    }
     private function effectiveLimit($requested,array $permission,array $defaults): int { $cap=$permission['max_participants'] ?: $defaults['max_participants']; return max(2,min(500,$requested!==null && $requested!=='' ? min((int)$requested,$cap) : $cap)); }
     private function effectiveDuration($requested,array $permission,array $defaults): int { $cap=$permission['max_duration_minutes'] ?: $defaults['max_duration_minutes']; return max(5,min(1440,$requested!==null && $requested!=='' ? min((int)$requested,$cap) : min($defaults['duration_minutes'],$cap))); }
     private function boolValue($value): bool { if (is_bool($value)) return $value; return in_array(strtolower(trim((string)$value)), ['1','true','yes','on'], true); }

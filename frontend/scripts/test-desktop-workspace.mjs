@@ -67,6 +67,8 @@ await test('all top-level desktop destinations have bundled assets and registere
   const pages = JSON.parse(read('pages.json')).pages.map(page => `/${page.path}`)
   assert.ok(pages.includes(navigation.DESKTOP_ENTRY))
   assert.equal(new Set(navigation.DESKTOP_SECTIONS.map(item => item.id)).size, 7)
+  assert.deepEqual(navigation.visibleDesktopSections({}).map(item => item.id), ['messages', 'contacts', 'discover', 'favorites', 'account'])
+  assert.equal(navigation.desktopSection('meetings', {}), 'messages')
   for (const item of navigation.DESKTOP_SECTIONS) assert.ok(existsSync(path.join(root, 'static/icons', item.icon)), item.icon)
   const files = readdirSync(path.join(root, 'desktop/components')).filter(file => file.endsWith('.vue'))
   for (const file of files) {

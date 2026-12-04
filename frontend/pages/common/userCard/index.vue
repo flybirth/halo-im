@@ -116,6 +116,8 @@ import MyAvatar from '../../../components/MyAvatar/index.vue'
 import OfficialBadge from '../../../components/OfficialBadge/index.vue'
 import { getIMUserID, isOfficialCustomerService } from '../../../utils/storage.js'
 import { accessErrorMessage } from '../../../utils/accessError.js'
+import { hasProjectFeature } from '../../../utils/projectFeatures.js'
+import { useUserStore } from '../../../store/user.js'
 import { SessionType } from '../../../config/constants.js'
 import { getUserInfo } from '../../../api/user.js'
 
@@ -123,6 +125,7 @@ const contactStore = useContactStore()
 const conversationStore = useConversationStore()
 const messageStore = useMessageStore()
 const callStore = useCallStore()
+const userStore = useUserStore()
 
 const userInfo = ref(null)
 const isFriend = ref(false)
@@ -136,7 +139,7 @@ const relationshipStatus = ref('loading')
 const isSelf = computed(() => targetUserID.value === getIMUserID())
 const isOfficialService = computed(() => isOfficialCustomerService(targetUserID.value))
 const canChat = computed(() => !isBlocked.value && relationshipStatus.value === 'friend')
-const canCall = computed(() => canChat.value && !isSelf.value && !isOfficialService.value)
+const canCall = computed(() => canChat.value && !isSelf.value && !isOfficialService.value && hasProjectFeature(userStore.selfInfo, 'video_call'))
 const canAddFriend = computed(() => !isOfficialService.value && !isSelf.value && !isBlocked.value && relationshipStatus.value === 'stranger' && (!sourceGroupID.value || canAddFromGroupSource.value))
 const canDeleteFriend = computed(() => !isOfficialService.value && !isBlocked.value && relationshipStatus.value === 'friend')
 const friendRecord = computed(() => contactStore.friendList.find((friend) => (

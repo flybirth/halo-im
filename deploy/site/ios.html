@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安装 Halo · iPhone</title>
+  <meta name="theme-color" content="#0090FC">
+  <link rel="icon" href="/app-icon.png">
+  <style>
+    body { margin: 0; font: 16px/1.5 -apple-system, "PingFang SC", sans-serif; color: #1a1a1a; background: #eef3f8; }
+    main { width: min(420px, calc(100% - 32px)); margin: 48px auto; text-align: center; }
+    img.icon { width: 72px; height: 72px; border-radius: 16px; }
+    h1 { font-size: 24px; margin: 16px 0 8px; }
+    p { color: #5c6370; }
+    a.btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 48px; padding: 0 22px; border-radius: 12px;
+      background: #0090FC; color: #fff; font-weight: 650; text-decoration: none;
+    }
+    img.qr { width: 140px; height: 140px; background: #fff; padding: 8px; border-radius: 12px; margin: 18px 0; }
+  </style>
+  <script>
+    (function () {
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent || "")) {
+        location.replace("itms-services://?action=download-manifest&url=" + encodeURIComponent("https://haloim.top/Halo.plist"));
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <img class="icon" src="/app-icon.png" alt="Halo">
+    <h1>在 iPhone 上安装</h1>
+    <p>用 iPhone 相机扫下面的码，或直接下载 IPA。</p>
+    <img class="qr" src="/qr-ios.svg" alt="iPhone 安装码">
+    <p><a class="btn" href="/Halo.ipa">下载 IPA</a></p>
+  </main>
+</body>
+</html>

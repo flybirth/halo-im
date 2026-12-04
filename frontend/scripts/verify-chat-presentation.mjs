@@ -12,7 +12,7 @@ assert.match(chat, /\.message-list\s*\{[\s\S]*?flex:\s*1;[\s\S]*?min-height:\s*0
 assert.doesNotMatch(chat, /#f46f4c|rgba\(244\s*,\s*111\s*,\s*76|#f57c5d|#e85b39|#fff0e9/i, 'chat must not contain coral branding')
 assert.doesNotMatch(chat, /<text[^>]*class="(?:call-icon|settings-icon|action-icon|emoji-btn)"[^>]*>\s*(?:语|视|设|图|拍|文|表)\s*<\/text>/, 'chat must not use single Chinese characters as icons')
 assert.equal((chat.match(/v-if="canStartCall"/g) || []).length, 2, 'one-to-one call actions must exclude official customer service')
-assert.match(chat, /const canStartCall = computed\([\s\S]*?localCallAccessDenied\([\s\S]*?isOfficialCustomerService/, 'call actions must reuse the shared friend, block and official gate')
+assert.match(chat, /const canStartCall = computed\([\s\S]*?hasProjectFeature\([\s\S]*?localCallAccessDenied\([\s\S]*?isOfficialCustomerService/, 'call actions must reuse the shared project, friend, block and official gate')
 assert.match(chat, /v-if="!isCurrentOfficialService"[\s\S]*?class="composer-voice-button"/, 'official customer service must not expose voice recording')
 assert.match(chat, /isCurrentOfficialService\.value && msg\?\.contentType === MessageType\.Sound/, 'official customer service voice restriction must also be enforced before send')
 assert.doesNotMatch(chat, />\s*位置\s*</, 'location attachment is outside the accepted scope')

@@ -16,6 +16,7 @@ use app\service\AndroidPushService;
 use app\service\PushDeviceService;
 use app\service\GroupService;
 use app\service\ProjectService;
+use app\service\ProjectFeatureService;
 use think\Request;
 use think\facade\Cache;
 use think\facade\Db;
@@ -787,6 +788,7 @@ class UserController
             'invite_code' => $user->invite_code,
             'status' => (int)$user->status,
             'privacy' => UserAccountService::ensurePrivacy((int)$user->id),
+            'features' => ProjectFeatureService::flagsForProjectId((int)($user->project_id ?? 0)),
         ]);
     }
 

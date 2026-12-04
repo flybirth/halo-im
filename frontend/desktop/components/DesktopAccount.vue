@@ -6,7 +6,7 @@
         <div class="pc-account-person"><img v-if="avatar" :src="avatar" alt="我的头像" /><span v-else class="pc-account-avatar">{{ (profile.nickname || '我').slice(0, 1) }}</span><strong>{{ profile.nickname || '我的账号' }}</strong></div>
         <button v-for="item in ACCOUNT_PANELS" :key="item.id" :aria-current="panel === item.id ? 'page' : undefined" :class="{ selected: panel === item.id }" :disabled="busy" @click="changePanel(item.id)">{{ item.label }}</button>
         <button :disabled="busy" @click="$emit('navigate', {url:'/pages/desktop/index?section=contacts&tab=black'})">黑名单</button>
-        <button :disabled="busy" @click="$emit('navigate', {url:'/pages/call/records'})">通话记录</button>
+        <button v-if="hasVideoCall" :disabled="busy" @click="$emit('navigate', {url:'/pages/call/records'})">通话记录</button>
         <button :disabled="busy" @click="$emit('section','favorites')">我的收藏</button>
         <button :disabled="busy" @click="goMineWallet">我的积分</button>
       </nav>
@@ -52,6 +52,7 @@ import { useMessageStore } from '@/store/message.js'
 import { useContactStore } from '@/store/contact.js'
 import { getBundledAppVersionName } from '@/utils/appVersion.js'
 import { copyDesktopText, safeContentUrl, DESKTOP_ENTRY, rememberDesktopClient } from '../navigation.js'
+import { hasProjectFeature } from '../../utils/projectFeatures.js'
 import { createDesktopBusinessClient, desktopBusinessError } from '../services/desktopBusiness.js'
 import { ACCOUNT_PANELS, accountRoute, profileDraft, profilePayload, validateAvatar, passwordPayload, privacyPayload, inviteMetrics, createVersionReveal, completeDesktopSignOut } from '../services/desktopAccount.js'
 import { notificationPermission, notificationsEnabled, setNotificationsEnabled, requestDesktopNotifications } from '../services/desktopNotifications.js'
@@ -69,6 +70,7 @@ const password = reactive({ old: '', next: '', confirm: '' }), feedback = ref(''
 const permission = ref(notificationPermission()), notifyEnabled = ref(notificationsEnabled(owner))
 const appVersion = getBundledAppVersionName(), today = new Date().toISOString().slice(0, 10), reveal = createVersionReveal(), lineVisible = ref(false), line = ref('')
 const avatar = computed(() => safeContentUrl(profile.value.avatar || profile.value.faceURL)), metrics = computed(() => inviteMetrics(invite.value)), trendMax = computed(() => Math.max(1, ...(invite.value.trend || []).map(day => Number(day.count)||0)))
+const hasVideoCall = computed(() => hasProjectFeature(profile.value, 'video_call'))
 const profileDirty = computed(() => Boolean(avatarFile.value) || JSON.stringify(draft) !== JSON.stringify(profileDraft(profile.value)))
 const permissionText = computed(() => ({ granted: '已允许', denied: '未允许', default: '尚未开启', unsupported: '不支持' })[permission.value])
 const faqs = [ { q: '收不到消息怎么办？', a: '请先检查网络。浏览器通知需要保持网页打开，并允许网站通知；系统勿扰模式也会影响提醒。' }, { q: '无法通话或共享屏幕怎么办？', a: '请在地址栏的网站设置中检查麦克风和摄像头权限。共享屏幕必须由你点击按钮后选择窗口或标签页。' }, { q: '如何保护账号？', a: '不要向任何人透露密码或验证码。使用公共电脑后请退出登录。' } ]

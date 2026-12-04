@@ -129,6 +129,8 @@ import { isLiveDesktop } from '@/utils/liveDevice.js'
 import { captureLiveScreen, screenShareProfile, stopCapture } from '@/utils/liveCapture.js'
 import { shareLiveSession } from '@/utils/liveShare.js'
 import { humanizeLiveError } from '@/utils/liveError.js'
+import { useUserStore } from '@/store/user.js'
+import { denyProjectFeature, hasProjectFeature } from '@/utils/projectFeatures.js'
 import { getIMUserID, getAuthSessionID } from '@/utils/storage.js'
 import { isNativeAppRuntime } from '@/services/native-trtc.js'
 import realtime from '@/services/system-realtime.js'
@@ -984,6 +986,12 @@ function startWatchPolls() {
 }
 
 function initializeWatch(options = {}) {
+  if (!hasProjectFeature(useUserStore().selfInfo, 'live')) {
+    if (!props.desktopMode) denyProjectFeature('live')
+    error.value = '当前项目未开通直播功能'
+    loading.value = false
+    return
+  }
   if (disposed || (props.desktopMode && desktopOwner !== `${getIMUserID()}|${getAuthSessionID()}`)) return
   streamId.value = String(options?.stream_id || '').trim()
   // 连麦只在桌面浏览器开放，移动端不申请摄像头或麦克风权限。

@@ -53,6 +53,7 @@ export const useUserStore = defineStore('user', () => {
         birthday: profile.birthday,
         privacy: profile.privacy,
         avatar: profile.avatar,
+        features: profile.features && typeof profile.features === 'object' ? profile.features : { video_call: false, meeting: false, live: false },
       })
     }
     selfInfo.value = data

@@ -48,6 +48,7 @@ import NavBar from '../../components/NavBar/index.vue'
 import EmptyState from '../../components/EmptyState/index.vue'
 import { isOfficialCustomerService } from '../../utils/storage.js'
 import { accessErrorMessage, localCallAccessDenied } from '../../utils/accessError.js'
+import { hasProjectFeature } from '../../utils/projectFeatures.js'
 
 const PAGE_SIZE = 20
 const records = ref([])
@@ -161,6 +162,7 @@ function getStatusText(record) {
 function canCallBack(record) {
   const peerID = getPeerID(record)
   return Boolean(peerID)
+    && hasProjectFeature(selfInfo.value, 'video_call')
     && !String(record.room_name || '').startsWith('call_group_')
     && !localCallAccessDenied(peerID, {
       friendList: contactStore.friendList,

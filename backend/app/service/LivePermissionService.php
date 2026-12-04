@@ -14,15 +14,20 @@ class LivePermissionService
             ->order('id', 'desc')->find();
         $latest = Db::table('live_permission_applications')
             ->where('user_id', $userPk)->order('id', 'desc')->find();
+        $user = Db::table('users')->where('id', $userPk)->field('project_id')->find();
+        $projectAllowed = !empty(ProjectFeatureService::flagsForProjectId((int)($user['project_id'] ?? 0))['live']);
         return [
-            'can_start' => (bool)$approved,
+            'can_start' => (bool)$approved && $projectAllowed,
+            'project_allowed' => $projectAllowed,
             'application' => self::format($latest),
         ];
     }
 
     public static function submit(int $userPk, string $description): array
     {
-        if (self::current($userPk)['can_start']) throw new \InvalidArgumentException('你已经拥有直播发起权限');
+        $access = self::current($userPk);
+        if (empty($access['project_allowed'])) throw new \InvalidArgumentException('project.live_forbidden');
+        if ($access['can_start']) throw new \InvalidArgumentException('你已经拥有直播发起权限');
         $pending = Db::table('live_permission_applications')->where(['user_id' => $userPk, 'status' => 'pending'])->find();
         if ($pending) throw new \InvalidArgumentException('已有待审核的直播权限申请');
         $description = trim($description);

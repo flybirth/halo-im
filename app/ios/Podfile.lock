@@ -1,5 +1,7 @@
 PODS:
   - Flutter (1.0.0)
+  - flutter_contacts (0.0.1):
+    - Flutter
   - flutter_openim_sdk (0.0.1):
     - Flutter
     - OpenIMSDKCore (= 3.8.3-hotfix.15)
@@ -25,6 +27,7 @@ PODS:
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
+  - flutter_contacts (from `.symlinks/plugins/flutter_contacts/ios`)
   - flutter_openim_sdk (from `.symlinks/plugins/flutter_openim_sdk/ios`)
   - super_player (from `.symlinks/plugins/super_player/ios`)
   - tencent_rtc_sdk (from `.symlinks/plugins/tencent_rtc_sdk/ios`)
@@ -39,6 +42,8 @@ SPEC REPOS:
 EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
+  flutter_contacts:
+    :path: ".symlinks/plugins/flutter_contacts/ios"
   flutter_openim_sdk:
     :path: ".symlinks/plugins/flutter_openim_sdk/ios"
   super_player:
@@ -48,6 +53,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  flutter_contacts: edb1c5ce76aa433e20e6cb14c615f4c0b66e0983
   flutter_openim_sdk: e9e801e94bee63fd79ef1806cd9fe84d5cf7fced
   OpenIMSDKCore: dfd50302d7a89eee148a4873f60bc26569e98008
   super_player: 5b67e62fcd645dbdf56e60cfcede2fe5c88730fb
@@ -55,6 +61,6 @@ SPEC CHECKSUMS:
   TXCustomBeautyProcesserPlugin: 099393b941cb40eda12b3a80bf6c0319957b1cfd
   TXLiteAVSDK_Professional: 914aa2e59545c8cdff80ab70c1bc8191c683ecfc
 
-PODFILE CHECKSUM: abc34f1f72d539252a0dd6025663016dd2a778fe
+PODFILE CHECKSUM: 923d41ae0a36ae8d46d967f6b7167b12855ac916
 
 COCOAPODS: 1.16.2

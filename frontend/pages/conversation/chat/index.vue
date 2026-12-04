@@ -773,6 +773,7 @@ import AttachmentUploadProgress from '../../../components/AttachmentUploadProgre
 import VideoMessagePreview from '../../../components/VideoMessagePreview.vue'
 import { isOfficialCustomerService } from '../../../utils/storage.js'
 import { accessErrorMessage, localCallAccessDenied } from '../../../utils/accessError.js'
+import { hasProjectFeature } from '../../../utils/projectFeatures.js'
 import { MessageType, SessionType } from '../../../config/constants.js'
 import { stickerList, createStickerPayload, getStickerByID } from '../../../config/stickers.js'
 import { getGroupMessageReadStatus } from '../../../api/openim.js'
@@ -945,6 +946,7 @@ const isCurrentOfficialService = computed(() => {
 const canStartCall = computed(() => {
   const conversation = currentConversation.value
   if (!conversation?.userID || conversation.conversationType !== SessionType.Single) return false
+  if (!hasProjectFeature(userStore.selfInfo, 'video_call')) return false
   return !localCallAccessDenied(conversation.userID, {
     friendList: contactStore.friendList,
     blackList: contactStore.blackList,

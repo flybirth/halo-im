@@ -235,6 +235,8 @@ import { createDesktopMediaApi } from '@/desktop/services/desktopMediaApi.js'
 import DesktopDiscussion from '@/desktop/components/DesktopDiscussion.vue'
 import { createDesktopDiscussionSender } from '@/desktop/services/desktopDiscussion.js'
 import { getIMUserID, getAuthSessionID } from '@/utils/storage.js'
+import { useUserStore } from '@/store/user.js'
+import { denyProjectFeature, hasProjectFeature } from '@/utils/projectFeatures.js'
 import { getUserInfo as getMeetingUserInfo } from '@/api/user.js'
 import { createCustomMessage, getOneConversation, sendMessage as sdkSendMessage } from '@/composables/useIMSDK.js'
 import { SessionType, CustomType } from '@/config/constants.js'
@@ -2008,6 +2010,11 @@ onShow(() => {
   }
 })
 async function initializeMeeting(options = {}) {
+  if (!hasProjectFeature(useUserStore().selfInfo, 'meeting')) {
+    if (!props.desktopMode) denyProjectFeature('meeting')
+    state.value = 'error'
+    return
+  }
   if (props.desktopMode && desktopOwner !== `${getIMUserID()}|${getAuthSessionID()}`) return
   meetingDisposed = false
   meetingCleanupDone = false

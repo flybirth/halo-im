@@ -145,10 +145,25 @@ class TencentLiveService
         return $result;
     }
 
+    public function playbackDomain(?string $host = null): string
+    {
+        $config = $this->config();
+        $host = strtolower(trim((string)($host ?? (string) \think\facade\Request::host())));
+        $colon = strpos($host, ':');
+        if ($colon !== false) {
+            $host = substr($host, 0, $colon);
+        }
+        $xansbk = preg_replace('#^https?://#i', '', trim((string)($config['playback_domain_xansbk'] ?? '')));
+        if ($xansbk !== '' && ($host === 'xansbk.cn' || str_ends_with($host, '.xansbk.cn'))) {
+            return $xansbk;
+        }
+        return preg_replace('#^https?://#i', '', trim((string)($config['playback_domain'] ?? '')));
+    }
+
     public function playbackUrl(string $streamId, string $format = ''): string
     {
         $config = $this->config();
-        $domain = preg_replace('#^https?://#i', '', trim((string)($config['playback_domain'] ?? '')));
+        $domain = $this->playbackDomain();
         $appName = trim((string)($config['app_name'] ?? 'live'), '/') ?: 'live';
         $streamPath = rawurlencode($streamId);
         $format = strtolower(trim($format));
@@ -188,7 +203,7 @@ class TencentLiveService
             'status' => (string)($meeting['live_status'] ?? 'idle'),
             'stream_id' => $streamId,
             'playback_url' => $this->playbackUrl($streamId),
-            'playback_domain' => (string)($config['playback_domain'] ?? ''),
+            'playback_domain' => $this->playbackDomain(),
             'app_name' => (string)($config['app_name'] ?? 'live'),
             'sdk_app_id' => (int) Config::get('tencent_rtc.sdk_app_id', 0),
             'started_at' => $meeting['live_started_at'] ?? null,

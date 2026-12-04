@@ -27,7 +27,17 @@
               <view class="menu-copy"><text class="menu-title">我的积分</text></view>
               <image class="menu-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
             </view>
-            <view class="menu-item" hover-class="menu-item-hover" hover-stay-time="80" @click="goCallRecords">
+            <view v-if="hasMeeting" class="menu-item" hover-class="menu-item-hover" hover-stay-time="80" @click="goMeetings">
+              <view class="menu-icon"><image src="/static/icons/reference-calendar-blue.png" mode="aspectFit" /></view>
+              <view class="menu-copy"><text class="menu-title">会议中心</text></view>
+              <image class="menu-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
+            </view>
+            <view v-if="hasLive" class="menu-item" hover-class="menu-item-hover" hover-stay-time="80" @click="goLive">
+              <view class="menu-icon"><image src="/static/icons/reference-video.png" mode="aspectFit" /></view>
+              <view class="menu-copy"><text class="menu-title">直播中心</text></view>
+              <image class="menu-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
+            </view>
+            <view v-if="hasVideoCall" class="menu-item" hover-class="menu-item-hover" hover-stay-time="80" @click="goCallRecords">
               <view class="menu-icon"><image src="/static/icons/reference-phone-call-blue.png" mode="aspectFit" /></view>
               <view class="menu-copy"><text class="menu-title">通话记录</text></view>
               <image class="menu-arrow" src="/static/icons/reference-chevron-right.png" mode="aspectFit" />
@@ -66,15 +76,21 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '../../../store/user.js'
+import { hasProjectFeature } from '../../../utils/projectFeatures.js'
 import NavBar from '../../../components/NavBar/index.vue'
 import MyAvatar from '../../../components/MyAvatar/index.vue'
 
 const { selfInfo } = storeToRefs(useUserStore())
+const hasVideoCall = computed(() => hasProjectFeature(selfInfo.value, 'video_call'))
+const hasMeeting = computed(() => hasProjectFeature(selfInfo.value, 'meeting'))
+const hasLive = computed(() => hasProjectFeature(selfInfo.value, 'live'))
 const goEditInfo = () => uni.navigateTo({ url: '/pages/profile/editInfo/index' })
 const goWallet = () => uni.navigateTo({ url: '/pages/profile/wallet/index' })
+const goMeetings = () => uni.navigateTo({ url: '/pages/meeting/entry' })
+const goLive = () => uni.navigateTo({ url: '/pages/live/index' })
 const goCallRecords = () => uni.navigateTo({ url: '/pages/call/records' })
 const goFavorites = () => uni.navigateTo({ url: '/pages/profile/favorites/index' })
 const goInvite = () => uni.navigateTo({ url: '/pages/profile/invite/index' })

@@ -216,6 +216,8 @@ import { captureLiveScreen, screenShareProfile, stopCapture } from '@/utils/live
 import { programClock, programKind } from '@/utils/liveProgram.js'
 import { shareLiveSession } from '@/utils/liveShare.js'
 import { humanizeLiveError } from '@/utils/liveError.js'
+import { useUserStore } from '@/store/user.js'
+import { denyProjectFeature, hasProjectFeature } from '@/utils/projectFeatures.js'
 import { isLivePublisherTerminal, livePublisherFailure, livePublisherDiagnostic, audienceOpenTimeMs, audienceOpenPlan } from '@/utils/livePublisherState.js'
 import { createLivePublishBarrier } from '@/utils/livePublishBarrier.js'
 import { getIMUserID, getAuthSessionID } from '@/utils/storage.js'
@@ -1961,6 +1963,10 @@ function shareSession() { if(props.desktopMode) desktopEmit('invite', {...liveSe
 async function requestDesktopClose() { if(starting.value || stopping.value) return; if(liveSession.value) { await endLive(); if(liveSession.value || needsLiveRefresh.value) return } desktopEmit('close') }
 defineExpose({ requestDesktopClose })
 onMounted(() => {
+  if (!hasProjectFeature(useUserStore().selfInfo, 'live')) {
+    if (!props.desktopMode) denyProjectFeature('live')
+    return
+  }
   isDesktop.value = props.desktopMode || isLiveDesktop()
   loadDefaultCover()
   loadStoredCover()

@@ -7,6 +7,8 @@ use app\service\LiveAudience;
 use app\service\LiveViewerStats;
 use app\service\LivePermissionService;
 use app\service\LiveReservationService;
+use app\service\ProjectFeatureService;
+use app\service\ProjectScope;
 use app\service\SystemNoticeService;
 use app\service\LiveInteractionService;
 use app\service\RealtimeEventService;
@@ -20,7 +22,24 @@ class LiveController
 {
     public function list(Request $request)
     {
-        $rows = $this->attachCreators(Db::table('live_streams')->where('status', 'live')->order('started_at', 'desc')->order('id', 'desc')->limit(50)->select()->toArray());
+        $uid = (string)$request->userId;
+        if (!ProjectFeatureService::allowsIm($uid, ProjectFeatureService::LIVE)) {
+            return I18nService::ok($request, []);
+        }
+        $viewer = ProjectScope::userByIm($uid);
+        $projectId = (int)($viewer['project_id'] ?? 0);
+        if ($projectId < 1) {
+            return I18nService::ok($request, []);
+        }
+        $query = Db::table('live_streams')->alias('s')
+            ->leftJoin('users u', 'u.user_id = s.creator_id')
+            ->where('s.status', 'live')
+            ->where('u.project_id', $projectId)
+            ->field('s.*')
+            ->order('s.started_at', 'desc')
+            ->order('s.id', 'desc')
+            ->limit(50);
+        $rows = $this->attachCreators($query->select()->toArray());
         $counts = $this->viewerCounts(array_map(static fn (array $row) => (string)($row['stream_id'] ?? ''), $rows));
         return I18nService::ok($request, array_map(function (array $stream) use ($counts) {
             $data = $this->snapshot($stream);
@@ -31,6 +50,9 @@ class LiveController
 
     public function reservations(Request $request)
     {
+        if (!ProjectFeatureService::allowsIm((string)$request->userId, ProjectFeatureService::LIVE)) {
+            return I18nService::ok($request, ['upcoming' => [], 'started' => []]);
+        }
         return I18nService::ok($request, LiveReservationService::listFor((string)$request->userId));
     }
 
@@ -55,6 +77,7 @@ class LiveController
         $uid = (string)$request->userId;
         $user = Db::table('users')->where('user_id', $uid)->field('id')->find();
         if (!$user) return I18nService::fail($request, 404, 'auth.user_not_found');
+        if (!ProjectFeatureService::allowsIm($uid, ProjectFeatureService::LIVE)) return I18nService::fail($request, 403, 'project.live_forbidden');
         if (!LivePermissionService::current((int)$user['id'])['can_start']) return I18nService::fail($request, 403, 'live.permission_required');
         try {
             return I18nService::ok($request, LiveReservationService::create($uid, (string)$request->post('title', ''), (string)$request->post('starts_at', ''), $this->pushFarm($request)));
@@ -97,6 +120,9 @@ class LiveController
 
     private function reservationSet(Request $request, bool $on)
     {
+        if (!ProjectFeatureService::allowsIm((string)$request->userId, ProjectFeatureService::LIVE)) {
+            return I18nService::fail($request, 403, 'project.live_forbidden');
+        }
         try {
             return I18nService::ok($request, LiveReservationService::subscribe((string)$request->userId, (int)$request->post('reservation_id', 0), $on));
         } catch (\InvalidArgumentException $e) {
@@ -151,6 +177,7 @@ class LiveController
     {
         $user = Db::table('users')->where('user_id', (string)$request->userId)->field('id')->find();
         if (!$user) return I18nService::fail($request, 404, 'auth.user_not_found');
+        if (!ProjectFeatureService::allowsIm((string)$request->userId, ProjectFeatureService::LIVE)) return I18nService::fail($request, 403, 'project.live_forbidden');
         try { return I18nService::ok($request, LivePermissionService::submit((int)$user['id'], (string)$request->post('description', '')), 'live.apply_submitted'); }
         catch (\InvalidArgumentException $e) { return I18nService::fail($request, 400, $e->getMessage()); }
     }
@@ -167,6 +194,7 @@ class LiveController
         $uid = (string)$request->userId;
         $user = Db::table('users')->where('user_id', $uid)->field('id')->find();
         if (!$user) return I18nService::fail($request, 404, 'auth.user_not_found');
+        if (!ProjectFeatureService::allowsIm($uid, ProjectFeatureService::LIVE)) return I18nService::fail($request, 403, 'project.live_forbidden');
         if (!LivePermissionService::current((int)$user['id'])['can_start']) return I18nService::fail($request, 403, 'live.permission_required');
         $rtc = new TencentRtcService(); $live = new TencentLiveService();
         if (!$rtc->isAvailable() || !$live->isAvailable()) return I18nService::fail($request, 503, 'live.unavailable');
@@ -287,6 +315,8 @@ class LiveController
         $id = trim((string)$request->post('stream_id', ''));
         $stream = $this->chatStream($id);
         if (!$stream) return I18nService::fail($request, 404, 'live.not_found');
+        $denied = $this->guardLive($request, $stream);
+        if ($denied) return $denied;
         $rtc = new TencentRtcService();
         if (!$rtc->isAvailable()) return I18nService::fail($request, 503, 'live.unavailable');
         $uid = (string)$request->userId;
@@ -358,6 +388,8 @@ class LiveController
         if ($streamId === '' || str_starts_with($streamId, 'meeting_')) return I18nService::fail($request, 404, 'live.not_found');
         $stream = Db::table('live_streams')->where('stream_id', $streamId)->find();
         if (!$stream) return I18nService::fail($request, 404, 'live.not_found');
+        $denied = $this->guardLive($request, $stream);
+        if ($denied) return $denied;
         $stream = $this->attachCreators([$stream])[0];
         $this->touchViewer($stream, (string)$request->userId);
         $data = $this->hideUntilAudience($stream, $this->snapshot($stream, false, true));
@@ -370,6 +402,8 @@ class LiveController
     {
         $stream = $this->chatStream((string)$request->get('stream_id', ''));
         if (!$stream) return I18nService::fail($request, 404, 'live.not_found');
+        $denied = $this->guardLive($request, $stream);
+        if ($denied) return $denied;
         $this->touchViewer($stream, (string)$request->userId);
         $limit = max(1, min(100, (int)$request->get('limit', 100)));
         $after = max(0, (int)$request->get('after_id', 0));
@@ -397,6 +431,8 @@ class LiveController
     {
         $stream = $this->chatStream((string)$request->post('stream_id', ''));
         if (!$stream || $stream['status'] !== 'live') return I18nService::fail($request, 404, 'live.not_found');
+        $denied = $this->guardLive($request, $stream);
+        if ($denied) return $denied;
         $this->touchViewer($stream, (string)$request->userId);
         $content = trim((string)$request->post('content', ''));
         if ($content === '') return I18nService::fail($request, 400, 'live.chat_empty');
@@ -428,6 +464,20 @@ class LiveController
         ];
         RealtimeEventService::publishLive((string)$stream['stream_id'], 'live.chat.message', ['message' => $message]);
         return I18nService::ok($request, $message);
+    }
+
+    private function guardLive(Request $request, array $stream)
+    {
+        $uid = (string)$request->userId;
+        if (!ProjectFeatureService::allowsIm($uid, ProjectFeatureService::LIVE)) {
+            return I18nService::fail($request, 403, 'project.live_forbidden');
+        }
+        $viewer = ProjectScope::userByIm($uid);
+        $creator = ProjectScope::userByIm((string)($stream['creator_id'] ?? ''));
+        if (!$viewer || !$creator || !ProjectScope::sameProject($viewer, $creator)) {
+            return I18nService::fail($request, 404, 'live.not_found');
+        }
+        return null;
     }
 
     private function chatStream(string $streamId): ?array

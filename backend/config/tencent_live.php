@@ -8,7 +8,8 @@ $credentialPrefix = ($liveSecretId !== '' || $liveSecretKey !== '') ? 'TENCENT_L
 
 return [
     'enabled' => filter_var(env('TENCENT_LIVE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-    'playback_domain' => trim((string) env('TENCENT_LIVE_PLAYBACK_DOMAIN', 'zbbf.iesdtpd.cn')),
+    'playback_domain' => trim((string) env('TENCENT_LIVE_PLAYBACK_DOMAIN', '')),
+    'playback_domain_xansbk' => trim((string) env('TENCENT_LIVE_PLAYBACK_DOMAIN_XANSBK', '')),
     'app_name' => trim((string) env('TENCENT_LIVE_APP_NAME', 'live')),
     'scheme' => trim((string) env('TENCENT_LIVE_SCHEME', 'webrtc')) ?: 'webrtc',
     // Keep the playback key server-side. When configured, every playback URL

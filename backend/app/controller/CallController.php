@@ -11,6 +11,7 @@ use app\service\VoipPushService;
 use app\service\CallStateService;
 use app\service\GroupService;
 use app\service\ProjectScope;
+use app\service\ProjectFeatureService;
 use app\util\LiveKitUtil;
 use OpenImSdk\Api\Message;
 use OpenImSdk\Core\Config as SdkConfig;
@@ -119,6 +120,20 @@ class CallController
             $this->reconcileUserCall($userID);
         } elseif (!GroupService::hasImMember($groupID, $callerOpenImID)) {
             return I18nService::fail($request, 403, 'group.not_member');
+        }
+
+        if (!ProjectFeatureService::allowsIm($callerOpenImID, ProjectFeatureService::VIDEO_CALL)) {
+            return I18nService::fail($request, 403, 'project.video_call_forbidden');
+        }
+        if ($groupID === '') {
+            if (!ProjectFeatureService::allowsIm($userID, ProjectFeatureService::VIDEO_CALL)) {
+                return I18nService::fail($request, 403, 'project.video_call_forbidden');
+            }
+        } else {
+            $group = Db::table('groups')->where('group_id', $groupID)->field('project_id')->find();
+            if (empty(ProjectFeatureService::flagsForProjectId((int)($group['project_id'] ?? 0))['video_call'])) {
+                return I18nService::fail($request, 403, 'project.video_call_forbidden');
+            }
         }
 
         // 生成房间名（区分单聊和群聊，和 Go 实现一致）

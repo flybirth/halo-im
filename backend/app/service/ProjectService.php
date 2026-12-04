@@ -63,6 +63,9 @@ class ProjectService
             'name' => $name,
             'invite_code' => $code,
             'status' => 1,
+            'allow_video_call' => self::flag($data, 'allow_video_call'),
+            'allow_meeting' => self::flag($data, 'allow_meeting'),
+            'allow_live' => self::flag($data, 'allow_live'),
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
@@ -94,6 +97,11 @@ class ProjectService
         if (array_key_exists('status', $data) && $data['status'] !== '' && $data['status'] !== null) {
             $updates['status'] = (int)$data['status'] === 1 ? 1 : 0;
         }
+        foreach (['allow_video_call', 'allow_meeting', 'allow_live'] as $flag) {
+            if (array_key_exists($flag, $data) && $data[$flag] !== '' && $data[$flag] !== null) {
+                $updates[$flag] = self::flag($data, $flag);
+            }
+        }
         Db::table('projects')->where('id', $id)->update($updates);
         return Db::table('projects')->where('id', $id)->find();
     }
@@ -105,5 +113,13 @@ class ProjectService
         }
         $project = Db::table('projects')->where('id', $id)->find();
         return $project ?: null;
+    }
+
+    private static function flag(array $data, string $key): int
+    {
+        if (!array_key_exists($key, $data) || $data[$key] === '' || $data[$key] === null) {
+            return 0;
+        }
+        return (int)$data[$key] === 1 ? 1 : 0;
     }
 }

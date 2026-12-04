@@ -12,6 +12,9 @@ const required = [
   '/admin/api/project/list',
   '/admin/api/system/notices',
 ]
+if (!app.includes('allow_video_call') || !app.includes('allow_meeting') || !app.includes('allow_live')) {
+  throw new Error('Missing project feature authorization switches')
+}
 for (const endpoint of required) {
   if (!app.includes(endpoint)) throw new Error(`Missing admin contract: ${endpoint}`)
 }

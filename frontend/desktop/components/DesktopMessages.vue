@@ -40,8 +40,8 @@
                 <template v-else-if="message.contentType === 104"><video v-if="mediaURL(message)" :src="mediaURL(message)" :poster="avatarURL(message.videoElem?.snapshotUrl)" controls preload="none" playsinline @play="pauseOtherMedia($event)" @loadedmetadata="onMediaLayout" @error="markMediaFailed(message)" /><span v-else>视频暂时无法播放</span></template>
                 <template v-else-if="message.contentType === 103"><div class="audio-caption">语音消息 · {{ Number(message.soundElem?.duration || 0) }} 秒</div><audio v-if="mediaURL(message)" :src="mediaURL(message)" controls preload="none" @play="pauseOtherMedia($event)" @error="markMediaFailed(message)" /><span v-else>语音暂时无法播放</span></template>
                 <template v-else-if="message.contentType === 105"><a v-if="mediaURL(message)" class="file-card" :href="mediaURL(message)" target="_blank" rel="noopener noreferrer" :download="message.fileElem?.fileName"><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v6h5M8 13h8M8 17h6" /></svg><span><strong>{{ message.fileElem?.fileName || '文件' }}</strong><small>{{ fileSize(message.fileElem?.fileSize) }} · 打开文件</small></span></a><span v-else>{{ message.fileElem?.fileName || '文件' }} · 文件暂时无法打开</span></template>
-                <button v-else-if="isMeetingInviteMessage(message)" class="invite-card" @click="openMeeting(message)"><span class="invite-label">会议邀请</span><strong>{{ getCustomMessageData(message).title || 'Halo 会议' }}</strong><span>会议号 {{ getCustomMessageData(message).meeting_code }}</span><b>查看会议 →</b></button>
-                <button v-else-if="isLiveInviteMessage(message)" class="invite-card" @click="navigate(`/pages/live/watch?stream_id=${encodeURIComponent(getCustomMessageData(message).stream_id)}`)"><span class="invite-label">直播邀请</span><strong>{{ getCustomMessageData(message).title || 'Halo 直播' }}</strong><b>进入观看 →</b></button>
+                <button v-else-if="isMeetingInviteMessage(message) && hasProjectFeature(userStore.selfInfo, 'meeting')" class="invite-card" @click="openMeeting(message)"><span class="invite-label">会议邀请</span><strong>{{ getCustomMessageData(message).title || 'Halo 会议' }}</strong><span>会议号 {{ getCustomMessageData(message).meeting_code }}</span><b>查看会议 →</b></button>
+                <button v-else-if="isLiveInviteMessage(message) && hasProjectFeature(userStore.selfInfo, 'live')" class="invite-card" @click="navigate(`/pages/live/watch?stream_id=${encodeURIComponent(getCustomMessageData(message).stream_id)}`)"><span class="invite-label">直播邀请</span><strong>{{ getCustomMessageData(message).title || 'Halo 直播' }}</strong><b>进入观看 →</b></button>
                 <template v-else-if="message.contentType === 114"><blockquote>{{ preview(parseIMContainer(message.quoteElem?.quoteMessage)) }}</blockquote><span class="message-text">{{ message.quoteElem?.text || '' }}</span></template>
                 <OrdinaryPacketCard v-else-if="ordinaryPacketCard(message)" :card="ordinaryPacketCard(message)" @open="openOrdinaryPacket" />
                 <DesktopRichMessage v-else-if="[107,108,109,115].includes(message.contentType) || isStickerCustomMessage(message) || callRecordPresentation(message)" :message="message" :can-redial="canCall && !calling && !readOnlyReason" @user="openUser" @call="startCall" />
@@ -117,6 +117,7 @@ import { useContactStore } from '../../store/contact.js'
 import { IMSDK, IMEvents, getLoginUserIDSync, isIMSessionReady, getConversationHistoryClearBoundary, createTextMessage, createQuoteMessage, createImageMessage, createFileMessage, sendMessage, markConversationMessageAsRead, revokeMessage as sdkRevokeMessage } from '../../composables/useIMSDK.js'
 import { extractIMArray, normalizeIMObject, parseIMContainer, unwrapIMData } from '../../utils/imResponse.js'
 import { groupAccessMessage } from '../../utils/groupAccess.js'
+import { hasProjectFeature } from '../../utils/projectFeatures.js'
 import { describeIMError } from '../../utils/imError.js'
 import { accessErrorMessage, localCallAccessDenied } from '../../utils/accessError.js'
 import { formatConversationTime, formatMessageTime, parseMessageByType, isLiveInviteMessage, isMeetingInviteMessage, getCustomMessageData, isLegacyMinePacket, isStickerCustomMessage } from '../../utils/imCommon.js'
@@ -312,7 +313,7 @@ const readOnlyReason = computed(() => {
   return groupAccessMessage(groupStatus.value) || groupMuteReason()
 })
 const headerSubtitle = computed(() => isGroup.value ? (currentGroup.value?.memberCount ? `${currentGroup.value.memberCount} 位群成员` : '群聊') : isOfficialCustomerService(state.value.conversation?.userID) ? '官方客服' : '私聊')
-const canCall = computed(() => Number(state.value.conversation?.conversationType) === 1 && !localCallAccessDenied(state.value.conversation?.userID, {
+const canCall = computed(() => Number(state.value.conversation?.conversationType) === 1 && hasProjectFeature(userStore.selfInfo, 'video_call') && !localCallAccessDenied(state.value.conversation?.userID, {
   friendList: contactStore.friendList,
   blackList: contactStore.blackList,
   official: isOfficialCustomerService(state.value.conversation?.userID),

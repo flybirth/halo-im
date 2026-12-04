@@ -40,8 +40,16 @@ export const DESKTOP_SECTIONS = Object.freeze([
   { id: 'account', label: '我的', icon: 'reference-tab-profile.png', shortcut: '7' },
 ])
 
-export function desktopSection(value) {
-  return DESKTOP_SECTIONS.some(section => section.id === value) ? value : 'messages'
+export function visibleDesktopSections(features = {}) {
+  return DESKTOP_SECTIONS.filter((section) => {
+    if (section.id === 'meetings') return Boolean(features.meeting)
+    if (section.id === 'live') return Boolean(features.live)
+    return true
+  })
+}
+
+export function desktopSection(value, features = {}) {
+  return visibleDesktopSections(features).some(section => section.id === value) ? value : 'messages'
 }
 
 export function isDesktopEntry(location = globalThis.location) {
@@ -65,13 +73,14 @@ export function desktopIdentity({ storedOwner, sdkOwner, ready, previousOwner = 
   return ready && sdkOwner === storedOwner ? 'ready' : 'connecting'
 }
 
-export function desktopShortcut(event) {
+export function desktopShortcut(event, features = {}) {
   // Never steal navigation shortcuts from an editor or an IME composition.
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing || event.repeat) return ''
   const target = event.target
   if (target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName || '')) return ''
   if (typeof target?.closest === 'function' && target.closest('[role="dialog"][aria-modal="true"]')) return ''
-  return DESKTOP_SECTIONS.find(section => section.shortcut === event.key)?.id || ''
+  const id = DESKTOP_SECTIONS.find(section => section.shortcut === event.key)?.id || ''
+  return visibleDesktopSections(features).some(section => section.id === id) ? id : ''
 }
 
 export function safeDesktopRoute(value) {

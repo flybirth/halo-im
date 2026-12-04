@@ -6,7 +6,7 @@
     <aside class="pc-sidebar" aria-label="主导航">
       <img class="pc-logo" src="/static/images/linkx-logo.png" alt="Halo" />
       <nav>
-        <button v-for="item in DESKTOP_SECTIONS" :key="item.id" :class="['pc-nav-item', { selected: section === item.id }]" :aria-current="section === item.id ? 'page' : undefined" :title="`${item.label} · Alt + ${item.shortcut}`" @click="select(item.id)">
+        <button v-for="item in navSections" :key="item.id" :class="['pc-nav-item', { selected: section === item.id }]" :aria-current="section === item.id ? 'page' : undefined" :title="`${item.label} · Alt + ${item.shortcut}`" @click="select(item.id)">
           <img :src="`/static/icons/${item.icon}`" alt="" /><span>{{ item.label }}</span>
           <span v-if="item.id === 'messages' && unread > 0" class="pc-unread">{{ unread > 99 ? '99+' : unread }}</span>
         </button>
@@ -49,7 +49,8 @@ import { getLoginUserIDSync, isIMSessionReady, IMSDK, IMEvents } from '@/composa
 import { extractIMArray } from '@/utils/imResponse.js'
 import { createDesktopNotifications } from '@/desktop/services/desktopNotifications.js'
 import { accountRoute } from '@/desktop/services/desktopAccount.js'
-import { DESKTOP_SECTIONS, desktopSection, desktopShortcut, safeDesktopRoute, rememberDesktopClient, desktopIdentity, usesMobileLayout, MOBILE_LOGIN_ENTRY, MOBILE_MESSAGES_ENTRY } from '@/desktop/navigation.js'
+import { DESKTOP_SECTIONS, desktopSection, desktopShortcut, visibleDesktopSections, safeDesktopRoute, rememberDesktopClient, desktopIdentity, usesMobileLayout, MOBILE_LOGIN_ENTRY, MOBILE_MESSAGES_ENTRY } from '@/desktop/navigation.js'
+import { projectFeatures } from '@/utils/projectFeatures.js'
 import DesktopLogin from '@/desktop/components/DesktopLogin.vue'
 import DesktopMessages from '@/desktop/components/DesktopMessages.vue'
 import DesktopContacts from '@/desktop/components/DesktopContacts.vue'
@@ -71,7 +72,12 @@ const live = ref(null), discover = ref(null), account = ref(null), media = ref(n
 const mediaRoute = ref(''), mediaParams = ref({}), mediaVisible = ref(false), recordsVisible = ref(false), recordsMounted = ref(false)
 let pendingRoute = null, notifications = null, mediaTransition = false
 const offline = ref(typeof navigator !== 'undefined' && !navigator.onLine)
+const features = computed(() => projectFeatures(profile.value))
+const navSections = computed(() => visibleDesktopSections(features.value))
 const selectedLabel = computed(() => DESKTOP_SECTIONS.find(item => item.id === section.value)?.label || '消息')
+watch(navSections, (sections) => {
+  if (!sections.some(item => item.id === section.value)) select('messages')
+})
 const active = id => !mediaVisible.value && !recordsVisible.value && section.value === id && pageVisible.value && !document.hidden
 const identityKey = () => getIMUserID() ? `${getIMUserID()}:${getAuthSessionID()}` : ''
 function syncOwner() {
@@ -86,7 +92,7 @@ function syncOwner() {
 }
 function reloadClient() { window.location.reload() }
 function select(value) {
-  const next = desktopSection(value)
+  const next = desktopSection(value, features.value)
   mediaVisible.value = false; recordsVisible.value = false
   pendingRoute = null
   if (section.value === next) return
@@ -107,6 +113,10 @@ async function navigate(request) {
   const url = safeDesktopRoute(request)
   if (!url) { workspaceError.value = '这个页面暂时无法打开'; return }
   const [path, query = ''] = url.split('?'), params = { ...(request?.params || {}), ...Object.fromEntries(new URLSearchParams(query)) }
+  const flags = features.value
+  if (path.startsWith('/pages/meeting/') && !flags.meeting) { workspaceError.value = '当前项目未开通会议功能'; return }
+  if (path.startsWith('/pages/live/') && !flags.live) { workspaceError.value = '当前项目未开通直播功能'; return }
+  if ((path === '/pages/call/index' || path === '/pages/call/records') && !flags.video_call) { workspaceError.value = '当前项目未开通通话功能'; return }
   if (['/pages/meeting/room','/pages/live/index','/pages/live/watch','/pages/call/index'].includes(path)) {
     await openMedia(path, params); return
   }
@@ -157,7 +167,7 @@ function attachNotifications() {
 function notificationMessages(result) { notifications?.receive(extractIMArray(result, ['messageList', 'messages']) || []) }
 function notificationFocus() { notifications?.clear() }
 function keydown(event) {
-  const destination = desktopShortcut(event)
+  const destination = desktopShortcut(event, features.value)
   if (!destination || !owner.value || !pageVisible.value) return
   event.preventDefault(); select(destination)
 }
@@ -171,7 +181,7 @@ onLoad(options => {
     return
   }
   rememberDesktopClient()
-  section.value = desktopSection(options?.section)
+  section.value = desktopSection(options?.section, features.value)
   visited.value = new Set([section.value])
   syncOwner()
 })

@@ -14,19 +14,21 @@ import { getLoginUserIDSync, isIMSessionReady } from '../../composables/useIMSDK
 import { useCallStore } from '../../store/call.js'
 import { useContactStore } from '../../store/contact.js'
 import { accessErrorMessage, localCallAccessDenied } from '../../utils/accessError.js'
+import { hasProjectFeature } from '../../utils/projectFeatures.js'
+import { useUserStore } from '../../store/user.js'
 import { callRecordPeer, callRecordStatus, createDesktopCallRecords, filterCallRecords } from '../services/desktopCalls.js'
 const props = defineProps({active:{type:Boolean,default:true}})
 defineEmits(['navigate'])
 const rows = ref([]), filter = ref('all'), loading = ref(false), error = ref(''), hasMore = ref(false), calling = ref(false)
 const filters = [{value:'all',label:'全部'},{value:'missed',label:'未接'},{value:'audio',label:'语音'},{value:'video',label:'视频'}]
-const owner = `${getIMUserID()}|${getAuthSessionID()}`, callStore = useCallStore(), contactStore = useContactStore()
+const owner = `${getIMUserID()}|${getAuthSessionID()}`, callStore = useCallStore(), contactStore = useContactStore(), userStore = useUserStore()
 let disposed = false, serial = 0, page = 0
 const current = () => !disposed && props.active && owner === `${getIMUserID()}|${getAuthSessionID()}`
 const {get,dispose:disposeBusiness} = createDesktopMediaBusiness(current)
 const read = createDesktopCallRecords({get,current})
 const filtered = computed(() => filterCallRecords(rows.value,filter.value))
 const peer = row => callRecordPeer(row,getIMUserID())
-const canCall = row => Boolean(peer(row).userID) && !String(row.room_name || '').startsWith('call_group_') && Number(row.status) !== 1 && !localCallAccessDenied(peer(row).userID, {
+const canCall = row => Boolean(peer(row).userID) && hasProjectFeature(userStore.selfInfo, 'video_call') && !String(row.room_name || '').startsWith('call_group_') && Number(row.status) !== 1 && !localCallAccessDenied(peer(row).userID, {
   friendList: contactStore.friendList,
   blackList: contactStore.blackList,
   official: isOfficialCustomerService(peer(row).userID),

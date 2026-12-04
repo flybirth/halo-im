@@ -150,6 +150,15 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
+  bool _feature(String key) {
+    final raw = profile['features'];
+    if (raw is Map) {
+      final value = raw[key];
+      return value == true || value == 1 || value == '1';
+    }
+    return false;
+  }
+
   Future<void> _load() async {
     final current = ++profileRequest;
     final generation = widget.app.vault.generation;
@@ -293,32 +302,39 @@ class _AccountPageState extends State<AccountPage> {
               ),
             ],
           ),
-          _AccountSection(
-            title: '会议与通话',
-            children: [
-              ListTile(
-                leading: const Icon(Icons.groups_outlined),
-                title: const Text('会议中心'),
-                subtitle: const Text('预约会议与加入讨论'),
-                trailing: const Icon(Icons.chevron_right_rounded, size: 18),
-                onTap: () =>
-                    openPage(context, MeetingCenterPage(app: widget.app)),
-              ),
-              ListTile(
-                leading: const Icon(Icons.live_tv),
-                title: const Text('直播中心'),
-                trailing: const Icon(Icons.chevron_right_rounded, size: 18),
-                onTap: () => openPage(context, LiveCenterPage(app: widget.app)),
-              ),
-              ListTile(
-                leading: const Icon(Icons.history),
-                title: const Text('通话记录'),
-                trailing: const Icon(Icons.chevron_right_rounded, size: 18),
-                onTap: () =>
-                    openPage(context, CallRecordsPage(app: widget.app)),
-              ),
-            ],
-          ),
+          if (_feature('meeting') || _feature('live') || _feature('video_call'))
+            _AccountSection(
+              title: '会议与通话',
+              children: [
+                if (_feature('meeting'))
+                  ListTile(
+                    leading: const Icon(Icons.groups_outlined),
+                    title: const Text('会议中心'),
+                    subtitle: const Text('预约会议与加入讨论'),
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 18),
+                    onTap: () => openPage(
+                      context,
+                      MeetingCenterPage(app: widget.app),
+                    ),
+                  ),
+                if (_feature('live'))
+                  ListTile(
+                    leading: const Icon(Icons.live_tv),
+                    title: const Text('直播中心'),
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 18),
+                    onTap: () =>
+                        openPage(context, LiveCenterPage(app: widget.app)),
+                  ),
+                if (_feature('video_call'))
+                  ListTile(
+                    leading: const Icon(Icons.history),
+                    title: const Text('通话记录'),
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 18),
+                    onTap: () =>
+                        openPage(context, CallRecordsPage(app: widget.app)),
+                  ),
+              ],
+            ),
           _AccountSection(
             title: '我的内容',
             children: [

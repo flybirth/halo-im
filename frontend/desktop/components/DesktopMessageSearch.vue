@@ -13,8 +13,8 @@
         <audio v-else-if="message.contentType===103 && media(message)" :src="media(message)" controls preload="none" @play="pauseOthers($event)" />
         <video v-else-if="message.contentType===104 && media(message)" :src="media(message)" controls playsinline preload="none" @play="pauseOthers($event)" />
         <a v-else-if="message.contentType===105 && media(message)" :href="media(message)" target="_blank" rel="noopener noreferrer">{{message.fileElem?.fileName || '打开文件'}}</a>
-        <button v-else-if="isMeetingInviteMessage(message)" type="button" class="pc-search-link" @click="$emit('navigate',`/pages/meeting/entry?meeting_code=${encodeURIComponent(getCustomMessageData(message).meeting_code)}`)">查看会议邀请 · {{getCustomMessageData(message).title || 'Halo 会议'}}</button>
-        <button v-else-if="isLiveInviteMessage(message)" type="button" class="pc-search-link" @click="$emit('navigate',`/pages/live/watch?stream_id=${encodeURIComponent(getCustomMessageData(message).stream_id)}`)">查看直播 · {{getCustomMessageData(message).title || 'Halo 直播'}}</button>
+        <button v-else-if="isMeetingInviteMessage(message) && hasProjectFeature(userStore.selfInfo, 'meeting')" type="button" class="pc-search-link" @click="$emit('navigate',`/pages/meeting/entry?meeting_code=${encodeURIComponent(getCustomMessageData(message).meeting_code)}`)">查看会议邀请 · {{getCustomMessageData(message).title || 'Halo 会议'}}</button>
+        <button v-else-if="isLiveInviteMessage(message) && hasProjectFeature(userStore.selfInfo, 'live')" type="button" class="pc-search-link" @click="$emit('navigate',`/pages/live/watch?stream_id=${encodeURIComponent(getCustomMessageData(message).stream_id)}`)">查看直播 · {{getCustomMessageData(message).title || 'Halo 直播'}}</button>
         <DesktopRichMessage v-else-if="[107,108,109,115].includes(message.contentType) || isStickerCustomMessage(message) || callRecordPresentation(message)" :message="message" :can-redial="active && conversation.conversationType===1" @user="$emit('user',$event)" @call="$emit('call',$event)" />
         <p v-else>{{ label(message) }}</p>
       </article>
@@ -44,8 +44,11 @@ import { isLegacyMinePacket } from '../../utils/imCommon.js'
 import { createDesktopMessageSearch, searchableMessageText } from '../services/desktopMessageSearch.js'
 import { callRecordPresentation } from '../services/desktopMessagePresentation.js'
 import DesktopRichMessage from './DesktopRichMessage.vue'
+import { useUserStore } from '../../store/user.js'
+import { hasProjectFeature } from '../../utils/projectFeatures.js'
 
 const props = defineProps({ conversation: {type:Object,required:true}, targetID:{type:String,default:''},active:{type:Boolean,default:true}, contextKey:{type:String,default:''} })
+const userStore = useUserStore()
 const emit = defineEmits(['close','locate','navigate','user','call'])
 const input = ref(null), panel = ref(null), keyword = ref(''), filter = ref('全部')
 const state = shallowRef({ status:'idle', results:[], scanned:0 })
