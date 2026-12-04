@@ -45,11 +45,11 @@ assert.match(productRequirements, /禁止运行时依赖 Google Fonts/, 'runtime
 assert.match(html, /viewport-fit=cover/, 'H5 viewport must support safe areas')
 assert.doesNotMatch(html, /user-scalable=no|maximum-scale=1/, 'H5 must not disable user zoom')
 assert.match(html, /<title>Halo<\/title>/, 'H5 document title must use Halo')
-assert.match(html, /name="theme-color" content="#0068FF"/i, 'H5 theme color must match the Halo Zalo-blue shell')
+assert.match(html, /name="theme-color" content="#0090FC"/i, 'H5 theme color must match the Halo Zalo-blue shell')
 assert.match(app, /@import ['"]\.\/styles\/linkx\.css['"]/, 'App must import the LINKX design system')
 
 for (const token of [
-  '--linkx-blue: #0068FF',
+  '--linkx-blue: #0090FC',
   '--linkx-blue-deep: #0047B3',
   '--linkx-blue-soft: #E8F1FF',
   '--linkx-ink: #1A1A1A',
@@ -73,7 +73,7 @@ assert.match(tokens, /--linkx-weight-title:\s*550/, 'contact-page title weight m
 assert.doesNotMatch(tokens, /#app\s+:is\([\s\S]{0,400}\.intro-title/, 'global typography must not override the approved contact-page hierarchy')
 assert.match(tokens, /--im-radius-lg:\s*36rpx/, 'LINKX large surface radius is missing')
 assert.match(tokens, /#app \.primary-btn[\s\S]*?border-radius:\s*22rpx/, 'primary buttons must use the rounded LINKX geometry')
-assert.match(tokens, /#app \.primary-btn[\s\S]*?#0068FF/, 'primary buttons must use the Halo Zalo-blue fill')
+assert.match(tokens, /#app \.primary-btn[\s\S]*?#0090FC/, 'primary buttons must use the Halo Zalo-blue fill')
 assert.match(tokens, /#app \.call-page[\s\S]*?#07142e/, 'call stage must retain a deep navy media shell')
 assert.match(tokens, /min-height:\s*100dvh/, 'full-height pages must use dynamic viewport height')
 assert.match(tokens, /prefers-reduced-motion/, 'global motion must honor reduced-motion preference')
@@ -119,10 +119,10 @@ assert.match(nav, /min-height:\s*44px/, 'back target must be at least 44 CSS px'
 
 assert.equal(pages.globalStyle.navigationBarTitleText, 'Halo')
 assert.equal(pages.globalStyle.navigationBarTextStyle, 'white')
-assert.equal(pages.globalStyle.navigationBarBackgroundColor.toLowerCase(), '#0068ff')
+assert.equal(pages.globalStyle.navigationBarBackgroundColor.toLowerCase(), '#0090FC')
 assert.equal(pages.globalStyle.backgroundColor.toLowerCase(), '#ffffff')
 assert.equal(pages.tabBar.color.toLowerCase(), '#8a8a8a')
-assert.equal(pages.tabBar.selectedColor.toLowerCase(), '#0068ff')
+assert.equal(pages.tabBar.selectedColor.toLowerCase(), '#0090FC')
 assert.equal(pages.tabBar.backgroundColor.toLowerCase(), '#ffffff')
 assert.equal(manifest.name, 'Halo')
 assert.equal(manifest.uniStatistics?.enable, false, 'uni statistics must stay disabled for privacy')
@@ -152,7 +152,7 @@ for (const item of pages.tabBar.list) {
   assert.ok(existsSync(path.join(root, item.iconPath)), `missing tab icon: ${item.iconPath}`)
   assert.ok(existsSync(path.join(root, item.selectedIconPath)), `missing active tab icon: ${item.selectedIconPath}`)
   await assertPngIcon(item.iconPath, '#94A3B8', `inactive tab icon must use the reference slate tone: ${item.pagePath}`)
-  await assertPngIcon(item.selectedIconPath, '#0068FF', `active tab icon must use the Halo Zalo-blue tone: ${item.pagePath}`)
+  await assertPngIcon(item.selectedIconPath, '#0090FC', `active tab icon must use the Halo Zalo-blue tone: ${item.pagePath}`)
 }
 
 console.log('LINKX mobile foundation contract: PASS')

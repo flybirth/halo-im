@@ -55,7 +55,7 @@ assert.match(pages.conversations, /:size="108"/, 'conversation avatars must pres
 assert.match(pages.conversations, /class="delivery-status"/, 'outgoing conversations must expose a compact delivery cue')
 assert.match(pages.conversations, /class="item-meta"[\s\S]*?class="badge"/, 'conversation unread state must stay right-aligned instead of covering the avatar')
 assert.match(pages.conversations, /function isConversationMentioningMe[\s\S]*?SessionType\.Group[\s\S]*?unreadCount[\s\S]*?isAtSelf === true[\s\S]*?atUserList\.includes\(selfUserID\)/, 'unread group conversations must identify mentions from OpenIM metadata')
-assert.match(pages.conversations, /class="mention-me-label">\[有人@我\][\s\S]*?\.item-msg-line\.mentions-me \.item-msg[\s\S]*?color:#0068FF/, 'group mentions must have a distinct brand-blue inbox label and preview')
+assert.match(pages.conversations, /class="mention-me-label">\[有人@我\][\s\S]*?\.item-msg-line\.mentions-me \.item-msg[\s\S]*?color:#0090FC/, 'group mentions must have a distinct brand-blue inbox label and preview')
 assert.match(pages.conversations, /\.item-time\.unread[\s\S]*?font-weight:\s*500[\s\S]*?\.badge[\s\S]*?min-width:\s*20px/, 'unread conversations must use the reference time and badge hierarchy')
 assert.match(pages.conversations, /avatar-wrapper[\s\S]*?border-radius:\s*50%/, 'conversation avatars must use the familiar circular mobile IM treatment')
 assert.match(pages.contacts, /:size="88"/, 'contact avatars must render at the reference 44 CSS px scale')

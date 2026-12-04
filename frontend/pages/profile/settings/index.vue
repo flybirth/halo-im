@@ -27,7 +27,7 @@
               <view class="setting-icon"><image src="/static/icons/reference-shield-blue.png" mode="aspectFit" /></view>
               <view class="setting-copy"><text class="setting-name">后台消息服务</text><text class="setting-note">{{ androidConnectionText }}</text></view>
               <text v-if="keepAliveStatus.enabled" class="setting-action" @click.stop="reconnectAndroidConnection">重连</text>
-              <switch color="#0068FF" :checked="keepAliveStatus.enabled" @change="toggleKeepAlive" />
+              <switch color="#0090FC" :checked="keepAliveStatus.enabled" @change="toggleKeepAlive" />
             </view>
             <view class="setting-row" @click="goAndroidAutoStartSettings">
               <view class="setting-icon"><image src="/static/icons/reference-lock-blue.png" mode="aspectFit" /></view>
@@ -352,7 +352,7 @@ async function performLogout({ clearAttachments = false } = {}) {
 .setting-copy { flex:1; min-width:0; }
 .setting-name { color:#1e293b; font-size:13px; font-weight:600; line-height:18px; }
 .setting-note { margin-top:2px; color:#94a3b8; font-size:11px; line-height:16px; }
-.setting-action { margin-left:12px; color:#0068FF; font-size:12px; font-weight:600; }
+.setting-action { margin-left:12px; color:#0090FC; font-size:12px; font-weight:600; }
 .setting-chevron { display:block; width:16px; height:16px; margin-left:12px; }
 .logout-button { width:100%; height:48px; min-height:48px; margin:0; border:1px solid #fecdd3; border-radius:18px; color:#e11d48; background:#fff1f2; box-sizing:border-box; font-size:13px; font-weight:600; line-height:46px; }
 .app-version-block { display:flex; padding:8px 12px 4px; flex-direction:column; align-items:center; gap:4px; }
@@ -374,7 +374,7 @@ async function performLogout({ clearAttachments = false } = {}) {
 .password-actions { display:grid; margin-top:20px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .password-button { height:40px; min-height:40px; margin:0; padding:10px 0; border:0; border-radius:12px; box-sizing:border-box; font-size:14px; line-height:20px; }
 .password-button.is-cancel { color:#475569; background:#f1f5f9; font-weight:500; }
-.password-button.is-confirm { color:#fff; background:#0068FF; box-shadow:0 4px 8px rgba(37,99,235,.20); font-weight:600; }
+.password-button.is-confirm { color:#fff; background:#0090FC; box-shadow:0 4px 8px rgba(37,99,235,.20); font-weight:600; }
 .password-button[disabled] { opacity:.55; }
 .password-button.is-confirm[disabled] { color:#fff; background:#93c5fd; box-shadow:none; opacity:1; }
 @keyframes reference-settings-mask-in { from { opacity:0; } }

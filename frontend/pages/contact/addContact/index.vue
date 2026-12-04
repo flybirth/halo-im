@@ -281,7 +281,7 @@ function goUserCard(user) {
   transition: color .15s ease, background-color .15s ease, transform .15s ease;
 }
 
-.tab-item.active { color: #0068FF; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
+.tab-item.active { color: #0090FC; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
 .tab-hover { transform: scale(.99); }
 
 .search-card {
@@ -321,7 +321,7 @@ function goUserCard(user) {
   border: 0;
   border-radius: 12px;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-shadow: 0 1px 2px rgba(37, 99, 235, .2);
   font-size: 12px;
   font-weight: 600;
@@ -361,7 +361,7 @@ function goUserCard(user) {
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  color: #0068FF;
+  color: #0090FC;
   background: #eff6ff;
   font-size: 14px;
   font-weight: 600;
@@ -399,7 +399,7 @@ function goUserCard(user) {
   border: 0;
   border-radius: 12px;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   font-size: 12px;
   font-weight: 600;
   line-height: 36px;
@@ -412,8 +412,8 @@ function goUserCard(user) {
 .join-action { max-width: 88px; padding: 0 10px; }
 
 .status-card { min-height: 132px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #64748b; font-size: 13px; }
-.status-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0068FF; border-radius: 50%; animation: spin .8s linear infinite; }
-.status-error button { min-width: 92px; min-height: 40px; margin: 0; border: 0; border-radius: 12px; color: #fff; background: #0068FF; font-size: 12px; }
+.status-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0090FC; border-radius: 50%; animation: spin .8s linear infinite; }
+.status-error button { min-width: 92px; min-height: 40px; margin: 0; border: 0; border-radius: 12px; color: #fff; background: #0090FC; font-size: 12px; }
 .empty-card :deep(.empty-state) { padding: 64px 20px; }
 
 @keyframes spin { to { transform: rotate(360deg); } }

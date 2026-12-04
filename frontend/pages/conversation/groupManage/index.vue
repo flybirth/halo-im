@@ -32,11 +32,11 @@
             <text class="setting-label">禁止群内直接添加好友</text>
             <text class="setting-desc">隐藏群内身份和添加入口；知道完整 Halo号或账号仍可精确搜索</text>
           </view></view>
-          <switch :checked="isMemberFriendAddDisabled" :disabled="Boolean(settingPending)" color="#0068FF" @change="toggleMemberFriendAdd" />
+          <switch :checked="isMemberFriendAddDisabled" :disabled="Boolean(settingPending)" color="#0090FC" @change="toggleMemberFriendAdd" />
         </view>
         <view class="setting-item">
           <view class="setting-main"><view class="setting-icon"><image src="/static/icons/reference-bell-off-blue.png" mode="aspectFit" /></view><view class="setting-copy"><text class="setting-label">全员禁言</text><text class="setting-desc">开启后仅群主和管理员可以发言</text></view></view>
-          <switch :checked="isMuteAll" :disabled="Boolean(settingPending)" color="#0068FF" @change="toggleMuteAll" />
+          <switch :checked="isMuteAll" :disabled="Boolean(settingPending)" color="#0090FC" @change="toggleMuteAll" />
         </view>
         <view v-if="isOwner" class="menu-item" @click="goSetAdmin">
           <view class="setting-main"><view class="setting-icon"><image src="/static/icons/reference-shield-blue.png" mode="aspectFit" /></view><view class="setting-copy"><text class="menu-text">设置管理员</text><text class="setting-desc">授予普通成员群聊管理权限</text></view></view>
@@ -470,7 +470,7 @@ function onAdminLongPress(admin) {
 .manage-intro { min-height:82px; margin:16px 16px 0; padding:16px 18px; border:1px solid rgba(255,255,255,.9); border-radius:24px; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.06); box-sizing:border-box; }
 .manage-title { color:#0f172a; font-size:17px; font-weight:600; line-height:24px; }
 .manage-desc { max-width:250px; margin-top:3px; color:#94a3b8; font-size:11px; line-height:16px; }
-.role-pill { padding:4px 10px; border:1px solid #bfdbfe; border-radius:999px; color:#0068FF; background:#eff6ff; font-size:11px; font-weight:600; line-height:17px; }
+.role-pill { padding:4px 10px; border:1px solid #bfdbfe; border-radius:999px; color:#0090FC; background:#eff6ff; font-size:11px; font-weight:600; line-height:17px; }
 .menu-section { margin:16px 16px 0; overflow:hidden; border:1px solid rgba(255,255,255,.9); border-radius:24px; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.06); }
 .setting-item,.menu-item { display:flex; min-height:68px; padding:12px 16px; align-items:center; justify-content:space-between; border-bottom:1px solid #f1f5f9; box-sizing:border-box; }
 .setting-item:last-child,.menu-item:last-child { border-bottom:0; }
@@ -493,7 +493,7 @@ function onAdminLongPress(admin) {
 .member-info { min-width:0; margin-left:12px; }
 .member-name { display:block; overflow:hidden; color:#1e293b; font-size:13px; font-weight:600; line-height:18px; text-overflow:ellipsis; white-space:nowrap; }
 .role-tag { padding:2px 8px; border-radius:999px; font-size:10px; font-weight:600; line-height:16px; }
-.role-tag.admin { color:#0068FF; background:#eff6ff; }
+.role-tag.admin { color:#0090FC; background:#eff6ff; }
 .menu-section:last-child { margin-bottom:calc(24px + env(safe-area-inset-bottom)); }
 @keyframes reference-manage-enter { from { opacity:.65; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
 @media (orientation:landscape) and (max-height:500px) { .reference-subpage { overflow:hidden; }.manage-scroll { padding:8px 20px 12px; }.manage-intro,.menu-section { margin:0 0 8px; }.manage-intro { min-height:62px; padding:9px 14px; }.menu-section { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }.setting-item,.menu-item { min-height:58px; padding:8px 12px; }.section-heading { grid-column:1/-1; }.member-item { min-height:58px; } }

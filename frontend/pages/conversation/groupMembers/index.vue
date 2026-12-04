@@ -629,17 +629,17 @@ function isMemberMuted(member) {
 .members-overview { min-height:68px; margin:14px 16px 10px; padding:14px 16px; border:1px solid rgba(255,255,255,.9); border-radius:20px; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.06); box-sizing:border-box; }
 .overview-title { color:#0f172a; font-size:16px; font-weight:600; line-height:22px; }
 .overview-desc { margin-top:2px; color:#94a3b8; font-size:11px; line-height:16px; }
-.overview-count { min-width:40px; height:40px; padding:0 10px; border-radius:14px; color:#0068FF; background:#eff6ff; font-size:14px; font-weight:600; box-sizing:border-box; }
+.overview-count { min-width:40px; height:40px; padding:0 10px; border-radius:14px; color:#0090FC; background:#eff6ff; font-size:14px; font-weight:600; box-sizing:border-box; }
 .member-filter,.search-bar { height:44px; min-height:44px; margin:0 16px 12px; padding:0 14px; border:1px solid #e2e8f0; border-radius:14px; background:rgba(255,255,255,.92); box-shadow:0 1px 2px rgba(15,23,42,.03); box-sizing:border-box; }
 .member-filter input { height:42px; margin-left:10px; color:#1e293b; font-size:13px; }
 .member-filter > text { width:36px; height:36px; color:#94a3b8; font-size:22px; }
 .filter-icon { width:17px; height:17px; opacity:1; }
 .search-bar { display:flex; align-items:center; }
 .search-input { height:42px; padding:0; border:0!important; border-radius:0; background:transparent!important; box-shadow:none!important; color:#1e293b; font-size:13px; }
-.search-btn { min-height:0!important; margin-left:12px; padding:0; color:#0068FF!important; background:transparent!important; box-shadow:none!important; font-size:13px; font-weight:600; }
+.search-btn { min-height:0!important; margin-left:12px; padding:0; color:#0090FC!important; background:transparent!important; box-shadow:none!important; font-size:13px; font-weight:600; }
 .search-result,.member-list { flex:1; min-height:0; height:auto; margin:0 16px 16px; padding:0; overflow:hidden; border:1px solid #f1f5f9; border-radius:24px; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.06); box-sizing:border-box; }
 .tip-bar { margin:0 16px 12px; padding:10px 14px; border:1px solid #dbeafe; border-radius:12px; background:#eff6ff; }
-.tip-text { color:#0068FF; font-size:12px; font-weight:500; line-height:18px; }
+.tip-text { color:#0090FC; font-size:12px; font-weight:500; line-height:18px; }
 .member-item { min-height:64px; margin:0; padding:10px 14px; border:0; border-bottom:1px solid #f1f5f9; border-radius:0; background:#fff; box-shadow:none; box-sizing:border-box; transition:background-color .15s ease,transform .15s ease; }
 .member-item:last-child { border-bottom:0; }
 .member-item:active { background:#f8fafc; transform:scale(.995); }
@@ -652,11 +652,11 @@ function isMemberMuted(member) {
 .member-badges { display:flex; margin-left:auto; align-items:center; justify-content:flex-end; gap:5px; }
 .role-tag { margin:0; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:600; line-height:15px; white-space:nowrap; }
 .role-tag.owner { color:#b45309; background:#fffbeb; }
-.role-tag.admin { color:#0068FF; background:#eff6ff; }
+.role-tag.admin { color:#0090FC; background:#eff6ff; }
 .role-tag.muted { color:#e11d48; background:#fff1f2; }
-.invite-btn { padding:5px 12px; border:1px solid #bfdbfe; border-radius:10px; color:#0068FF; background:#eff6ff; font-size:12px; font-weight:600; }
+.invite-btn { padding:5px 12px; border:1px solid #bfdbfe; border-radius:10px; color:#0090FC; background:#eff6ff; font-size:12px; font-weight:600; }
 .invite-footer { min-height:68px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #e2e8f0; background:#fff; box-sizing:border-box; color:#64748b; font-size:12px; }
-.invite-footer button { min-width:112px; min-height:44px; margin:0; padding:0 16px; border:0; border-radius:14px; color:#fff; background:#0068FF; font-size:12px; line-height:44px; }
+.invite-footer button { min-width:112px; min-height:44px; margin:0; padding:0 16px; border:0; border-radius:14px; color:#fff; background:#0090FC; font-size:12px; line-height:44px; }
 .invite-footer button[disabled] { color:#94a3b8; background:#e2e8f0; }
 .loading-state { min-height:180px; color:#64748b; font-size:13px; }
 @keyframes reference-members-enter { from { opacity:.65; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }

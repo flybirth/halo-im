@@ -144,7 +144,7 @@ async function goChat() {
 .group-id-row { margin-top: 4px; display: flex; align-items: center; gap: 4px; color: #64748b; }
 .group-id { min-width: 0; font-family: var(--linkx-font-display); font-size: 12px; font-weight: 500; line-height: 17px; }
 .group-id-row image { flex: 0 0 auto; width: 14px; height: 14px; }
-.member-count { width: max-content; margin-top: 8px; padding: 3px 8px; display: flex; align-items: center; gap: 5px; border-radius: 999px; color: #0068FF; background: #eff6ff; font-size: 11px; font-weight: 600; line-height: 16px; }
+.member-count { width: max-content; margin-top: 8px; padding: 3px 8px; display: flex; align-items: center; gap: 5px; border-radius: 999px; color: #0090FC; background: #eff6ff; font-size: 11px; font-weight: 600; line-height: 16px; }
 .member-count image { width: 14px; height: 14px; }
 
 .enter-chat {
@@ -159,7 +159,7 @@ async function goChat() {
   border: 0;
   border-radius: 16px;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-shadow: 0 4px 8px rgba(37, 99, 235, .2);
   font-size: 12px;
   font-weight: 600;
@@ -176,11 +176,11 @@ async function goChat() {
 .announcement-text { margin-top: 8px; color: #64748b; font-size: 13px; line-height: 20px; }
 
 .group-state { min-height: 260px; padding: 24px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: #64748b; text-align: center; }
-.state-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 16px; color: #0068FF; background: #eff6ff; font-size: 20px; font-weight: 600; }
+.state-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 16px; color: #0090FC; background: #eff6ff; font-size: 20px; font-weight: 600; }
 .state-title { color: #0f172a; font-size: 15px; font-weight: 600; }
 .state-desc { color: #64748b; font-size: 12px; }
-.group-state button { min-width: 96px; min-height: 44px; margin: 4px 0 0; padding: 0 16px; border: 0; border-radius: 12px; color: #fff; background: #0068FF; font-size: 12px; line-height: 44px; }
-.state-loading { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0068FF; border-radius: 50%; animation: spin .8s linear infinite; }
+.group-state button { min-width: 96px; min-height: 44px; margin: 4px 0 0; padding: 0 16px; border: 0; border-radius: 12px; color: #fff; background: #0090FC; font-size: 12px; line-height: 44px; }
+.state-loading { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0090FC; border-radius: 50%; animation: spin .8s linear infinite; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

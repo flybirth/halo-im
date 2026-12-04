@@ -460,7 +460,7 @@ async function removeBlackHandler() {
   border: 0;
   border-radius: 16px;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-shadow: 0 4px 8px rgba(37, 99, 235, .2);
   font-size: 12px;
   font-weight: 600;
@@ -493,7 +493,7 @@ async function removeBlackHandler() {
 .friend-detail-list { overflow: hidden; border: 1px solid #e8eef7; border-radius: 16px; background: #fff; }
 .friend-detail-row { min-height: 68px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; }
 .friend-detail-row-hover { background: #f8fafc; }
-.friend-detail-icon { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex: 0 0 38px; border-radius: 12px; color: #0068FF; background: #edf3ff; font-size: 14px; font-weight: 600; }
+.friend-detail-icon { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex: 0 0 38px; border-radius: 12px; color: #0090FC; background: #edf3ff; font-size: 14px; font-weight: 600; }
 .friend-detail-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .friend-detail-copy text:first-child { color: #1e293b; font-size: 14px; font-weight: 600; line-height: 20px; }
 .friend-detail-copy text:last-child { margin-top: 2px; overflow: hidden; color: #94a3b8; font-size: 12px; line-height: 17px; text-overflow: ellipsis; white-space: nowrap; }
@@ -537,8 +537,8 @@ async function removeBlackHandler() {
 .relationship-error, .user-error-state, .loading-state { min-height: 180px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #64748b; text-align: center; }
 .restricted-hint { color: #94a3b8; font-size: 13px; line-height: 19px; }
 .relationship-error { min-height: 112px; border: 1px solid #e2e8f0; border-radius: 24px; background: #fff; font-size: 13px; }
-.relationship-retry { min-width: 96px; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; color: #fff; background: #0068FF; font-size: 12px; line-height: 44px; }
-.loading-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0068FF; border-radius: 50%; animation: spin .8s linear infinite; }
+.relationship-retry { min-width: 96px; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; color: #fff; background: #0090FC; font-size: 12px; line-height: 44px; }
+.loading-spinner { width: 24px; height: 24px; border: 3px solid #dbeafe; border-top-color: #0090FC; border-radius: 50%; animation: spin .8s linear infinite; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 

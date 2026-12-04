@@ -47,7 +47,7 @@ assert.ok(source.includes('Halo'), 'Halo login branding is missing')
 assert.match(html, /rel="icon"[^>]+linkx-app-icon\.png/, 'LINKX IM browser icon is missing')
 assert.ok(existsSync(new URL('../static/images/linkx-app-icon.png', import.meta.url)), 'LINKX IM browser icon asset is missing')
 assert.doesNotMatch(sharedStyles, /#app\s+\.input-item\s*,/, 'layout-only input wrapper must not receive the global input border')
-assert.match(source, /\.input-label\s*\{[^}]*border-bottom:\s*2px solid #0068FF/, 'login field labels must expose the reference-design brand underline')
+assert.match(source, /\.input-label\s*\{[^}]*border-bottom:\s*2px solid #0090FC/, 'login field labels must expose the reference-design brand underline')
 assert.match(source, /\.input-item\s*\{[^}]*border:\s*0/, 'login fields must not render a redundant outer frame')
 
 console.log('Production login hardening contract: PASS')

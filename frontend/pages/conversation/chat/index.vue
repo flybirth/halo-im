@@ -4450,7 +4450,7 @@ function closeMentionPicker() {
   color: #d53d47;
   font-size: 22rpx;
 }
-.app-message-bubble.is-self .quoted-card { border-left-color: rgba(0,104,255,.38); background: rgba(0,104,255,.08); }
+.app-message-bubble.is-self .quoted-card { border-left-color: rgba(0,144,252,.38); background: rgba(0,144,252,.08); }
 .app-message-bubble.is-self .quoted-author { color: #0090FC; }
 .app-message-bubble.is-self .quoted-preview { color: #60708c; }
 
@@ -4622,7 +4622,7 @@ function closeMentionPicker() {
 .msg-face { display: flex; align-items: center; justify-content: center; flex-direction: column; min-width: 112rpx; min-height: 112rpx; }
 .msg-face-emoji { font-size: 88rpx; line-height: 1.2; }
 .msg-face-name { margin-top: 4rpx; color: #74829b; font-size: 19rpx; line-height: 1.2; }
-.quoted-card { display: flex; flex-direction: column; padding: 13rpx 17rpx; border: 1rpx solid rgba(0,104,255,.10); border-left: 5rpx solid #0090FC; background: rgba(0,104,255,.065); border-radius: 12rpx; }
+.quoted-card { display: flex; flex-direction: column; padding: 13rpx 17rpx; border: 1rpx solid rgba(0,144,252,.10); border-left: 5rpx solid #0090FC; background: rgba(0,144,252,.065); border-radius: 12rpx; }
 .bubble-self .quoted-card { border-left-color: rgba(21,88,255,.38); background: rgba(21,88,255,.06); }
 .quoted-author { font-size: 22rpx; font-weight: 600; color: #0090FC; }
 .bubble-self .quoted-author { color: #0090FC; }
@@ -5072,7 +5072,7 @@ function closeMentionPicker() {
 /* LINKX redesign reference chat surface. Keep the existing IM behavior unchanged. */
 .chatroom-uikit-h5 {
   --chatroom-primary: #0090FC;
-  --chatroom-primary-hover: #0052CC;
+  --chatroom-primary-hover: #0078D4;
   --chatroom-surface: #fff;
   --chatroom-canvas: #E8ECF1;
   --chatroom-field: #f1f5f9;
@@ -5253,7 +5253,7 @@ function closeMentionPicker() {
 .chatroom-uikit-h5 .msg-call-record { min-width: 168px; gap: 9px; padding: 0; border: 0; }
 .chatroom-uikit-h5 .call-record-icon { background: #edf2ff; }
 .chatroom-uikit-h5 .call-record-icon image { filter: none; opacity: .82; }
-.chatroom-uikit-h5 .bubble-self .call-record-icon { background: rgba(0,104,255,.10); }
+.chatroom-uikit-h5 .bubble-self .call-record-icon { background: rgba(0,144,252,.10); }
 .chatroom-uikit-h5 .bubble-self .call-record-icon image { filter: none; opacity: .82; }
 .chatroom-uikit-h5 .call-record-title { color: var(--chatroom-ink); font-size: 13px; font-weight: 500; }
 .chatroom-uikit-h5 .call-record-result { color: var(--chatroom-muted); font-size: 12px; }
@@ -5265,7 +5265,7 @@ function closeMentionPicker() {
 .chatroom-uikit-h5 .send-state.read { color: var(--chatroom-primary); }
 .chatroom-uikit-h5 .send-fail { min-height: 24px; margin-top: 3px; }
 .chatroom-uikit-h5 .fail-text { font-size: 11px; line-height: 14px; }
-.chatroom-uikit-h5 .bubble-self .quoted-card { border-left-color: rgba(0,104,255,.38); background: rgba(255,255,255,.55); }
+.chatroom-uikit-h5 .bubble-self .quoted-card { border-left-color: rgba(0,144,252,.38); background: rgba(255,255,255,.55); }
 .chatroom-uikit-h5 .bubble-self .quoted-author,
 .chatroom-uikit-h5 .bubble-self .quoted-preview { color: #4A4A4A; }
 .chatroom-uikit-h5 .bubble-self .msg-voice,

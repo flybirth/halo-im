@@ -276,7 +276,7 @@ function goUserCard(friend) {
 .quick-icon-friend { background: linear-gradient(45deg, #f59e0b, #f97316); }
 .quick-icon-request { background: linear-gradient(45deg, #3b82f6, #4f46e5); }
 .quick-icon-group { background: linear-gradient(45deg, #10b981, #0d9488); }
-.quick-icon-phone { background: linear-gradient(45deg, #0068FF, #38bdf8); }
+.quick-icon-phone { background: linear-gradient(45deg, #0090FC, #38bdf8); }
 
 .quick-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .quick-title-row { display: flex; align-items: center; gap: 7px; }
@@ -362,7 +362,7 @@ function goUserCard(friend) {
   max-width: 42%;
   padding: 2px 6px;
   border-radius: 6px;
-  color: #0068FF;
+  color: #0090FC;
   background: #eff6ff;
   font-family: var(--linkx-font-display);
   font-size: 11px;

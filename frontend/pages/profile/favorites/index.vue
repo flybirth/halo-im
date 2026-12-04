@@ -195,7 +195,7 @@ function confirmDelete(item) {
 .search-field input { height:40px; flex:1; min-width:0; color:#1e293b; font-family:var(--linkx-font-sans); font-size:13px; line-height:40px; }
 .clear-btn { width:28px; height:28px; min-height:28px; margin:0; padding:0; border:0; border-radius:50%; color:#718096; background:#e8edf5; font-size:18px; line-height:26px; }
 .clear-btn::after,.search-btn::after,.delete-btn::after { border:0; }
-.search-btn { width:58px; height:38px; min-height:38px; margin:0; padding:0; border:0; border-radius:7px; color:#fff; background:#0068FF; font-size:13px; line-height:38px; }
+.search-btn { width:58px; height:38px; min-height:38px; margin:0; padding:0; border:0; border-radius:7px; color:#fff; background:#0090FC; font-size:13px; line-height:38px; }
 .search-btn[disabled] { color:#94a3b8; background:#e8edf5; }
 .favorite-scroll { flex:1; min-height:0; }
 .favorite-list { max-width:760px; margin:0 auto; padding:10px 12px calc(24px + env(safe-area-inset-bottom)); box-sizing:border-box; }
@@ -207,17 +207,17 @@ function confirmDelete(item) {
 .conversation-name { display:block; margin-top:1px; color:#8a96a9; font-size:11px; line-height:16px; }
 .favorite-time { flex:0 0 auto; color:#a0aabd; font-size:10px; line-height:16px; }
 .favorite-content { min-height:48px; margin-top:11px; padding:11px 12px; display:flex; align-items:flex-start; gap:9px; border-radius:7px; background:#f7f9fc; box-sizing:border-box; }
-.type-label { flex:0 0 auto; padding:2px 6px; border-radius:4px; color:#0068FF; background:#e9f0ff; font-size:10px; line-height:16px; }
+.type-label { flex:0 0 auto; padding:2px 6px; border-radius:4px; color:#0090FC; background:#e9f0ff; font-size:10px; line-height:16px; }
 .content-summary { min-width:0; flex:1; overflow:hidden; color:#4b5b72; font-size:13px; line-height:20px; word-break:break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
 .favorite-footer { min-height:34px; margin-top:7px; display:flex; align-items:center; justify-content:space-between; }
-.favorite-footer > text { color:#0068FF; font-size:11px; }
+.favorite-footer > text { color:#0090FC; font-size:11px; }
 .delete-btn { width:34px; height:34px; min-height:34px; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:transparent; }
 .delete-btn:active { background:#eef2f7; }
 .delete-btn image { width:17px; height:17px; }
 .list-footer { height:42px; display:flex; align-items:center; justify-content:center; color:#9aa5b6; font-size:11px; }
 .state-view { min-height:320px; padding:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; color:#94a3b8; font-size:12px; text-align:center; }
 .state-title { color:#52627a; font-size:15px; font-weight:600; }
-.empty-star { width:54px; height:54px; margin-bottom:5px; display:flex; align-items:center; justify-content:center; border-radius:50%; color:#0068FF; background:#e9f0ff; font-size:25px; }
-.spinner { width:24px; height:24px; margin-bottom:6px; border:3px solid #dbe7ff; border-top-color:#0068FF; border-radius:50%; animation:spin .8s linear infinite; }
+.empty-star { width:54px; height:54px; margin-bottom:5px; display:flex; align-items:center; justify-content:center; border-radius:50%; color:#0090FC; background:#e9f0ff; font-size:25px; }
+.spinner { width:24px; height:24px; margin-bottom:6px; border:3px solid #dbe7ff; border-top-color:#0090FC; border-radius:50%; animation:spin .8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 </style>

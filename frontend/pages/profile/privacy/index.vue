@@ -65,13 +65,13 @@ picker:last-of-type .privacy-row { margin-bottom:16px; }
 .row-copy { flex:1; min-width:0; padding-right:12px; }
 .row-title { color:#1e293b; font-size:12px; font-weight:600; line-height:18px; }
 .row-desc { margin-top:2px; color:#94a3b8; font-size:11px; line-height:16px; }
-.row-value { display:flex; align-items:center; flex:0 0 auto; color:#0068FF; font-size:12px; font-weight:600; }
+.row-value { display:flex; align-items:center; flex:0 0 auto; color:#0090FC; font-size:12px; font-weight:600; }
 .row-value image { display:block; width:16px; height:16px; margin-left:4px; }
 .privacy-toggle { position:relative; width:48px; height:24px; flex:0 0 48px; border-radius:999px; background:#e2e8f0; transition:background-color .15s ease; }
-.privacy-toggle.active { background:#0068FF; }
+.privacy-toggle.active { background:#0090FC; }
 .privacy-toggle.disabled { opacity:.55; pointer-events:none; }
 .toggle-thumb { position:absolute; top:4px; left:4px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.18); transition:transform .15s ease; }
 .privacy-toggle.active .toggle-thumb { transform:translateX(24px); }
-.privacy-error { margin:16px; padding:48px 24px; display:flex; align-items:center; flex-direction:column; border:1px solid #f1f5f9; border-radius:32px; color:#64748b; background:#fff; box-shadow:0 25px 50px -12px rgba(15,23,42,.10); }.privacy-error button { height:40px; min-height:40px; margin-top:20px; padding:0 20px; border:0; border-radius:12px; color:#fff; background:#0068FF; font-size:14px; line-height:40px; }
+.privacy-error { margin:16px; padding:48px 24px; display:flex; align-items:center; flex-direction:column; border:1px solid #f1f5f9; border-radius:32px; color:#64748b; background:#fff; box-shadow:0 25px 50px -12px rgba(15,23,42,.10); }.privacy-error button { height:40px; min-height:40px; margin-top:20px; padding:0 20px; border:0; border-radius:12px; color:#fff; background:#0090FC; font-size:14px; line-height:40px; }
 @media (orientation:landscape) and (max-height:500px) { .privacy-card { margin:8px 24px 0; padding:14px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; border-radius:24px; }.privacy-row,picker:last-of-type .privacy-row { min-height:70px; margin:0; padding:10px; }.row-value { margin-left:4px; }.privacy-toggle { width:42px; flex-basis:42px; }.privacy-toggle.active .toggle-thumb { transform:translateX(18px); } }
 </style>

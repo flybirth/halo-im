@@ -37,7 +37,7 @@ defineProps({
   justify-content: center;
   border-radius: 50%;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   font-size: 15rpx;
   line-height: 23rpx;
   text-align: center;

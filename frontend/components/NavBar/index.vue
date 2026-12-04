@@ -84,7 +84,7 @@ function goBack() {
 .nav-bar--primary {
   border-bottom: 0;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }

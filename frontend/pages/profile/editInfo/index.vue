@@ -204,7 +204,7 @@ async function handleSave() {
 .avatar-preview { position: relative; }
 .avatar-preview :deep(.avatar-wrapper), .avatar-preview :deep(.avatar-img), .avatar-preview :deep(.avatar-default) { width: 80px !important; height: 80px !important; border-radius: 50% !important; box-shadow: 0 0 0 4px #dbeafe, 0 4px 8px rgba(15, 23, 42, .12) !important; }
 .avatar-uploading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: rgba(15, 23, 42, .58); font-size: 11px; }
-.avatar-action { min-height: 32px; margin: 8px 0 0; padding: 0 8px; border: 0; color: #0068FF; background: transparent; box-shadow: none; font-size: 12px; font-weight: 600; line-height: 32px; }
+.avatar-action { min-height: 32px; margin: 8px 0 0; padding: 0 8px; border: 0; color: #0090FC; background: transparent; box-shadow: none; font-size: 12px; font-weight: 600; line-height: 32px; }
 .avatar-action::after { border: 0; }
 
 .fields { display: flex; flex-direction: column; gap: 14px; }
@@ -235,7 +235,7 @@ async function handleSave() {
 .registration-copy:active { background: #e2e8f0; }
 .registration-copy[disabled] { opacity: 1; }
 .registration-number { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.copy-label { flex: none; margin-left: 12px; color: #0068FF; font-family: var(--linkx-font-sans); font-size: 12px; font-weight: 600; }
+.copy-label { flex: none; margin-left: 12px; color: #0090FC; font-family: var(--linkx-font-sans); font-size: 12px; font-weight: 600; }
 .registration-account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .picker-field { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -248,7 +248,7 @@ async function handleSave() {
   border: 0;
   border-radius: 12px;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-shadow: 0 4px 8px rgba(37, 99, 235, .2);
   font-size: 12px;
   font-weight: 600;

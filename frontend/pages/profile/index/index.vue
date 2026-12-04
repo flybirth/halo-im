@@ -108,13 +108,13 @@ const goHelp = () => uni.navigateTo({ url: '/pages/profile/help/index' })
   overflow: hidden;
   border-radius: 12px;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-shadow: none;
   box-sizing: border-box;
   transition: background-color .12s ease;
 }
 
-.user-card-hover { background: #0052CC; }
+.user-card-hover { background: #0078D4; }
 
 .user-card :deep(.avatar-wrapper) {
   position: relative;
@@ -175,12 +175,12 @@ const goHelp = () => uni.navigateTo({ url: '/pages/profile/help/index' })
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  color: #0068FF;
+  color: #0090FC;
   background: #E8F1FF;
 }
 
 .menu-icon image { width: 18px; height: 18px; display: block; }
-.favorite-icon text { color: #0068FF; font-size: 16px; line-height: 16px; }
+.favorite-icon text { color: #0090FC; font-size: 16px; line-height: 16px; }
 .menu-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .menu-title { color: #1A1A1A; font-size: 16px; font-weight: 400; line-height: 22px; }
 .menu-arrow { flex: 0 0 auto; width: 14px; height: 14px; opacity: .45; }

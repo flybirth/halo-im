@@ -90,7 +90,7 @@ const initial = computed(() => {
   border: 3rpx solid #fff;
   border-radius: 50%;
   color: #fff;
-  background: #0068FF;
+  background: #0090FC;
   box-sizing: content-box;
   font-size: 16rpx;
   font-weight: 600;
@@ -100,7 +100,7 @@ const initial = computed(() => {
 .avatar-default {
   position: relative;
   overflow: hidden;
-  background: #0068FF;
+  background: #0090FC;
   display: flex;
   justify-content: center;
   align-items: center;

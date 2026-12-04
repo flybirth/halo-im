@@ -148,16 +148,16 @@ function invite(contact) {
 .phone-list :deep(.uni-scroll-view-content) { padding: 0 16px 32px; box-sizing: border-box; }
 .section-heading { height: 26px; padding: 4px 8px 0; display: flex; align-items: center; justify-content: space-between; color: #94a3b8; font-size: 13px; }
 .phone-item { min-height: 60px; padding: 8px 4px; display: flex; align-items: center; gap: 12px; }
-.phone-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: #0068FF; font-size: 16px; font-weight: 600; }
+.phone-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: #0090FC; font-size: 16px; font-weight: 600; }
 .phone-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .phone-name { color: #1A1A1A; font-size: 16px; line-height: 22px; }
 .phone-number { color: #94a3b8; font-size: 12px; line-height: 17px; }
-.invite-btn { min-width: 56px; height: 32px; margin: 0; padding: 0 12px; border: 0; border-radius: 16px; color: #0068FF; background: #e8f1ff; font-size: 13px; line-height: 32px; }
+.invite-btn { min-width: 56px; height: 32px; margin: 0; padding: 0 12px; border: 0; border-radius: 16px; color: #0090FC; background: #e8f1ff; font-size: 13px; line-height: 32px; }
 .invite-btn::after { border: 0; }
 .state-card { min-height: 180px; padding: 40px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #64748b; font-size: 14px; }
-.state-btn { margin: 0; padding: 0 16px; height: 36px; border: 0; border-radius: 18px; color: #fff; background: #0068FF; font-size: 14px; line-height: 36px; }
+.state-btn { margin: 0; padding: 0 16px; height: 36px; border: 0; border-radius: 18px; color: #fff; background: #0090FC; font-size: 14px; line-height: 36px; }
 .state-btn::after { border: 0; }
-.status-spinner { width: 22px; height: 22px; border: 2px solid #dbeafe; border-top-color: #0068FF; border-radius: 50%; animation: spin .8s linear infinite; }
+.status-spinner { width: 22px; height: 22px; border: 2px solid #dbeafe; border-top-color: #0090FC; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .empty-wrap { padding: 48px 0; }
 </style>

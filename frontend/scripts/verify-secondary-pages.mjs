@@ -127,7 +127,7 @@ assert.match(sources['pages/profile/editInfo/index.vue'], /upload_avatar[\s\S]*?
 assert.match(sources['pages/profile/editInfo/index.vue'], /updateProfile[\s\S]*?try\s*\{[\s\S]*?await setSelfInfo\(imData\)[\s\S]*?catch/, 'profile saving must not fail after the business profile was saved when OpenIM is unavailable')
 assert.match(read('store/user.js'), /Promise\.allSettled\([\s\S]*?sdkGetSelfUserInfo\(\)[\s\S]*?getProfile\(\)/, 'profile refresh must load business profile independently when OpenIM is unavailable')
 assert.match(sources['pages/profile/editInfo/index.vue'], /avatar-wrapper[\s\S]*?width:\s*80px\s*!important[\s\S]*?box-shadow:\s*0 0 0 4px #dbeafe/, 'profile editing must preserve the reference 80px ringed avatar without changing its runtime box')
-assert.match(sources['pages/login/register.vue'], /input-label[\s\S]*?border-bottom:\s*2px solid #0068FF/, 'register labels must use the reference brand underline')
+assert.match(sources['pages/login/register.vue'], /input-label[\s\S]*?border-bottom:\s*2px solid #0090FC/, 'register labels must use the reference brand underline')
 assert.match(sources['pages/login/register.vue'], /input-item[\s\S]*?border:\s*0/, 'register fields must not render a redundant outer frame')
 assert.match(sources['pages/login/register.vue'], /registerByEmail[\s\S]*?sendRegistrationCode[\s\S]*?await completeAppAuthentication\(data\)/, 'register presentation must preserve email verification and the shared complete IM authentication flow')
 assert.doesNotMatch(sources['pages/login/register.vue'], /手机号|registerByPhone|registerType/, 'register presentation must not expose phone registration')

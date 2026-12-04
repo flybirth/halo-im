@@ -77,7 +77,7 @@ async function submitFeedback() {
 .feedback-count { margin-left:12px; color:#94a3b8; font-size:11px; line-height:18px; }
 .feedback-textarea { width:100%; height:112px; margin-top:14px; padding:12px; border:1px solid transparent; border-radius:16px; color:#334155; background:#f8fafc; box-sizing:border-box; font-size:13px; line-height:20px; transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease; }
 .feedback-textarea:focus-within { border-color:#60a5fa; background:#fff; box-shadow:0 0 0 3px rgba(59,130,246,.12); }
-.feedback-submit { height:44px; min-height:44px; margin:14px 0 0; border:0; border-radius:8px; color:#fff; background:#0068FF; box-shadow:none; font-size:15px; font-weight:600; line-height:44px; }
+.feedback-submit { height:44px; min-height:44px; margin:14px 0 0; border:0; border-radius:8px; color:#fff; background:#0090FC; box-shadow:none; font-size:15px; font-weight:600; line-height:44px; }
 .feedback-submit::after { border:0; }
 .feedback-submit[disabled] { color:#fff; background:#93c5fd; box-shadow:none; opacity:1; }
 .version { margin-top:12px; color:#94a3b8; font-size:11px; line-height:16px; text-align:center; }

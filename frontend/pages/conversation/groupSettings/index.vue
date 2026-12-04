@@ -57,11 +57,11 @@
       <view class="menu-section preference-section">
         <view class="setting-item">
           <view class="setting-main"><view class="setting-icon"><image src="/static/icons/reference-pin-blue.png" mode="aspectFit" /></view><view class="setting-copy"><text class="setting-label">置顶聊天</text><text class="setting-note">将此群常驻在消息列表顶部</text></view></view>
-          <switch :checked="isPinned" :disabled="pinPending" color="#0068FF" @change="togglePin" />
+          <switch :checked="isPinned" :disabled="pinPending" color="#0090FC" @change="togglePin" />
         </view>
         <view class="setting-item">
           <view class="setting-main"><view class="setting-icon"><image src="/static/icons/reference-bell-off-blue.png" mode="aspectFit" /></view><view class="setting-copy"><text class="setting-label">消息免打扰</text><text class="setting-note">开启后仍接收消息，但不播放提示音或发送系统通知</text></view></view>
-          <switch :checked="isMuted" :disabled="mutePending" color="#0068FF" @change="toggleMute" />
+          <switch :checked="isMuted" :disabled="mutePending" color="#0090FC" @change="toggleMute" />
         </view>
       </view>
 
@@ -593,7 +593,7 @@ function updateCurrentConversation(patch) {
   border: 0;
   border-radius: 40rpx;
   color: #fff;
-  background: #0068FF !important;
+  background: #0090FC !important;
   box-shadow: 0 20rpx 50rpx rgba(7,38,112,.14);
 }
 
@@ -747,7 +747,7 @@ function updateCurrentConversation(patch) {
 }
 
 /* LINKX group settings */
-.group-info-section { margin: 24rpx; border: 0; border-radius: 16rpx; background: #0068FF!important; box-shadow: none; }
+.group-info-section { margin: 24rpx; border: 0; border-radius: 16rpx; background: #0090FC!important; box-shadow: none; }
 .menu-section { overflow: hidden; margin: 0 24rpx 18rpx; border: 1rpx solid rgba(23,71,255,.075); border-radius: 30rpx; background: rgba(255,255,255,.84); box-shadow: 0 14rpx 38rpx rgba(7,38,112,.045); }
 .menu-item,.setting-item { border-bottom-color: rgba(23,71,255,.07); }
 .danger-section { padding: 18rpx 24rpx calc(34rpx + env(safe-area-inset-bottom)); }
@@ -761,7 +761,7 @@ function updateCurrentConversation(patch) {
 .group-avatar { position:relative; width:56px; height:56px; flex:0 0 56px; }
 .group-avatar :deep(.avatar-wrapper),.group-avatar :deep(.avatar-img),.group-avatar :deep(.avatar-default) { width:56px!important; height:56px!important; border-radius:16px!important; }
 .group-avatar :deep(.avatar-default) { font-size:20px!important; }
-.avatar-action { right:-2px; bottom:-2px; padding:1px 5px; border:2px solid #fff; border-radius:8px; color:#fff; background:#0068FF; font-size:9px; line-height:14px; }
+.avatar-action { right:-2px; bottom:-2px; padding:1px 5px; border:2px solid #fff; border-radius:8px; color:#fff; background:#0090FC; font-size:9px; line-height:14px; }
 .group-detail { flex:1; min-width:0; margin-left:14px; }
 .group-name,.group-count,.group-online,.card-title,.preview-name,.menu-text,.announcement-role,.announcement-copy,.setting-label,.setting-note { display:block; }
 .group-name { max-width:100%; color:#0f172a; font-size:18px; font-weight:600; line-height:25px; }
@@ -770,7 +770,7 @@ function updateCurrentConversation(patch) {
 .members-card { padding:16px; }
 .card-heading { display:flex; margin-bottom:14px; align-items:center; justify-content:space-between; }
 .card-title { color:#1e293b; font-size:12px; font-weight:600; line-height:17px; }
-.heading-action { display:flex; align-items:center; color:#0068FF; font-size:12px; font-weight:600; line-height:17px; }
+.heading-action { display:flex; align-items:center; color:#0090FC; font-size:12px; font-weight:600; line-height:17px; }
 .heading-action image { width:14px; height:14px; margin-left:2px; }
 .member-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
 .preview-member { min-width:0; display:flex; align-items:center; flex-direction:column; transition:transform .15s ease; }
@@ -788,7 +788,7 @@ function updateCurrentConversation(patch) {
 .menu-value { max-width:52%; margin:0; color:#64748b; font-size:12px; font-weight:500; line-height:18px; text-align:right; }
 .menu-chevron,.row-icon { width:18px; height:18px; flex:0 0 18px; }
 .row-end { display:flex; min-width:0; align-items:center; gap:8px; }
-.invite-code { color:#0068FF; letter-spacing:.08em; }
+.invite-code { color:#0090FC; letter-spacing:.08em; }
 .announcement-item { padding:14px 16px; border-bottom:1px solid #f1f5f9; }
 .announcement-heading { display:flex; align-items:center; justify-content:space-between; }
 .announcement-role { color:#94a3b8; font-size:11px; line-height:16px; }
@@ -803,7 +803,7 @@ function updateCurrentConversation(patch) {
 .announcement-editor-actions { margin-top:18px; display:flex; justify-content:flex-end; gap:10px; }
 .announcement-cancel,.announcement-save { min-width:84px; height:44px; min-height:44px; margin:0; padding:0 18px; border:0; border-radius:14px; font-family:var(--linkx-font-sans); font-size:14px; line-height:44px; }
 .announcement-cancel { color:#475569; background:#f1f5f9; }
-.announcement-save { color:#fff; background:#0068FF; }
+.announcement-save { color:#fff; background:#0090FC; }
 .announcement-cancel::after,.announcement-save::after { border:0; }
 .announcement-cancel[disabled],.announcement-save[disabled] { opacity:.55; }
 .group-text-editor-mask { position:fixed; z-index:1210; inset:0; padding:24px; display:flex; align-items:center; justify-content:center; background:rgba(15,23,42,.42); box-sizing:border-box; }
@@ -814,7 +814,7 @@ function updateCurrentConversation(patch) {
 .group-text-editor-actions { margin-top:18px; display:flex; justify-content:flex-end; gap:10px; }
 .group-text-cancel,.group-text-save { min-width:84px; height:44px; min-height:44px; margin:0; padding:0 18px; border:0; border-radius:14px; font-family:var(--linkx-font-sans); font-size:14px; line-height:44px; }
 .group-text-cancel { color:#475569; background:#f1f5f9; }
-.group-text-save { color:#fff; background:#0068FF; }
+.group-text-save { color:#fff; background:#0090FC; }
 .group-text-cancel::after,.group-text-save::after { border:0; }
 .group-text-cancel[disabled],.group-text-save[disabled] { opacity:.55; }
 .setting-main { display:flex; min-width:0; align-items:center; }
