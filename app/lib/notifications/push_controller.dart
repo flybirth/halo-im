@@ -111,8 +111,8 @@ class PushController extends ChangeNotifier {
     bool? ios,
     this.nativeTimeout = const Duration(seconds: 6),
   }) : channel = channel ?? const MethodChannel('linkx/push'),
-       android = android ?? Platform.isAndroid,
-       ios = ios ?? Platform.isIOS;
+       android = android ?? (!kIsWeb && Platform.isAndroid),
+       ios = ios ?? (!kIsWeb && Platform.isIOS);
   final AppController app;
   final MethodChannel channel;
   final bool android;
@@ -213,7 +213,13 @@ class PushController extends ChangeNotifier {
         app.authenticated &&
         !_stopped;
     try {
-      if (requestPermission) await Permission.notification.request();
+      if (requestPermission) {
+        if (kIsWeb) {
+          await _invoke<void>('requestNotificationPermission');
+        } else {
+          await Permission.notification.request();
+        }
+      }
       if (!current()) return;
       if (ios) {
         await _invoke<void>('register', {'user_id': app.im.userId});
@@ -279,7 +285,9 @@ class PushController extends ChangeNotifier {
         notifyListeners();
         return;
       }
-      final key = '${app.im.userId}:${app.vault.deviceId}';
+      final owner = kIsWeb ? app.vault.session?.userId ?? '' : app.im.userId;
+      if (owner.isEmpty) return;
+      final key = '$owner:${app.vault.deviceId}';
       if (!force &&
           key == _bound &&
           ![
@@ -295,7 +303,9 @@ class PushController extends ChangeNotifier {
           'provider': 'linkx',
           'device_id': app.vault.deviceId,
           'app_version': AppVersion.reporting,
-          'os_version': Platform.operatingSystemVersion,
+          'os_version': kIsWeb
+              ? 'Android WebView'
+              : Platform.operatingSystemVersion,
           'brand': '',
           'model': '',
           'notification_permission': native['notification_permission'] == true,
@@ -314,7 +324,7 @@ class PushController extends ChangeNotifier {
       await _invoke<void>('configure', {
         'gateway': '$uri',
         'token': binding['token'],
-        'user_id': app.im.userId,
+        'user_id': owner,
         'device_id': app.vault.deviceId,
       });
       // Native configure/stop apply synchronously in MethodChannel order. A

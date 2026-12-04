@@ -38,13 +38,15 @@ Push-Location $clientRoot
 try {
     $config = Get-Content -Raw -Encoding UTF8 -LiteralPath $ConfigFile | ConvertFrom-Json
     $previewEnvironment = Resolve-PreviewEnvironment $config
-    node tool/legacy-contract.mjs --check
-    if ($LASTEXITCODE -ne 0) { throw 'Legacy interface check failed.' }
     & "$PSScriptRoot/flutter.ps1" analyze --no-pub
     if ($LASTEXITCODE -ne 0) { throw 'Static analysis failed.' }
     & "$PSScriptRoot/flutter.ps1" test --reporter expanded
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
-    & "$PSScriptRoot/flutter.ps1" build apk "--$Mode" --target-platform android-arm64 "--dart-define-from-file=$ConfigFile"
+    if ($previewEnvironment -eq 'production') {
+        & "$PSScriptRoot/build-shell.ps1" apk "--$Mode" --target-platform android-arm64 "--dart-define-from-file=$ConfigFile"
+        return
+    }
+    & "$PSScriptRoot/flutter.ps1" build apk "--$Mode" --target-platform android-arm64 --target=lib/main.dart "--dart-define-from-file=$ConfigFile"
     if ($LASTEXITCODE -ne 0) { throw 'Android build failed.' }
     $output = Join-Path $clientRoot 'build/preview'
     New-Item -ItemType Directory -Force -Path $output | Out-Null

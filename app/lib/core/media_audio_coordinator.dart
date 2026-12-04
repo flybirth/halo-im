@@ -7,6 +7,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 
@@ -235,19 +236,20 @@ const _liveSpeakerChannel = MethodChannel('linkx/media');
 /// Media mode alone does not move Android off the voice route. Routing has to
 /// stay on, with a headset ahead of the loudspeaker, or WebRTC keeps the
 /// earpiece and the call volume.
-final lk.AudioSessionOptions _androidLivePlayback = lk.AudioSessionOptions.mediaPlayback().copyWith(
-  android: lk.ValueOrAbsent.value(
-    lk.AndroidAudioSessionConfiguration.media.copyWith(
-      contentType: const lk.ValueOrAbsent.value(
-        lk.AndroidAudioAttributesContentType.movie,
+final lk.AudioSessionOptions _androidLivePlayback =
+    lk.AudioSessionOptions.mediaPlayback().copyWith(
+      android: lk.ValueOrAbsent.value(
+        lk.AndroidAudioSessionConfiguration.media.copyWith(
+          contentType: const lk.ValueOrAbsent.value(
+            lk.AndroidAudioAttributesContentType.movie,
+          ),
+          forceAudioRouting: const lk.ValueOrAbsent.value(true),
+        ),
       ),
-      forceAudioRouting: const lk.ValueOrAbsent.value(true),
-    ),
-  ),
-);
+    );
 
 Future<void> _setLiveSpeakerLock(bool locked) async {
-  if (!Platform.isIOS && !Platform.isAndroid) return;
+  if (kIsWeb || (!Platform.isIOS && !Platform.isAndroid)) return;
   try {
     await _liveSpeakerChannel.invokeMethod<void>('liveSpeaker', {
       'locked': locked,
@@ -262,6 +264,7 @@ class _LiveKitPlaybackAudio {
   lk.AudioSessionManagementMode? _callManagementMode;
 
   Future<void> start() async {
+    if (kIsWeb) return;
     final manager = lk.AudioManager.instance;
     if (manager.managementMode ==
         lk.AudioSessionManagementMode.externalCallSystem) {
@@ -293,11 +296,14 @@ class _LiveKitPlaybackAudio {
       await _setLiveSpeakerLock(true);
       return;
     }
-    await manager.setAudioSessionOptions(const lk.AudioSessionOptions.mediaPlayback());
+    await manager.setAudioSessionOptions(
+      const lk.AudioSessionOptions.mediaPlayback(),
+    );
     await manager.setSpeakerOutputPreferred(true);
   }
 
   Future<void> stop() async {
+    if (kIsWeb) return;
     // Release the watch lock before deactivating. Do not select the receiver.
     // 连麦 and the next playback set their own route.
     await _setLiveSpeakerLock(false);

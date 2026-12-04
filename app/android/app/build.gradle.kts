@@ -59,6 +59,8 @@ val linkxTargetFile = File(linkxTarget).let {
 val linkxIsLiveProbeTarget = linkxTargetFile == linkxFlutterRoot.resolve(
     "integration_test/live_webrtc_probe_test.dart"
 ).canonicalFile
+val linkxIsRemoteShellTarget =
+    linkxTargetFile == linkxFlutterRoot.resolve("lib/remote_shell.dart").canonicalFile
 if (linkxLiveProbe) {
     if (linkxEnvironment != "test") {
         throw GradleException("Live diagnostics require LINKX_ENVIRONMENT=test")
@@ -78,8 +80,8 @@ val linkxProductionRelease = when (linkxDefines["LINKX_ANDROID_PRODUCTION_RELEAS
 }
 if (linkxProductionRelease) {
     if (linkxEnvironment != "production" || linkxLiveProbe ||
-        linkxTargetFile != linkxFlutterRoot.resolve("lib/main.dart").canonicalFile) {
-        throw GradleException("Production distribution requires the normal production entrypoint")
+        !linkxIsRemoteShellTarget) {
+        throw GradleException("Production distribution requires lib/remote_shell.dart")
     }
     if (linkxDefines["LINKX_REMOTE_CONFIG_URL"] !=
         "https://haloim-cfg-1467009550.cos.ap-singapore.myqcloud.com/ga.json") {
@@ -102,6 +104,7 @@ fun linkxSigningValue(name: String): String =
 val linkxApplicationId = when {
     linkxProductionRelease -> "top.haloim.app"
     linkxLiveProbe -> "top.haloim.app.liveprobe"
+    linkxIsRemoteShellTarget -> "top.haloim.app.webshell"
     linkxEnvironment == "test" -> "top.haloim.app.test"
     else -> "top.haloim.app.debug"
 }

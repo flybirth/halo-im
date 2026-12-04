@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:livekit_client/livekit_client.dart';
-import 'package:tencent_rtc_sdk/trtc_cloud_video_view.dart';
+import '../calls/trtc_platform.dart';
 
 import '../calls/call_controller.dart';
 import '../calls/hybrid_call_media.dart';

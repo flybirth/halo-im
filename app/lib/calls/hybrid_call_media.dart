@@ -127,7 +127,9 @@ class HybridCallMedia extends ChangeNotifier
     );
     // Backend ownership and current session must be rechecked after consent.
     // Do not let an old system sheet auto-publish into a new meeting.
-    if (Platform.isIOS) BroadcastManager().shouldPublishTrack = false;
+    if (!kIsWeb && Platform.isIOS) {
+      BroadcastManager().shouldPublishTrack = false;
+    }
     _room = room;
     _listener = room.createListener()
       ..on<lk.RoomEvent>((event) {
@@ -147,7 +149,7 @@ class HybridCallMedia extends ChangeNotifier
       await _joinSafely(
         () async {
           final meetingMic = credentials['linkx_meeting_mic'] == true;
-          if (Platform.isAndroid) {
+          if (!kIsWeb && Platform.isAndroid) {
             await const MethodChannel('linkx/media')
                 .invokeMethod<void>('callSession', {
                   'active': true,
@@ -332,7 +334,7 @@ class HybridCallMedia extends ChangeNotifier
     final generation = ++_cameraGeneration;
     _command((room) async {
       if (generation != _cameraGeneration) return;
-      if (value && Platform.isAndroid) {
+      if (value && (!kIsWeb && Platform.isAndroid)) {
         await const MethodChannel('linkx/media')
             .invokeMethod<void>('callSession', {'active': true, 'video': true})
             .timeout(const Duration(seconds: 10));
@@ -377,7 +379,7 @@ class HybridCallMedia extends ChangeNotifier
     }
 
     try {
-      if (Platform.isIOS) {
+      if (!kIsWeb && Platform.isIOS) {
         await const MethodChannel('linkx/screen-share')
             .invokeMethod<void>('prepare', {'provider': 'livekit'});
         checkCurrent();
@@ -400,7 +402,7 @@ class HybridCallMedia extends ChangeNotifier
           manager.removeListener(onBroadcast);
           if (identical(_broadcastStarted, started)) _broadcastStarted = null;
         }
-      } else if (Platform.isAndroid) {
+      } else if (!kIsWeb && Platform.isAndroid) {
         if (!await rtc.Helper.requestCapturePermission()) {
           throw const ApiError('未允许屏幕共享');
         }
@@ -412,7 +414,7 @@ class HybridCallMedia extends ChangeNotifier
         throw const ApiError('此平台不支持原生屏幕共享');
       }
       checkCurrent();
-      if (Platform.isIOS && !BroadcastManager().isBroadcasting) {
+      if ((!kIsWeb && Platform.isIOS) && !BroadcastManager().isBroadcasting) {
         throw const ApiError('系统已停止屏幕共享，请重新申请');
       }
       final publication = await room!.localParticipant!.setScreenShareEnabled(
@@ -460,14 +462,14 @@ class HybridCallMedia extends ChangeNotifier
   }
 
   Future<void> _stopScreenPlatform() async {
-    if (Platform.isIOS) {
+    if (!kIsWeb && Platform.isIOS) {
       try {
         await const MethodChannel('linkx/screen-share')
             .invokeMethod<void>('cancel');
       } finally {
         await BroadcastManager().requestStop();
       }
-    } else if (Platform.isAndroid) {
+    } else if (!kIsWeb && Platform.isAndroid) {
       await const MethodChannel('linkx/media')
           .invokeMethod<void>('screenSession', {'active': false});
     }
@@ -522,7 +524,7 @@ class HybridCallMedia extends ChangeNotifier
                 await room.dispose();
               },
               _stopScreenPlatform,
-              if (Platform.isAndroid)
+              if (!kIsWeb && Platform.isAndroid)
                 () =>
                     const MethodChannel('linkx/media')
                         .invokeMethod<void>('callSession', {'active': false}),

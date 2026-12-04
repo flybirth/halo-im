@@ -1,6 +1,6 @@
 # LINKX Flutter client
 
-Independent mobile client. The existing Vue/uni-app client remains in `frontend/` and is not replaced.
+Halo Flutter Web, Android WebView shell and iOS client.
 
 ## Non-negotiable compatibility boundaries
 
@@ -21,7 +21,7 @@ them. Cross-client compatibility verification remains an **OPEN release gate**;
 it is not replaced by the checks below. Historical results later in this file
 describe local runs, not successful runs of this clean checkout or Codemagic.
 
-Run commands from this directory (under the canonical repository's `frontend`):
+Run commands from this directory:
 
 ```powershell
 flutter pub get --enforce-lockfile
@@ -56,7 +56,7 @@ local build process environment. Never commit their values, copy the keystore
 into the repository, or place signing passwords in Dart defines.
 
 ```powershell
-./tool/flutter.ps1 build apk --release --target-platform android-arm64 --target=lib/main.dart --dart-define-from-file=config/android-production.json --build-name=1.0.6 --build-number=108 --split-debug-info=build/release-symbols/1.0.6-108
+./tool/build-shell.ps1 apk --release --target-platform android-arm64 --dart-define-from-file=config/android-production.json
 ```
 
 Do not run Flutter tests concurrently with this build. Keep the default pub
@@ -346,3 +346,23 @@ The extension contains no backend tokens or signing secrets, and rejects stale
 capture consent after meeting cancellation/revocation.
 
 See `MIGRATION.md` for scope and actual verification status. This repository must not describe a partially migrated client as feature-complete or production-ready.
+
+## Remote Android shell preview
+
+Build the Flutter Web assets from this directory and include the pinned Tencent
+RTC browser SDK before packaging the site:
+
+```powershell
+flutter build web --no-web-resources-cdn --base-href /
+node tool/copy-web-trtc.mjs
+npm ci --prefix tool/openim-web
+npm run build --prefix tool/openim-web
+```
+
+Build the ARM64 shell preview with `./tool/build-shell.ps1`. The script stages
+the shared Android sources, the shell entry point, and its own Flutter
+dependencies. The APK is written under `build/preview`.
+
+The shell selects a line from `LINKX_REMOTE_CONFIG_URL` and opens that
+origin's homepage in WebView. Preview builds use `top.haloim.app.webshell`.
+The gateway image serves `app/build/web` at the app origin's homepage.

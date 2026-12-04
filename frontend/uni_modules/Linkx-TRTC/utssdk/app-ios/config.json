@@ -1,6 +1,0 @@
-{
-  "deploymentTarget": "13",
-  "dependencies-pods": [
-    { "name": "TXLiteAVSDK_TRTC" }
-  ]
-}

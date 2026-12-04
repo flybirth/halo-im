@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../core/api_error.dart';
@@ -36,7 +37,9 @@ enum _Permit { granted, denied, pending }
 Future<_Permit> _ask(Permission permission) async {
   final current = await permission.status;
   if (current.isGranted || current.isLimited) return _Permit.granted;
-  if (current.isPermanentlyDenied || current.isRestricted) return _Permit.denied;
+  if (current.isPermanentlyDenied || current.isRestricted) {
+    return _Permit.denied;
+  }
   final future = permission.request();
   try {
     final next = await future.timeout(const Duration(milliseconds: 800));
@@ -72,6 +75,8 @@ Future<void> requestCallPermissions(
   bool video, {
   bool microphone = true,
 }) async {
+  // In a browser the RTC track request owns the permission prompt.
+  if (kIsWeb) return;
   if (microphone) {
     final mic = await _ask(Permission.microphone);
     if (mic == _Permit.denied) {

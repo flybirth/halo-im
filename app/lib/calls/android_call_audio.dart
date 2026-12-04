@@ -1,14 +1,20 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../notifications/shell_push_channel.dart';
 import 'call_controller.dart';
 
 class AndroidCallAudio {
   AndroidCallAudio(this.calls, {MethodChannel? channel, bool? android})
-    : channel = channel ?? const MethodChannel('linkx/call_audio'),
-      enabled = android ?? Platform.isAndroid;
+    : channel =
+          channel ??
+          shellPushChannel() ??
+          const MethodChannel('linkx/call_audio'),
+      enabled =
+          android ?? (kIsWeb ? shellPushChannel() != null : Platform.isAndroid);
   final CallController calls;
   final MethodChannel channel;
   final bool enabled;
@@ -17,14 +23,16 @@ class AndroidCallAudio {
   void start() {
     if (!enabled || _started) return;
     _started = true;
-    channel.setMethodCallHandler((event) async {
-      // Removing a headset must not leak the remote person's voice on speaker.
-      if (event.method == 'headset_disconnected' &&
-          calls.active &&
-          calls.speaker) {
-        calls.toggleSpeaker();
-      }
-    });
+    if (!kIsWeb) {
+      channel.setMethodCallHandler((event) async {
+        // Removing a headset must not leak the remote person's voice on speaker.
+        if (event.method == 'headset_disconnected' &&
+            calls.active &&
+            calls.speaker) {
+          calls.toggleSpeaker();
+        }
+      });
+    }
     calls.addListener(_changed);
     _changed();
   }
@@ -43,7 +51,14 @@ class AndroidCallAudio {
 
   Future<void> _send(String method, [dynamic argument]) async {
     try {
-      await channel.invokeMethod<void>(method, argument);
+      final bridgeMethod = kIsWeb
+          ? switch (method) {
+              'ring' => 'callRing',
+              'ringback' => 'callRingback',
+              _ => 'callAudioStop',
+            }
+          : method;
+      await channel.invokeMethod<void>(bridgeMethod, argument);
     } on PlatformException catch (_) {
       // A ringtone failure must not block accepting or ending the call.
     } on MissingPluginException catch (_) {}
@@ -55,7 +70,7 @@ class AndroidCallAudio {
     _ringing = false;
     _ringback = false;
     calls.removeListener(_changed);
-    channel.setMethodCallHandler(null);
+    if (!kIsWeb) channel.setMethodCallHandler(null);
     await _send('stop');
   }
 }

@@ -623,7 +623,7 @@ class _LiveRun {
 /// before the first peer. Those attributes cannot be changed later, and
 /// voice-call audio comes out of the earpiece.
 Future<void> prepareLivePlaybackAudio() async {
-  if (!WebRTC.platformIsAndroid || WebRTC.initialized) return;
+  if (!WebRTC.platformIsAndroid) return;
   await WebRTC.initialize(
     options: {
       'androidAudioConfiguration': AndroidAudioConfiguration(

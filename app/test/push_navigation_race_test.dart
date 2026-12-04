@@ -9,11 +9,11 @@ import 'package:linkx_flutter/im/openim_service.dart';
 import 'package:linkx_flutter/main.dart';
 import 'package:linkx_flutter/notifications/push_controller.dart';
 import 'package:linkx_flutter/theme.dart';
-import 'package:linkx_flutter/ui/business_shell_page.dart';
+import 'package:linkx_flutter/ui/chat_page.dart';
+import 'package:linkx_flutter/ui/inbox_page.dart';
 import 'package:linkx_flutter/ui/home_page.dart';
 
 import 'support/fakes.dart';
-import 'support/webview_fake.dart';
 
 class NoPromptPush extends PushController {
   NoPromptPush(super.app, {required super.channel})
@@ -51,12 +51,9 @@ class PushNavigationFixture {
   late ApiFixture api;
   late OpenImService im;
   late AppController app;
-  RecordingWebViewPlatform? browser;
   String pending = '';
   final acknowledgements = <String>[];
   Future<void> Function()? afterAck;
-
-  String get scripts => browser?.controller?.scripts.join() ?? '';
 
   String payload(String owner, [String sender = 'old-peer']) => jsonEncode({
     'event_type': 'message',
@@ -74,6 +71,7 @@ class PushNavigationFixture {
   });
 
   Future<void> mount(WidgetTester tester, {bool root = false}) async {
+    api.origins.current = Uri.parse('https://api.example.test:8443');
     await api.vault.save(session());
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(pushChannel, (call) async {
@@ -94,9 +92,17 @@ class PushNavigationFixture {
       }
       return null;
     });
-    messenger.setMockMethodCallHandler(im.sdk.channel, (call) async => null);
+    messenger.setMockMethodCallHandler(im.sdk.channel, (call) async {
+      if (call.method == 'getOneConversation') {
+        return conversation((call.arguments as Map)['sourceID'] as String);
+      }
+      if (call.method == 'getAdvancedHistoryMessageList' ||
+          call.method == 'getAdvancedHistoryMessageListReverse') {
+        return '{"messageList":[],"isEnd":true}';
+      }
+      return null;
+    });
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    browser = installRecordingWebView();
     await tester.pumpWidget(
       root
           ? LinkxApp(app: app)
@@ -112,6 +118,7 @@ class PushNavigationFixture {
     pending = raw;
     await app.push.readStatus();
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
   }
 
   Future<void> replaceSession(String user) async {
@@ -139,20 +146,23 @@ class PushNavigationFixture {
 }
 
 void main() {
-  testWidgets('message notice opens leftover H5 chat', (tester) async {
+  testWidgets('message notice opens Flutter chat', (tester) async {
     final fixture = PushNavigationFixture();
     await fixture.mount(tester);
-    expect(find.byType(BusinessShellPage), findsOneWidget);
+    expect(find.byType(InboxPage), findsOneWidget);
     await fixture.deliver(tester, fixture.payload('user-a'));
     await tester.pump();
     expect(fixture.acknowledgements, hasLength(1));
-    expect(fixture.scripts, contains('halo:open-chat'));
-    expect(fixture.scripts, contains('old-peer'));
+    expect(find.byType(ChatPage), findsOneWidget);
+    expect(
+      tester.widget<ChatPage>(find.byType(ChatPage)).conversation.userID,
+      'old-peer',
+    );
     expect(tester.takeException(), isNull);
     await fixture.close(tester);
   });
 
-  testWidgets('call notice opens leftover H5 call UI', (tester) async {
+  testWidgets('call notice checks native call status', (tester) async {
     final fixture = PushNavigationFixture();
     await fixture.mount(tester);
     await fixture.deliver(
@@ -165,25 +175,29 @@ void main() {
     );
     await tester.pump();
     expect(fixture.acknowledgements, hasLength(1));
-    expect(fixture.scripts, contains('halo:open-call'));
+    expect(
+      fixture.api.adapter.requests.any(
+        (request) => request.uri.path == '/front/api/call/status',
+      ),
+      isTrue,
+    );
+    await fixture.close(tester);
+  });
+
+  testWidgets('wrong recipient is acknowledged without opening Flutter chat', (
+    tester,
+  ) async {
+    final fixture = PushNavigationFixture();
+    await fixture.mount(tester);
+    await fixture.deliver(tester, fixture.payload('other-owner'));
+    await tester.pump();
+    expect(fixture.acknowledgements, hasLength(1));
+    expect(find.byType(ChatPage), findsNothing);
     await fixture.close(tester);
   });
 
   testWidgets(
-    'wrong recipient is acknowledged without opening leftover chat',
-    (tester) async {
-      final fixture = PushNavigationFixture();
-      await fixture.mount(tester);
-      await fixture.deliver(tester, fixture.payload('other-owner'));
-      await tester.pump();
-      expect(fixture.acknowledgements, hasLength(1));
-      expect(fixture.scripts, isNot(contains('halo:open-chat')));
-      await fixture.close(tester);
-    },
-  );
-
-  testWidgets(
-    'ACK started before session replacement cannot open leftover chat',
+    'ACK started before session replacement cannot open Flutter chat',
     (tester) async {
       final response = Completer<void>();
       final fixture = PushNavigationFixture()..afterAck = () => response.future;
@@ -192,7 +206,7 @@ void main() {
       await fixture.replaceSession('user-b');
       response.complete();
       await tester.pump();
-      expect(fixture.scripts, isNot(contains('halo:open-chat')));
+      expect(find.byType(ChatPage), findsNothing);
       await fixture.close(tester);
     },
   );
@@ -209,7 +223,7 @@ void main() {
       await tester.pump();
       response.complete();
       await tester.pump();
-      expect(fixture.scripts, isNot(contains('halo:open-chat')));
+      expect(find.byType(ChatPage), findsNothing);
       await fixture.close(tester);
     },
   );
@@ -232,7 +246,12 @@ void main() {
       response.complete();
       await tester.pump();
       expect(fixture.acknowledgements, [old, newest]);
-      expect(fixture.scripts, contains('new-peer'));
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        tester.widget<ChatPage>(find.byType(ChatPage)).conversation.userID,
+        'new-peer',
+      );
       await fixture.close(tester);
     },
   );
@@ -253,7 +272,7 @@ void main() {
   );
 
   for (final change in ['background', 'logout']) {
-    testWidgets('ACK reply cannot open leftover chat after $change', (
+    testWidgets('ACK reply cannot open Flutter chat after $change', (
       tester,
     ) async {
       final response = Completer<void>();
@@ -272,7 +291,7 @@ void main() {
       }
       response.complete();
       await tester.pump();
-      expect(fixture.scripts, isNot(contains('halo:open-chat')));
+      expect(find.byType(ChatPage), findsNothing);
       await fixture.close(tester);
     });
   }

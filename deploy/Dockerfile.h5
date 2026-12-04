@@ -1,0 +1,3 @@
+FROM nginx:stable-alpine
+COPY app/build/web/ /usr/share/nginx/html/
+RUN test -s /usr/share/nginx/html/main.dart.js && test -s /usr/share/nginx/html/trtc.js && test -s /usr/share/nginx/html/openim-bridge.js

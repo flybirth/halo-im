@@ -1,0 +1,19 @@
+{
+  "name": "openim-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild index.mjs --bundle --minify --alias:@openim/protocol/lib/pb/sdkws/sdkws=./sdkws.mjs --outfile=../../build/web/openim-bridge.js",
+    "test": "node --test bridge.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@openim/client-sdk": "3.8.3-hotfix.0",
+    "@openim/protocol": "0.0.7-alpha.1",
+    "esbuild": "0.21.5"
+  }
+}

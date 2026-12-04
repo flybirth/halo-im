@@ -1,6 +1,0 @@
-{
-  "minSdkVersion": 21,
-  "dependencies": [
-    "com.tencent.liteav:LiteAVSDK_TRTC:12.4.0.17372"
-  ]
-}

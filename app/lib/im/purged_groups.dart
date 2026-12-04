@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
+
+import '../core/session_vault.dart';
 
 /// A left or kicked group the user removed from the inbox.
 /// New messages must not bring that conversation back until they rejoin.
@@ -49,13 +52,17 @@ class PurgedGroupIds {
 
   Future<void> _load(String userId) async {
     if (_memory.containsKey(userId)) return;
-    final file = await _file(userId);
-    if (!await file.exists()) {
+    final raw = kIsWeb
+        ? await const PlatformSecretStore().read(
+            'halo_purged_${purgedGroupFileName(userId)}',
+          )
+        : await _readFile(userId);
+    if (raw == null) {
       _memory[userId] = {};
       return;
     }
     try {
-      final decoded = jsonDecode(await file.readAsString());
+      final decoded = jsonDecode(raw);
       final ids = <String>{};
       if (decoded is List) {
         for (final item in decoded) {
@@ -68,6 +75,11 @@ class PurgedGroupIds {
     } catch (_) {
       _memory[userId] = {};
     }
+  }
+
+  Future<String?> _readFile(String userId) async {
+    final file = await _file(userId);
+    return await file.exists() ? file.readAsString() : null;
   }
 
   Future<void> add(String userId, String groupId) {
@@ -110,6 +122,13 @@ class PurgedGroupIds {
 
   Future<void> _write(String userId, Set<String> ids) async {
     final list = ids.toList()..sort();
+    if (kIsWeb) {
+      await const PlatformSecretStore().write(
+        'halo_purged_${purgedGroupFileName(userId)}',
+        jsonEncode(list),
+      );
+      return;
+    }
     final file = await _file(userId);
     final part = File('${file.path}.part');
     await part.writeAsString(jsonEncode(list), flush: true);

@@ -5,8 +5,12 @@ import 'package:flutter/material.dart';
 import '../app_controller.dart';
 import '../calls/call_controller.dart';
 import '../theme.dart';
-import 'business_shell_page.dart';
 import '../notifications/push_controller.dart';
+import 'account_page.dart';
+import 'chat_page.dart';
+import 'contacts_page.dart';
+import 'discover_page.dart';
+import 'inbox_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.app});
@@ -58,7 +62,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     widget.app.push.foreground(foreground);
     lastCallPhase = '';
     selected = 0;
-    tabBar = true;
+    visited
+      ..clear()
+      ..add(0);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.app.push.start();
     });
@@ -124,11 +130,28 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       }
       if (isCallPush(payload)) {
         if (!expiredPush(payload, DateTime.now()) && ownsSession()) {
-          unawaited(commands.openCall?.call());
+          await app.calls.synchronize();
         }
         if (ownsSession()) await app.push.acknowledge(raw);
         return;
       }
+      if (!current() || app.push.pendingRaw != raw) return;
+      final target = conversationTargetFromId(
+        '${payload['conversationID'] ?? ''}',
+        owner,
+      );
+      final group = '${payload['groupID'] ?? ''}';
+      final source =
+          target?.sourceId ??
+          (group.isNotEmpty
+              ? group
+              : '${payload['senderID'] ?? payload['sendID'] ?? payload['userID'] ?? payload['sender_id'] ?? ''}');
+      if (!app.im.ready || source.isEmpty) return;
+      final conversation = await app.im.sdk.conversationManager
+          .getOneConversation(
+            sourceID: source,
+            sessionType: target?.sessionType ?? (group.isNotEmpty ? 3 : 1),
+          );
       if (!current() || app.push.pendingRaw != raw) return;
       await app.push.acknowledge(raw);
       if (mounted &&
@@ -136,12 +159,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           (app.push.pendingRaw.isEmpty || app.push.pendingRaw == raw)) {
         _selectDestination(0);
         unawaited(
-          commands.openChat?.call({
-            'conversationID': '${payload['conversationID'] ?? ''}',
-            'groupID': '${payload['groupID'] ?? ''}',
-            'userID':
-                '${payload['senderID'] ?? payload['sendID'] ?? payload['userID'] ?? payload['sender_id'] ?? ''}',
-          }),
+          Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => ChatPage(app: app, conversation: conversation),
+            ),
+          ),
         );
       }
     } catch (_) {
@@ -169,41 +191,37 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   int selected = 0;
-  bool tabBar = true;
-  final commands = HaloShellCommands();
-  static const titles = ['消息', '通讯录', '发现', '我的'];
-
-  String get shellTab => haloShellTabs[selected] ?? 'messages';
+  final visited = {0};
 
   void _selectDestination(int value) {
     if (value == selected) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       selected = value;
-      tabBar = true;
+      visited.add(value);
     });
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: BusinessShellPage(
-      key: ObjectKey(widget.app),
-      app: widget.app,
-      tab: shellTab,
-      commands: commands,
-      onNativeTab: (tab) {
-        final index = haloShellTabIndex(tab);
-        if (index == selected) return;
-        _selectDestination(index);
-      },
-      onChrome: (visible) {
-        if (visible == tabBar) return;
-        setState(() => tabBar = visible);
-      },
-      onNativeMessages: () => _selectDestination(0),
+    body: IndexedStack(
+      index: selected,
+      children: [
+        for (var index = 0; index < 4; index++)
+          TickerMode(
+            enabled: selected == index,
+            child: !visited.contains(index)
+                ? const SizedBox.shrink()
+                : switch (index) {
+                    0 => InboxPage(app: widget.app),
+                    1 => ContactsPage(app: widget.app),
+                    2 => DiscoverPage(app: widget.app),
+                    _ => AccountPage(app: widget.app),
+                  },
+          ),
+      ],
     ),
-    bottomNavigationBar: tabBar
-        ? ValueListenableBuilder<int>(
+    bottomNavigationBar: ValueListenableBuilder<int>(
       valueListenable: widget.app.im.unreadCount,
       builder: (context, unread, _) {
         Widget messageIcon(bool selected) => Badge(
@@ -248,7 +266,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ),
         );
       },
-    )
-        : null,
+    ),
   );
 }

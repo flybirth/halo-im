@@ -32,6 +32,24 @@ void main() {
     expect(identical(environment.scopedStore(store), store), true);
   });
 
+  test('Flutter Web stays on its page origin after route reset', () async {
+    final page = Uri.parse('https://web.example.test');
+    final adapter = FakeAdapter(
+      (_) => throw StateError('Web must use its page origin'),
+    );
+    final origins = RuntimeOrigins(
+      documentUrl: 'https://config.example.test/ga.json',
+      dio: Dio()..httpClientAdapter = adapter,
+      store: MemoryStore(),
+      webOrigin: page,
+    );
+    expect(await origins.initialize(), page);
+    origins.forgetSelection();
+    expect(await origins.initialize(), page);
+    expect(origins.websocket, Uri.parse('wss://web.example.test/ws'));
+    expect(adapter.requests, isEmpty);
+  });
+
   test('unknown and mixed build environments fail closed', () {
     for (final name in ['', 'TEST', 'staging', 'production']) {
       expect(

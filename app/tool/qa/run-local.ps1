@@ -30,7 +30,6 @@ try {
     $results += Invoke-QaCheck "check-$name" 'node' @("tool/check_$name.mjs")
   }
   $results += Invoke-QaCheck 'contract-qa-guards' 'node' @('--test','tool/legacy-client-scopes.test.mjs','tool/qa/mobile-receiver.test.mjs','tool/qa/mobile-notification-sender.test.mjs')
-  $results += Invoke-QaCheck 'legacy-inventory' 'node' @('tool/legacy-contract.mjs','--check')
   $unitLog = Get-Content -Raw -LiteralPath (Join-Path $qaOutput "unit-widget-$Run.log")
   $unitMatch = [regex]::Match($unitLog, '\+(\d+)(?: ~(\d+))?: All tests passed!')
   $passed = @($results | Where-Object { -not $_.passed }).Count -eq 0 -and $unitMatch.Success

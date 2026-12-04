@@ -6,12 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:linkx_flutter/app_controller.dart';
 import 'package:linkx_flutter/im/openim_service.dart';
 import 'package:linkx_flutter/theme.dart';
-import 'package:linkx_flutter/ui/business_shell_page.dart';
 import 'package:linkx_flutter/ui/home_page.dart';
 import 'package:linkx_flutter/ui/inbox_page.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-// ignore: depend_on_referenced_packages
-import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'support/fakes.dart';
 
@@ -156,11 +152,9 @@ void main() {
       ..userId = 'self'
       ..connection = '已连接';
     addTearDown(im.dispose);
-    final old = WebViewPlatform.instance;
-    WebViewPlatform.instance = _HomeShellPlatform();
-    addTearDown(() {
-      if (old != null) WebViewPlatform.instance = old;
-    });
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(im.sdk.channel, (_) async => '[]');
+    addTearDown(() => messenger.setMockMethodCallHandler(im.sdk.channel, null));
     final app = AppController(api: fixture.api, vault: fixture.vault, im: im)
       ..authenticated = true;
     await tester.pumpWidget(
@@ -170,80 +164,24 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byType(BusinessShellPage), findsOneWidget);
-    final shell = tester.state(find.byType(BusinessShellPage));
+    expect(find.byType(InboxPage, skipOffstage: false), findsOneWidget);
+    final shell = tester.state(find.byType(InboxPage, skipOffstage: false));
     await tester.tap(find.byType(NavigationDestination).at(1));
     await tester.pump();
-    expect(tester.state(find.byType(BusinessShellPage)), same(shell));
+    expect(
+      tester.state(find.byType(InboxPage, skipOffstage: false)),
+      same(shell),
+    );
     await tester.tap(find.byType(NavigationDestination).at(0));
     await tester.pump();
-    expect(tester.state(find.byType(BusinessShellPage)), same(shell));
+    expect(
+      tester.state(find.byType(InboxPage, skipOffstage: false)),
+      same(shell),
+    );
     await tester.tap(find.byType(NavigationDestination).at(1));
     await tester.pump();
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pumpWidget(const SizedBox());
   });
-}
-
-class _HomeShellPlatform extends WebViewPlatform {
-  @override
-  PlatformWebViewController createPlatformWebViewController(
-    PlatformWebViewControllerCreationParams params,
-  ) => _HomeShellController(params);
-  @override
-  PlatformNavigationDelegate createPlatformNavigationDelegate(
-    PlatformNavigationDelegateCreationParams params,
-  ) => _HomeShellDelegate(params);
-  @override
-  PlatformWebViewWidget createPlatformWebViewWidget(
-    PlatformWebViewWidgetCreationParams params,
-  ) => _HomeShellWidget(params);
-}
-
-class _HomeShellController extends PlatformWebViewController {
-  _HomeShellController(super.params) : super.implementation();
-  @override
-  Future<void> setJavaScriptMode(JavaScriptMode mode) async {}
-  @override
-  Future<void> setBackgroundColor(Color color) async {}
-  @override
-  Future<void> setOnPlatformPermissionRequest(
-    void Function(PlatformWebViewPermissionRequest request)?
-    onPermissionRequest,
-  ) async {}
-  @override
-  Future<void> setPlatformNavigationDelegate(
-    PlatformNavigationDelegate delegate,
-  ) async {}
-  @override
-  Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async {}
-  @override
-  Future<void> loadRequest(LoadRequestParams params) async {}
-  @override
-  Future<void> runJavaScript(String javaScript) async {}
-  @override
-  Future<bool> canGoBack() async => false;
-}
-
-class _HomeShellDelegate extends PlatformNavigationDelegate {
-  _HomeShellDelegate(super.params) : super.implementation();
-  @override
-  Future<void> setOnNavigationRequest(
-    NavigationRequestCallback callback,
-  ) async {}
-  @override
-  Future<void> setOnPageStarted(PageEventCallback callback) async {}
-  @override
-  Future<void> setOnPageFinished(PageEventCallback callback) async {}
-  @override
-  Future<void> setOnProgress(ProgressCallback callback) async {}
-  @override
-  Future<void> setOnWebResourceError(WebResourceErrorCallback callback) async {}
-}
-
-class _HomeShellWidget extends PlatformWebViewWidget {
-  _HomeShellWidget(super.params) : super.implementation();
-  @override
-  Widget build(BuildContext context) => const SizedBox.expand();
 }

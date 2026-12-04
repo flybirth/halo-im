@@ -19,7 +19,7 @@ class NativeCallCoordinator extends ChangeNotifier {
     MethodChannel? channel,
     bool? ios,
   }) : channel = channel ?? const MethodChannel('linkx/callkit'),
-       ios = ios ?? Platform.isIOS;
+       ios = ios ?? (!kIsWeb && Platform.isIOS);
 
   final CallController calls;
   final bool Function() ready;
@@ -32,7 +32,10 @@ class NativeCallCoordinator extends ChangeNotifier {
   bool get listening => _started;
   bool _started = false, _flushing = false, _again = false;
   int _generation = 0;
-  String _mirroredRoom = '', _mirrorKey = '', _controlsKey = '', _endedRoom = '';
+  String _mirroredRoom = '',
+      _mirrorKey = '',
+      _controlsKey = '',
+      _endedRoom = '';
   String _nativeControlKey = '';
   Timer? _retry;
   StreamSubscription<CallPermissionUpdate>? _permissions;

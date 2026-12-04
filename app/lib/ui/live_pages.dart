@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:tencent_rtc_sdk/trtc_cloud_video_view.dart';
+import '../calls/trtc_platform.dart';
 
 import '../app_controller.dart';
 import '../core/api_error.dart';

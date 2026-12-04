@@ -1,9 +1,0 @@
-FROM node:20-bookworm-slim AS build
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY . .
-RUN npm run build:h5
-
-FROM nginx:stable-alpine
-COPY --from=build /app/dist/build/h5/ /usr/share/nginx/html/

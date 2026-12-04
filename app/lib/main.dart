@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,6 +14,9 @@ import 'core/business_api.dart';
 import 'core/runtime_origins.dart';
 import 'core/session_vault.dart';
 import 'im/openim_service.dart';
+import 'notifications/push_controller.dart';
+import 'notifications/shell_push_channel.dart';
+import 'remote_shell.dart' as remote_shell;
 import 'theme.dart';
 import 'ui/auth_page.dart';
 import 'ui/client_update_host.dart';
@@ -23,13 +27,19 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Phone stays upright. Only the live watch page turns sideways, and it
   // puts this portrait lock back when that view ends.
-  await SystemChrome.setPreferredOrientations(const [
-    DeviceOrientation.portraitUp,
-  ]);
+  if (!kIsWeb) {
+    await SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+    ]);
+  }
   final environment = AppEnvironment.fromDefines();
+  if (!kIsWeb && Platform.isAndroid && !environment.isTest) {
+    remote_shell.main();
+    return;
+  }
   // iOS still uses the original production bundle/APNs identity. Do not turn
   // that installation into a test client just by changing a Dart URL.
-  if (environment.isTest && !Platform.isAndroid) {
+  if (environment.isTest && (kIsWeb || !Platform.isAndroid)) {
     throw UnsupportedError('独立测试环境目前仅支持 Android 安装包');
   }
   final secrets = environment.scopedStore(const PlatformSecretStore());
@@ -48,11 +58,12 @@ Future<void> main() async {
     dio: dio,
     store: secrets,
     environment: environment,
+    webOrigin: kIsWeb ? Uri.parse(Uri.base.origin) : null,
     bundledOrigins: environment.isTest
         ? const <Uri>[]
         : BundledRuntimeOrigins.production,
   );
-  final platform = Platform.isIOS ? 1 : 2;
+  final platform = kIsWeb ? 5 : (Platform.isIOS ? 1 : 2);
   final api = BusinessApi(
     dio: dio,
     origins: origins,
@@ -63,9 +74,17 @@ Future<void> main() async {
     api: api,
     vault: vault,
     im: OpenImService(origins, platform),
+    pushFactory: _shellPushController,
   );
-  runApp(LinkxApp(app: app, checkUpdates: true));
+  runApp(LinkxApp(app: app, checkUpdates: !kIsWeb));
   unawaited(app.initialize());
+}
+
+PushController _shellPushController(AppController app) {
+  final channel = shellPushChannel();
+  return channel == null
+      ? PushController(app)
+      : PushController(app, channel: channel, android: true, ios: false);
 }
 
 class LinkxApp extends StatelessWidget {

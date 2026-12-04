@@ -1,5 +1,11 @@
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$FlutterArguments)
 $ErrorActionPreference = 'Stop'
+if ($FlutterArguments.Count -ge 2 -and
+    $FlutterArguments[0] -eq 'build' -and
+    $FlutterArguments[1] -in @('apk', 'appbundle') -and
+    -not ($FlutterArguments | Where-Object { $_ -match '^(--target|-t)(=|$)' })) {
+    $FlutterArguments += '--target=lib/remote_shell.dart'
+}
 $linkxPreviousNoProxy = $env:NO_PROXY
 try {
     # Flutter's device VM service is forwarded to loopback. Never send that

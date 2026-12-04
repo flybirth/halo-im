@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/runtime_origins.dart';
 import '../core/session_vault.dart';
+import 'platform_openim.dart';
 import 'purged_groups.dart';
 
 class MessageUploadProgress {
@@ -56,7 +57,7 @@ class OpenImService extends ChangeNotifier {
   final Set<String> _purgedGroupIds = {};
   final Set<String> _purgeDeletes = {};
   String _sessionImToken = '';
-  final sdk = OpenIM.iMManager;
+  final sdk = platformOpenIm();
   final messages = StreamController<Message>.broadcast();
   final businessMessages = StreamController<String>.broadcast();
   final uploadProgress = StreamController<MessageUploadProgress>.broadcast();
@@ -235,14 +236,18 @@ class OpenImService extends ChangeNotifier {
       _sdkApi = null;
     }
     if (!_initialized) {
-      final support = await getApplicationSupportDirectory();
-      final database = Directory('${support.path}/openim');
-      await database.create(recursive: true);
+      var dataDir = '';
+      if (!kIsWeb) {
+        final support = await getApplicationSupportDirectory();
+        final database = Directory('${support.path}/openim');
+        await database.create(recursive: true);
+        dataDir = database.path;
+      }
       await sdk.initSDK(
         platformID: platformId,
         apiAddr: apiAddr,
         wsAddr: wsAddr,
-        dataDir: database.path,
+        dataDir: dataDir,
         logLevel: 1,
         isLogStandardOutput: false,
         listener: OnConnectListener(

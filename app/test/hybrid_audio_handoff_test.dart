@@ -36,6 +36,8 @@ Future<void> settle() async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _NativeMedia native;
   late MediaAudioCoordinator audio;
   late HybridCallMedia media;

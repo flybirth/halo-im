@@ -375,8 +375,8 @@ services:
 
   gateway:
     build:
-      context: ../frontend
-      dockerfile: Dockerfile.h5
+      context: ..
+      dockerfile: deploy/Dockerfile.h5
     restart: unless-stopped
     ports:
       - ${H5_BIND_ADDRESS:-127.0.0.1}:${H5_PORT:-5782}:80

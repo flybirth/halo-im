@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import 'package:tencent_rtc_sdk/trtc_cloud.dart';
 import 'package:tencent_rtc_sdk/trtc_cloud_def.dart';
 import 'package:tencent_rtc_sdk/trtc_cloud_listener.dart';
 import 'package:tencent_rtc_sdk/tx_device_manager.dart';
@@ -14,6 +14,7 @@ import '../im/social_service.dart';
 import 'call_controller.dart';
 import 'call_permissions.dart';
 import 'media_policy.dart';
+import 'trtc_platform.dart';
 
 export 'call_permissions.dart' show requestCallPermissions;
 
@@ -45,8 +46,9 @@ class TencentCallMedia implements CallMedia, ScreenShareMedia {
     this.screenChannel = const MethodChannel('linkx/screen-share'),
     this.captureChannel = const MethodChannel('linkx/callkit'),
   }) : _createCloud = createCloud ?? TRTCCloud.sharedInstance,
-       _isIOS = isIOS ?? Platform.isIOS,
-       _isAndroid = isAndroid ?? Platform.isAndroid {
+       _isIOS = isIOS ?? (!kIsWeb && Platform.isIOS),
+       _isAndroid = isAndroid ?? (!kIsWeb && Platform.isAndroid) {
+    if (kIsWeb) return;
     screenChannel.setMethodCallHandler((call) async {
       if (call.method != 'stopped' || !_isIOS) return;
       _sharing = false;

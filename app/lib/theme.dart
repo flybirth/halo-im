@@ -1,12 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// Android already ships a Chinese font. The bundled Noto file is left out of
 /// release APKs, so Android must not ask for that family.
-List<String> get linkxHanFallback =>
-    Platform.isAndroid ? const <String>[] : const <String>['Noto Sans SC'];
+List<String> get linkxHanFallback => !kIsWeb && Platform.isAndroid
+    ? const <String>[]
+    : const <String>['Noto Sans SC'];
 
 class LinkxTheme {
   static const blue = Color(0xFF0090FC);

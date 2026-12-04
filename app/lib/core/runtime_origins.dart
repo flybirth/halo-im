@@ -21,6 +21,7 @@ class RuntimeOrigins {
     required this.store,
     this.environment = const AppEnvironment.production(),
     this.bundledOrigins = const [],
+    this.webOrigin,
     this.probeLimit = const Duration(seconds: 12),
     this.documentHeadStart = const Duration(seconds: 2),
     this.documentTimeout = const Duration(seconds: 8),
@@ -30,6 +31,7 @@ class RuntimeOrigins {
   final SecretStore store;
   final AppEnvironment environment;
   final List<Uri> bundledOrigins;
+  final Uri? webOrigin;
   final Duration probeLimit;
   final Duration documentHeadStart;
   final Duration documentTimeout;
@@ -157,6 +159,12 @@ class RuntimeOrigins {
       origins = [origin];
       current = origin;
       return origin;
+    }
+    final pageOrigin = webOrigin;
+    if (pageOrigin != null) {
+      origins = [pageOrigin];
+      current = pageOrigin;
+      return pageOrigin;
     }
     final document = Uri.tryParse(documentUrl);
     if (document == null ||
@@ -333,19 +341,20 @@ class RuntimeOrigins {
           if (body is String) body = jsonDecode(body);
           final reported = response.realUri.host;
           final sameLine = reported.isEmpty || reported == origin.host;
-          if (!closed &&
-              sameLine &&
-              status >= 200 &&
-              status < 300 &&
-              body is Map &&
-              body['code'] == 0 &&
-              !result.isCompleted) {
-            closed = true;
-            _initialAppConfig = response;
-            _initialAppConfigAt = DateTime.now();
-            result.complete(origin);
-            cancellation.cancel('A published route is reachable');
+          if (closed ||
+              !sameLine ||
+              status < 200 ||
+              status >= 300 ||
+              body is! Map ||
+              body['code'] != 0) {
+            return;
           }
+          if (closed || result.isCompleted) return;
+          closed = true;
+          _initialAppConfig = response;
+          _initialAppConfigAt = DateTime.now();
+          result.complete(origin);
+          cancellation.cancel('A published route is reachable');
         } on DioException {
           // Includes probes canceled after another published route succeeds.
         } on FormatException {
