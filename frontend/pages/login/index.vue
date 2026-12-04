@@ -4,7 +4,7 @@
     <view class="login-shell">
       <view class="logo-section">
         <view class="brand-row" aria-label="Halo">
-          <image class="brand-logo" src="/static/images/linkx-logo.png" mode="widthFix" alt="Halo" />
+          <image class="brand-logo" src="/static/images/halo-app-icon.png" mode="widthFix" alt="Halo" />
           <text class="brand-accessible">Halo</text>
         </view>
         <text class="app-name">随时连接，沟通更自然</text>

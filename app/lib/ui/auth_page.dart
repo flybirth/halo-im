@@ -308,9 +308,9 @@ class _AuthPageState extends State<AuthPage> {
                                     icon: const Icon(Icons.arrow_back_rounded),
                                   ),
                                 Image.asset(
-                                  'assets/brand/halo-logo.png',
-                                  width: 112,
-                                  height: 38,
+                                  'assets/brand/halo-app-icon.png',
+                                  width: 72,
+                                  height: 72,
                                   fit: BoxFit.contain,
                                 ),
                               ],

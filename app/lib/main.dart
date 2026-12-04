@@ -143,9 +143,9 @@ class _LaunchPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                'assets/brand/halo-logo.png',
-                width: 148,
-                height: 56,
+                'assets/brand/halo-app-icon.png',
+                width: 88,
+                height: 88,
               ),
               const SizedBox(height: 32),
               const SizedBox(
